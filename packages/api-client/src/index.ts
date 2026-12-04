@@ -29,3 +29,4 @@ export * from './stock';
 export * from './organizations';
 
 export * from './collections';
+export * from './service-contracts';
