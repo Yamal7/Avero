@@ -28,3 +28,10 @@ Wersja „jak Linear” (`Klient-telefon`) za bardzo przypomina narzędzie do pr
 - **A „Co teraz”** (`Klient-A-co-teraz`, + ciemny): prawie pusty ekran, jedna sprawa dużym tekstem z przyciskiem głównym i „Później”; niżej „Poza tym” w zdaniach (technik dziś o 9:00, oferta czeka, faktury opłacone). Nad paskiem stałe pole „Opisz usterkę…” z dyktowaniem i aparatem.
 - **B „Moje urządzenia”** (`Klient-B-urzadzenia`, `Klient-B-urzadzenie`, + ciemne): urządzenia z **pierścieniem czasu** do przeglądu / kontroli F-gaz (zielony daleko, pomarańczowy w naprawie / blisko, czerwony po terminie, w środku liczba dni). Główna akcja: **skan naklejki QR** na jednostce → karta urządzenia z pierścieniem, danymi, „Wybierz termin kontroli” i „Zgłoś usterkę tego urządzenia”.
 - Propozycja do decyzji: Start z kierunku A + zakładka Urządzenia z kierunku B.
+
+## Klient — kierunek C „Twój dom” (4 gru 2026) — DO DECYZJI
+Animowana makieta panelu głównego zbudowana według instrukcji stageshow (github.com/benjitaylor/skills, `stageshow`). Pliki: `design/stageshow/klient-panel/` (scena, strona pokazowa, kadry, `REHEARSAL.md`). Podgląd: artefakt „Avero — aplikacja klienta: panel główny”. Nie wdrażać przed decyzją właściciela.
+- Ekran „Twój dom”: adres, na górze **najbliższa wizyta** jako jedna duża karta w kolorze marki (rodzaj, data, okno godzin), pod nią **urządzenia** w liście iOS (ikona, nazwa, model, strzałka). Pasek: Dom · Wizyty · Faktury · Konto.
+- Dotknięcie wizyty otwiera ją jako ten sam obiekt: czas, adres, gwarancja, uwaga dla klienta (np. dostęp do jednostki zewnętrznej), **Potwierdź termin**, przebieg sprawy (zgłoszenie → potwierdzenie → wizyta → protokół i faktura).
+- Po potwierdzeniu: przycisk zmienia się na „Potwierdzono” (zielony znacznik), w miejscu faktów pojawia się **technik**, krok przebiegu wypełnia się.
+- Klient nie widzi kosztów wewnętrznych; kwoty tylko na fakturach.
