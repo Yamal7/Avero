@@ -18,7 +18,9 @@ Klient nie widzi marży, cen zakupu ani zdjęć wewnętrznych — na ekranie tyl
 
 ## Pliki
 
-- `index.tsx`, `klient.css` — scena (React, kit stageshow, ikony Phosphor fill).
-- `strona/` — strona pokazowa zbudowana Vite (przycisk „Odtwórz od początku”).
+Kod sceny leży w ukrytym katalogu `.zrodlo/`, bo TypeScript aplikacji pomija katalogi z kropką — bez tego CI sprawdzałby makietę jak kod aplikacji (brak zestawu `kit/` i Vite w zależnościach Avero).
+
+- `.zrodlo/index.tsx`, `.zrodlo/klient.css` — scena (React, kit stageshow, ikony Phosphor fill). W podglądzie stageshow: `examples/avero-klient/`.
+- `.zrodlo/strona/` — strona pokazowa zbudowana Vite (przycisk „Odtwórz od początku”).
 - `kadry/01-start.png` — kadr otwarcia; `kadry/02-poster-potwierdzono.png` — kadr główny (poster, ograniczony ruch).
 - `REHEARSAL.md` — raport z prób (bramki, przeglądy, czego nie sprawdzono).
