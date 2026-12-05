@@ -1,0 +1,579 @@
+/* All rules belong to this example, including its responsive variants. */
+.kl {
+  & .ss-stage {
+    /* The service company's brand (white label): Avero's client teal */
+    --ss-accent: #0f7b8a;
+    --ss-accent-2: #2fa3ae;
+    --ss-accent-soft: rgba(15, 123, 138, 0.12);
+    /* The card opening: quick off the tap, long soft settle, as iOS does */
+    --kl-open: cubic-bezier(0.3, 0.75, 0.1, 1);
+    /* The page is white and is the ground: no plate behind the phone */
+    overflow: hidden;
+    background: transparent;
+  }
+
+  /* Pinned, bottom bleed: inset one gutter from the top, centered, runs off the bottom */
+  .kl-phone {
+    position: absolute;
+    top: 48px;
+    left: 50px;
+  }
+
+  .kl-phone .ss-phone__status {
+    transition: color 0.35s ease;
+  }
+
+  .kl-phone[data-open] .ss-phone__status {
+    color: #fff;
+  }
+
+  /* ---- Home ---- */
+
+  .kl-home {
+    position: absolute;
+    inset: 0;
+    background: #f2f2f7;
+    /* Recedes by dimming only: a scale would land its text with a hop */
+    transition: opacity 0.6s ease;
+  }
+
+  .kl-home[data-back] {
+    opacity: 0.55;
+  }
+
+  .kl-head {
+    position: absolute;
+    top: 62px;
+    right: 20px;
+    left: 20px;
+    display: grid;
+    gap: 2px;
+  }
+
+  .kl-head__eyebrow {
+    font-size: 15px;
+    line-height: 20px;
+    color: #8a8a8e;
+  }
+
+  .kl-head__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .kl-title {
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 41px;
+    color: #000;
+  }
+
+  .kl-slot {
+    position: absolute;
+    left: 16px;
+    width: calc(100% - 32px);
+    border-radius: 22px;
+  }
+
+  .kl-hero__text {
+    position: absolute;
+    bottom: 18px;
+    left: 20px;
+    display: grid;
+    gap: 7px;
+    justify-items: start;
+  }
+
+  /* The visit's art: soft light in the brand's teal */
+  .kl-art {
+    background:
+      radial-gradient(70% 90% at 85% 15%, #6cc6cc 0%, transparent 60%),
+      radial-gradient(80% 80% at 10% 100%, #0a4f59 0%, transparent 70%),
+      linear-gradient(160deg, #2a9aa5 0%, #0f7b8a 55%, #0b5d68 100%);
+  }
+
+  .kl-section {
+    position: absolute;
+    top: 314px;
+    left: 20px;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 25px;
+    letter-spacing: -0.01em;
+    color: #000;
+  }
+
+  /* An inset grouped list, as iOS draws it; it runs off the crop */
+  .kl-group {
+    position: absolute;
+    top: 349px;
+    right: 16px;
+    left: 16px;
+    padding: 4px 0;
+    border-radius: 14px;
+    background: #fff;
+  }
+
+  .kl-device + .kl-device::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    /* Inset to the title's edge, as iOS does */
+    left: 58px;
+    border-top: 0.5px solid rgba(60, 60, 67, 0.18);
+  }
+
+  .kl-tile {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: var(--ss-accent-soft);
+    color: var(--ss-accent);
+  }
+
+  .kl-chev {
+    display: grid;
+    color: #c4c4c7;
+  }
+
+  .kl-tabs {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    justify-content: space-around;
+    height: 83px;
+    padding: 8px 24px 0;
+    border-top: 0.5px solid rgba(0, 0, 0, 0.1);
+    background: rgba(249, 249, 249, 0.94);
+  }
+
+  .kl-tab {
+    display: grid;
+    gap: 2px;
+    justify-items: center;
+    color: #a3a3a8;
+  }
+
+  .kl-tab__label {
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 13px;
+  }
+
+  .kl-tab[data-on] {
+    color: var(--ss-accent);
+  }
+
+  /* ---- The card that becomes the detail ---- */
+
+  /* Press and expansion have separate owners: Expand's inline clip transition
+     must not replace the card's transform feedback. */
+  .kl-press {
+    position: absolute;
+    inset: 0;
+    transition: transform 0.2s ease;
+    will-change: transform;
+  }
+
+  .kl-detail {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  /* iOS cards give a little under the finger */
+  .kl-phone:has(.kl-slot[data-pressed]) .kl-press {
+    transform: scale(0.97);
+  }
+
+  .kl-detail__inner {
+    /* Expand carries the card; this kept layer reveals the header from its foot. */
+    position: relative;
+    background: #fff;
+    min-height: 100%;
+    will-change: transform;
+    /* Opening, the ground is solid at once inside the growing clip, so the
+       home's words never show through the body */
+    transition: transform 0.62s var(--kl-open), background-color 0s;
+  }
+
+  /* Closing, the clip and the screen shrink from different heights, so the
+     body would show in the card for half the move: it and its ground fade out
+     first, and the card lands as only its art. Opening reveals it as before */
+  .kl-detail:not([data-open]) .kl-detail__inner {
+    background-color: transparent;
+    /* The body has gone before the list shows through, so no ghost of it */
+    /* The body goes first, then its ground, so the body never ghosts over the home */
+    transition: transform 0.62s var(--kl-open), background-color 0.12s ease-out 0.08s;
+  }
+
+  .kl-detail:not([data-open]) .kl-body {
+    opacity: 0;
+    transition: opacity 0.08s ease-out;
+  }
+
+  .kl-hero {
+    position: relative;
+    /* Its own rounded foot, moving with the card's clip, so the art lands as
+       the card's shape rather than a flat bottom inside the rounded one */
+    transition: clip-path 0.62s var(--kl-open);
+    /* Short enough that the visit's facts and the button lead the sheet */
+    height: 200px;
+  }
+
+  .kl-hero__text {
+    bottom: 20px;
+    gap: 6px;
+    will-change: transform;
+    transition: transform 0.62s var(--kl-open);
+  }
+
+  .kl-hero__eyebrow {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 18px;
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  .kl-hero__title {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 31px;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+
+  .kl-hero__sub {
+    /* One item with the title: 4 to 6px of ink between the lines */
+    margin-top: -4px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .kl-close {
+    position: absolute;
+    top: 62px;
+    right: 20px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(4, 44, 50, 0.32);
+    color: #fff;
+    opacity: 0;
+    transition: opacity 0.3s ease, transform 0.15s ease;
+  }
+
+  .kl-detail[data-open] .kl-close {
+    opacity: 1;
+    transition-delay: 0.25s, 0s;
+  }
+
+  .kl-close[data-pressed] {
+    transform: scale(0.9);
+  }
+
+  .kl-body {
+    display: grid;
+    gap: 22px;
+    padding: 24px 20px 0;
+  }
+
+  /* The body needs no fade: the opening card reveals it, full, as it grows */
+
+  /* The about block and the confirmed technician share one fixed lane */
+  /* Sized to the technician block, so the payoff leaves no band above the button */
+  .kl-panel {
+    display: grid;
+    height: 95px;
+  }
+
+  .kl-about,
+  .kl-tech {
+    grid-area: 1 / 1;
+    will-change: transform;
+    transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+
+  .kl-about {
+    display: grid;
+    align-content: start;
+    gap: 16px;
+  }
+
+  /* The facts leave first; the technician arrives once they have gone */
+  .kl-about[data-hide] {
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 0.18s ease, transform 0.3s cubic-bezier(0.45, 0, 0.1, 1);
+  }
+
+  .kl-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    line-height: 20px;
+    color: #3c3c43;
+  }
+
+  .kl-note svg {
+    flex: none;
+    color: var(--ss-accent);
+  }
+
+  .kl-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding-bottom: 16px;
+    border-bottom: 0.5px solid rgba(0, 0, 0, 0.1);
+  }
+
+  /* Label and value are one item, a few points of ink apart */
+  .kl-stat {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    justify-items: start;
+  }
+
+  .kl-stat__label {
+    font-size: 14px;
+    line-height: 18px;
+    color: #8a8a8e;
+  }
+
+  .kl-stat__value {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 21px;
+    color: #000;
+  }
+
+  .kl-tech {
+    grid-area: 1 / 1;
+    will-change: transform;
+    transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+
+  .kl-about {
+    display: grid;
+    align-content: start;
+    gap: 16px;
+  }
+
+  /* The facts leave first; the technician arrives once they have gone */
+  .kl-about[data-hide] {
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 0.18s ease, transform 0.3s cubic-bezier(0.45, 0, 0.1, 1);
+  }
+
+  .kl-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    line-height: 20px;
+    color: #3c3c43;
+  }
+
+  .kl-note svg {
+    flex: none;
+    color: var(--ss-accent);
+  }
+
+  .kl-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding-bottom: 16px;
+    border-bottom: 0.5px solid rgba(0, 0, 0, 0.1);
+  }
+
+  .kl-tech {
+    display: grid;
+    align-content: start;
+    gap: 14px;
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  .kl-tech[data-show] {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 0.1s;
+  }
+
+  /* Each label wears its own ink, so neither reads faint on the changing fill */
+  .kl-confirm .ss-states__item:first-child {
+    color: #fff;
+  }
+
+  .kl-confirm .ss-states__item:last-child {
+    color: var(--ss-success-text);
+  }
+
+  .kl-tech__label {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 20px;
+    color: var(--ss-accent);
+  }
+
+  .kl-tech__row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 16px;
+    border-bottom: 0.5px solid rgba(0, 0, 0, 0.1);
+  }
+
+  .kl-tech__name {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 28px;
+    letter-spacing: -0.02em;
+    color: #000;
+  }
+
+  .kl-confirm {
+    display: grid;
+    place-items: center;
+    height: 54px;
+    position: relative;
+    isolation: isolate;
+    border-radius: 16px;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 600;
+    transition: color 0.2s ease;
+  }
+
+  /* Its fill gives under the finger; the label holds still (a label that ends
+     a scale hops as it lands) */
+  .kl-confirm::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: var(--kl-confirm-fill, var(--ss-accent));
+    transition: background-color 0.2s ease, transform 0.15s ease;
+  }
+
+  /* Mark and label center as a pair */
+  .kl-confirm {
+    grid-auto-flow: column;
+    justify-content: center;
+    align-items: center;
+    gap: 0;
+  }
+
+  /* On the teal fill the pending ring and arc read in white */
+  .kl-confirm[data-phase='pending'] .ss-check__ring {
+    stroke: rgba(255, 255, 255, 0.4);
+  }
+
+  .kl-confirm[data-phase='pending'] .ss-check__arc {
+    stroke: #fff;
+  }
+
+  /* Confirmed is the one real change: success, on the button itself */
+  .kl-confirm[data-phase='done'] {
+    --kl-confirm-fill: var(--ss-success-soft);
+    color: var(--ss-success-text);
+  }
+
+  /* The mark's slot opens with its gap while the label travels */
+  .kl-confirm__mark {
+    display: grid;
+    place-items: center;
+    width: 0;
+    margin-right: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: width 0.3s cubic-bezier(0.45, 0, 0.1, 1), margin-right 0.3s cubic-bezier(0.45, 0, 0.1, 1), opacity 0.1s ease;
+  }
+
+  /* The glyph stays faint until the slot's edge has passed it */
+  .kl-confirm__mark[data-show] {
+    width: 16px;
+    margin-right: 8px;
+    opacity: 1;
+    transition: width 0.3s cubic-bezier(0.45, 0, 0.1, 1), margin-right 0.3s cubic-bezier(0.45, 0, 0.1, 1), opacity 0.18s ease 0.26s;
+  }
+
+  /* The opening card's content keeps its layer, so its text never hops as it lands */
+  .kl-detail .ss-expand__content {
+    will-change: transform;
+  }
+
+  .kl-confirm[data-pressed]::before {
+    transform: scale(0.97);
+  }
+
+  .kl-steps {
+    display: grid;
+    gap: 14px;
+    padding-top: 4px;
+  }
+
+  .kl-steps__title {
+    font-size: 14px;
+    line-height: 18px;
+    color: #8a8a8e;
+  }
+
+  .kl-step {
+    display: grid;
+    grid-template-columns: 10px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .kl-step__name {
+    font-size: 15px;
+    line-height: 20px;
+    color: #000;
+  }
+
+  .kl-step__when {
+    font-size: 15px;
+    line-height: 20px;
+    color: #8a8a8e;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A step that completes fills a beat after the button confirms it */
+  .kl-step__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #d1d1d6;
+    transition: background-color 0.18s ease 0.25s, box-shadow 0.18s ease 0.25s;
+  }
+
+  .kl-step__dot[data-state='done'] {
+    background: var(--ss-accent);
+    box-shadow: inset 0 0 0 2.5px var(--ss-accent);
+  }
+
+  /* The step this screen is about: the accent as a ring */
+  .kl-step__dot[data-state='now'] {
+    background: #fff;
+    box-shadow: inset 0 0 0 2.5px var(--ss-accent);
+  }
+
+  & .ss-stage[data-layout='compact'] .kl-phone { top: 16px; left: 16px; }
+
+}
