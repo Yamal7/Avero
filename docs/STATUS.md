@@ -8,6 +8,7 @@ Stos: Next.js 15 (App Router), React 19, TypeScript, Supabase (Postgres z RLS, d
 
 | Moduł / ekran | Stan | Data | Uwagi |
 |---|---|---|---|
+| Umowy serwisowe — skupiony wycinek M1.8 / KRA-41 | działa lokalnie | 2026-12-04 | Notion: abonament serwisowy → cykle przeglądów. Migracje `202612040001_service_contracts.sql`, `202612040002_…`; UI `/dashboard/contracts`; API `/api/v1/service-contracts`; aktywacja tworzy plany przeglądów. Instrukcja: [SERVICE_CONTRACTS.md](SERVICE_CONTRACTS.md). Poza zakresem: F-gaz, SMS, trasa, wybór terminu przez klienta. |
 | Domyślne uprawnienia: nowe tabele i funkcje `public` bez grantów dla `authenticated` (KRA-77) | działa lokalnie; **na Supabase „Avero” niewgrane** | 2026-11-28 | migracja `202611280009_default_privileges_authenticated.sql`; test `049_default_privileges.sql`. Szczegóły niżej › „KRA-77 Domyślne uprawnienia” |
 | Granty authenticated: tylko używane uprawnienia w `public` (KRA-76) | działa lokalnie; **na Supabase „Avero” niewgrane** | 2026-11-28 | migracja `202611280008_revoke_authenticated_unused.sql`; test `048_authenticated_grants.sql`. Szczegóły niżej › „KRA-76 Granty authenticated” |
 | Granty anon: brak dostępu do tabel i sekwencji `public` (KRA-74) | działa lokalnie; **na Supabase „Avero” niewgrane** | 2026-11-28 | migracja `202611280007_revoke_anon_tables.sql`; test `047_anon_no_table_access.sql`. Szczegóły niżej › „KRA-74 Granty anon” |
