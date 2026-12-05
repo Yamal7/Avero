@@ -140,7 +140,7 @@ Tabela poniżej jest **generowana z Linear** (workflow „Linear → plan”: co
 | [ ] | M1.5 Szablony protokołów: edytor sekcji w Ustawieniach | KRA-65 | Backlog | M0.2, M0.5 |
 | [ ] | M1.6 [odłożone] Telefon technika: Mój dzień, zlecenie w terenie, protokół | KRA-36 | Backlog | M0.2, M1.3, M1.5 |
 | [ ] | M1.7 Zgłoszenia serwisowe według makiety | KRA-37 | Backlog | M0.4 |
-| [ ] | M1.8 Przeglądy i umowy serwisowe | KRA-41 | Backlog | M0.4, M1.3, M1.7 |
+| [ ] | M1.8 Przeglądy i umowy serwisowe | KRA-41 | In Progress | M0.4, M1.3, M1.7 |
 | **Faza 2 — Sprzedaż i realizacja** | | | | |
 | [ ] | M2.1 Katalog produktów i import cennika | KRA-47 | Backlog | M0.4 |
 | [ ] | M2.2 Zakupy: zamówienia do dostawców, dostawcy i cenniki | KRA-46 | Backlog | M0.4, M2.1 |
