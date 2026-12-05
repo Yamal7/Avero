@@ -35,3 +35,10 @@ Animowana makieta panelu głównego zbudowana według instrukcji stageshow (gith
 - Dotknięcie wizyty otwiera ją jako ten sam obiekt: czas, adres, gwarancja, uwaga dla klienta (np. dostęp do jednostki zewnętrznej), **Potwierdź termin**, przebieg sprawy (zgłoszenie → potwierdzenie → wizyta → protokół i faktura).
 - Po potwierdzeniu: przycisk zmienia się na „Potwierdzono” (zielony znacznik), w miejscu faktów pojawia się **technik**, krok przebiegu wypełnia się.
 - Klient nie widzi kosztów wewnętrznych; kwoty tylko na fakturach.
+
+## Klient — styl „Avero Klient” (5 gru 2026) — DO OCENY
+Styl: dokument „Avero Klient — styl UI i UX aplikacji klienta” (https://claude.ai/artifact/DmaVjVHfD2h5QRCrEFcj3Z), decyzje w DECISIONS 2026-12-05. Plansze (generator `design/tools/klient_aura.py`), na kanwie na prawo od kierunków A i B:
+- `Aura-dom` (+ `Aura-dom-jasny`): „Wszystko działa” + jedno zdanie o tym, co czeka; dom izometryczny z urządzeniami w swoich miejscach i kropką stanu (zielona / pomarańczowa z „za 12 dni”); najbliższa wizyta jako bilet (data dużym fontem, technik, perforacja, „Potwierdź termin” / „Zmień”); pole „Zapytaj Aurę…” z dyktowaniem i aparatem; pasek Dom · Wizyty · Aura · Konto.
+- `Aura-rozmowa`: kula Aury, pytanie klienta o kapiącą jednostkę zewnętrzną, odpowiedź bez dymka, karta „Sprawdziłam dane z pompy”, źródło odpowiedzi, szybkie odpowiedzi (lód, technik, zdjęcie).
+- `Aura-raport`: raport miesięczny pompy — średnia sprawność 3,6 dużą liczbą ze zmianą do poprzedniego miesiąca, wykres prądu dzień po dniu z zaznaczonym mrozem, prąd i ciepło z kosztem orientacyjnym, komentarz Aury.
+Dane przykładowe. Monitoring wymaga integracji z urządzeniami (drugi etap).

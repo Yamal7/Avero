@@ -1286,6 +1286,34 @@
       "title": "Lewy panel zwinięty · Firmy · ciemny",
       "x": 3040,
       "y": 61400
+    },
+    "Aura-dom.dc.html": {
+      "h": 844,
+      "title": "Avero Klient · Dom (ciemny)",
+      "w": 390,
+      "x": 10720,
+      "y": 57260
+    },
+    "Aura-dom-jasny.dc.html": {
+      "h": 844,
+      "title": "Avero Klient · Dom (jasny)",
+      "w": 390,
+      "x": 11160,
+      "y": 57260
+    },
+    "Aura-rozmowa.dc.html": {
+      "h": 844,
+      "title": "Avero Klient · Aura — rozmowa",
+      "w": 390,
+      "x": 11600,
+      "y": 57260
+    },
+    "Aura-raport.dc.html": {
+      "h": 930,
+      "title": "Avero Klient · raport miesięczny pompy",
+      "w": 390,
+      "x": 12040,
+      "y": 57260
     }
   },
   "createdOnFiles": {
@@ -1606,7 +1634,11 @@
     "Klient-B-urzadzenie-ciemny.dc.html",
     "Panel-zwiniety.dc.html",
     "Panel-ukryty.dc.html",
-    "Panel-zwiniety-ciemny.dc.html"
+    "Panel-zwiniety-ciemny.dc.html",
+    "Aura-dom.dc.html",
+    "Aura-dom-jasny.dc.html",
+    "Aura-rozmowa.dc.html",
+    "Aura-raport.dc.html"
   ],
   "pages": [],
   "title": "Avero — Mój dzień (dashboard)"

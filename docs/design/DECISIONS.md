@@ -4,7 +4,7 @@ Najnowsze na górze. Każda decyzja: data, co, dlaczego. Zmiana decyzji = nowy w
 
 ## 2026-12-05 Aplikacja klienta ma własny styl „Avero Klient”
 - Aplikacja klienta **nie** używa Precision UI (to styl programu do pracy). Styl opisuje dokument „Avero Klient — styl UI i UX aplikacji klienta” (https://claude.ai/artifact/DmaVjVHfD2h5QRCrEFcj3Z): czarne tło, interfejs biało-czarny, kolor marki firmy w 1–2 miejscach, duża typografia, przyciski-pigułki, karta przechodząca w ekran, sprężysty ruch, haptyka. Inspiracja: X, Grok, aplikacja Tesla.
-- Decyzje właściciela: motyw **domyślnie ciemny**, z przełączaniem według ustawień telefonu; font wyświetlający **Geist** (tekst interfejsu w foncie systemowym); dom klienta jako **prosty rysunek izometryczny z gotowych elementów**; **asystent AI ma imię i postać**; **każda firma wybiera dowolny kolor marki**, z kontrolą kontrastu przy zapisie.
+- Decyzje właściciela: motyw **domyślnie ciemny**, z przełączaniem według ustawień telefonu; font wyświetlający **Geist** (tekst interfejsu w foncie systemowym); dom klienta jako **prosty rysunek izometryczny z gotowych elementów**; **asystent AI ma imię i postać: „Aura”, kula powietrza w kolorze marki, która „oddycha” i reaguje ruchem, gdy myśli lub mówi (imię firma może zmienić w Ustawieniach)**; **każda firma wybiera dowolny kolor marki**, z kontrolą kontrastu przy zapisie.
 - Kierunek C ze stageshow (`design/stageshow/klient-panel/`) zostaje jako wzór płynności i przebiegu (karta → ekran, przycisk pokazuje wynik), nie jako wygląd.
 
 ## 2026-11-23 Lewy panel zwijany; Skrzynka, Planowanie i Ustawienia bez zmian
