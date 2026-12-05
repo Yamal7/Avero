@@ -2,6 +2,11 @@
 
 Najnowsze na górze. Każda decyzja: data, co, dlaczego. Zmiana decyzji = nowy wpis, stary zostaje.
 
+## 2026-12-05 Aplikacja klienta ma własny styl „Avero Klient”
+- Aplikacja klienta **nie** używa Precision UI (to styl programu do pracy). Styl opisuje dokument „Avero Klient — styl UI i UX aplikacji klienta” (https://claude.ai/artifact/DmaVjVHfD2h5QRCrEFcj3Z): czarne tło, interfejs biało-czarny, kolor marki firmy w 1–2 miejscach, duża typografia, przyciski-pigułki, karta przechodząca w ekran, sprężysty ruch, haptyka. Inspiracja: X, Grok, aplikacja Tesla.
+- Decyzje właściciela: motyw **domyślnie ciemny**, z przełączaniem według ustawień telefonu; font wyświetlający **Geist** (tekst interfejsu w foncie systemowym); dom klienta jako **prosty rysunek izometryczny z gotowych elementów**; **asystent AI ma imię i postać**; **każda firma wybiera dowolny kolor marki**, z kontrolą kontrastu przy zapisie.
+- Kierunek C ze stageshow (`design/stageshow/klient-panel/`) zostaje jako wzór płynności i przebiegu (karta → ekran, przycisk pokazuje wynik), nie jako wygląd.
+
 ## 2026-11-23 Lewy panel zwijany; Skrzynka, Planowanie i Ustawienia bez zmian
 - **Lewy panel ma trzy stany** (zatwierdzone): rozwinięty 232 px → zwinięty 52 px (same ikony, nazwa w podpowiedzi, nagłówki grup jako linia, licznik jako kropka akcentu) → ukryty (główny obszar na całą szerokość, odstęp 8 px). Przełącza przycisk z ikoną panelu w górnym pasku, obok przełącznika firmy, i skrót `[`. W stanie ukrytym najechanie na lewą krawędź (8 px) wysuwa panel nad treścią (opis, nie rysowane). Stan zapamiętany dla użytkownika. Makiety: prop `pasek` ramy, plansze `Panel-zwiniety`, `Panel-ukryty`, `Panel-zwiniety-ciemny`. Do kodu: KRA-68 (M0.6).
 - **Skrzynka, Planowanie i Ustawienia zostają w dwóch liniach** (wybór właściciela po porównaniu). Wariant „jedna linia” (wiersz 40 px w Skrzynce bez fragmentu treści, karty planowania z samym tytułem, opis obok tytułu w Ustawieniach) odrzucony; prop `wiersze` i plansze `Linia-*` usunięte z kanwy. Zasada jednej linii obowiązuje w tabelach (M0.3), nie w listach wątków, siatce planowania i wierszach ustawień.
