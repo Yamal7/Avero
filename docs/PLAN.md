@@ -130,16 +130,16 @@ Tabela poniżej jest **generowana z Linear** (workflow „Linear → plan”: co
 | [x] | M0.2 Tailwind v4 na tokenach z tokens.css i ikony Phosphor | KRA-26 | Done | — |
 | [x] | M0.3 Tabele w jednej linii: logo firmy z kartą podglądu, kolorowe ikony, przewijanie z przypiętą kolumną | KRA-63 | Done | M0.2 |
 | [x] | M0.4 Silnik widoku kolekcji: Magazyn, Firmy, Przeglądy | KRA-31 | Done | M0.2, M0.3 |
-| [ ] | M0.5 Rejestr rozszerzeń i wydzielenie pakietu HVACR | KRA-29 | Backlog | M0.1 |
+| [x] | M0.5 Rejestr rozszerzeń i wydzielenie pakietu HVACR | KRA-29 | Done | M0.1 |
 | [x] | M0.6 Lewy panel nawigacji: rozwinięty, zwinięty do ikon, ukryty | KRA-68 | Done | M0.2 |
 | **Faza 1 — Serwis** | | | | |
-| [ ] | M1.1 Obiekty: lista i karta obiektu | KRA-48 | Backlog | M0.4 |
+| [x] | M1.1 Obiekty: lista i karta obiektu | KRA-48 | Done | M0.4 |
 | [ ] | M1.2 Karta firmy: pozostałe zakładki i lista Urządzeń | KRA-64 | Backlog | M0.4, M1.1 |
 | [ ] | M1.3 Karta urządzenia z F-gaz i CRO | KRA-34 | Backlog | M0.2, M0.5, M1.2 |
 | [ ] | M1.4 RW czynnika aktualizuje ładunek urządzenia | KRA-35 | Backlog | M1.3 |
 | [ ] | M1.5 Szablony protokołów: edytor sekcji w Ustawieniach | KRA-65 | Backlog | M0.2, M0.5 |
 | [ ] | M1.6 [odłożone] Telefon technika: Mój dzień, zlecenie w terenie, protokół | KRA-36 | Backlog | M0.2, M1.3, M1.5 |
-| [ ] | M1.7 Zgłoszenia serwisowe według makiety | KRA-37 | Backlog | M0.4 |
+| [ ] | M1.7 Zgłoszenia serwisowe według makiety | KRA-37 | In Progress | M0.4 |
 | [ ] | M1.8 Przeglądy i umowy serwisowe | KRA-41 | In Progress | M0.4, M1.3, M1.7 |
 | **Faza 2 — Sprzedaż i realizacja** | | | | |
 | [ ] | M2.1 Katalog produktów i import cennika | KRA-47 | Backlog | M0.4 |
