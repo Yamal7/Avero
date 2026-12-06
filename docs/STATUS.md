@@ -8,6 +8,7 @@ Stos: Next.js 15 (App Router), React 19, TypeScript, Supabase (Postgres z RLS, d
 
 | Moduł / ekran | Stan | Data | Uwagi |
 |---|---|---|---|
+| Rejestr rozszerzeń i pakiet HVACR (M0.5, KRA-29) | działa lokalnie | 2026-12-06 | Rejestr TS (`src/lib/extensions/`), pakiet `src/packages/hvacr/` ładowany tylko przez katalog aplikacji; `org_packages` + `hvacr_dictionary` z RLS; RPC `list_org_packages` / `set_org_package` / `org_package_enabled`; API `GET|PUT /api/v1/packages` (+ `?view=extensions`); wyłączenie ukrywa, nie usuwa (test); Busy/samochód → Pojazd w UI magazynu. Szczegóły niżej › „M0.5 Rejestr rozszerzeń” |
 | Domyślne uprawnienia: nowe tabele i funkcje `public` bez grantów dla `authenticated` (KRA-77) | działa lokalnie; **na Supabase „Avero” niewgrane** | 2026-11-28 | migracja `202611280009_default_privileges_authenticated.sql`; test `049_default_privileges.sql`. Szczegóły niżej › „KRA-77 Domyślne uprawnienia” |
 | Granty authenticated: tylko używane uprawnienia w `public` (KRA-76) | działa lokalnie; **na Supabase „Avero” niewgrane** | 2026-11-28 | migracja `202611280008_revoke_authenticated_unused.sql`; test `048_authenticated_grants.sql`. Szczegóły niżej › „KRA-76 Granty authenticated” |
 | Granty anon: brak dostępu do tabel i sekwencji `public` (KRA-74) | działa lokalnie; **na Supabase „Avero” niewgrane** | 2026-11-28 | migracja `202611280007_revoke_anon_tables.sql`; test `047_anon_no_table_access.sql`. Szczegóły niżej › „KRA-74 Granty anon” |
@@ -43,6 +44,22 @@ Ekrany przenoszone 1:1 z makiet (wartości odstępów, promieni i kolorów skopi
 - Karta urządzenia i historia F-gaz (CO₂e, częstotliwość kontroli wg (UE) 2024/573, CRO).
 - Telefon technika, zlecenie montażu, faktura końcowa, widoki klienta (oferta, podpis, płatność), przeglądy i umowy, raporty, ustawienia.
 - Wydanie czynnika (RW) ma zwiększać ładunek w karcie urządzenia — czeka na Kartę urządzenia.
+
+## M0.5 Rejestr rozszerzeń (KRA-29)
+
+**Co jest gdzie.**
+- `src/lib/extensions/` — typy punktów, `resolveExtensions` (rdzeń bez importu pakietów), `catalog.ts` (jedyny loader pakietów), `server.ts` (RPC → rejestr).
+- `src/packages/hvacr/` — manifest P:HVACR (typy, sekcje F-gaz, kolumny, reguły GWP/kontroli, szablony, widżety, słownik, uprawnienia).
+- Migracja `202612060001_org_packages.sql`: `org_packages`, `hvacr_dictionary`, RPC; seed HVACR włączony dla Kranz HVACR.
+- API: `GET /api/v1/packages`, `GET /api/v1/packages?view=extensions`, `PUT /api/v1/packages` (admin; wyłączenie wymaga `confirm: true`).
+- Testy: `tests/extensions.test.ts`, `supabase/tests/051_org_packages.sql`.
+
+**Odstępstwa.**
+- Kategoria magazynu `refrigerant` i pola GWP w `stock_items` zostają w schemacie rdzenia (pełne wyodrębnienie do tabel `hvacr_*` wymagałoby migracji danych i UI M1.4/M3.2). Pakiet rejestruje sekcję/reguły; egzekucja blokady GWP > 2500 w SQL — M1.4.
+- Ekran Ustawienia → Moduły i pakiety (M3.2) nie jest zbudowany — zarządzanie przez API.
+- „Busy” w makietach: w kodzie UI magazynu „samochód” / domyślna nazwa `Bus …` → „pojazd” / `Pojazd …`; widok kolekcji „W pojazdach”.
+
+**Pytania do projektu.** Czy kategorię `refrigerant` w magazynie przenosić do pakietu (osobna migracja danych), czy zostawić w rdzeniu jako „pozycja z partią/jednostką”, a HVACR dokłada tylko reguły i etykiety?
 
 ## M0.4 Silnik widoku kolekcji (KRA-31)
 

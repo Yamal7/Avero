@@ -21,7 +21,7 @@ export type ViewDef = {
   /** Domyślne sortowanie i grupowanie tego widoku (np. „Bez kontaktu 30 dni” sortuje wg ostatniego kontaktu). */
   sort?: string;
   group?: string;
-  /** Widok z własnym ekranem (np. macierz „W samochodach”) — tylko kapsułka, bez listy z silnika. */
+  /** Widok z własnym ekranem (np. macierz „W pojazdach”) — tylko kapsułka, bez listy z silnika. */
   custom?: boolean;
 };
 

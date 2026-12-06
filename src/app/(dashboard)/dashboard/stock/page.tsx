@@ -1,5 +1,5 @@
 /* Magazyn (M0.4, KRA-31): zapytanie listy w adresie → stock_item_list (filtry, sortowanie, grupy, strony w SQL);
-   stock_overview dla okien dokumentów, macierzy „W samochodach” i lokalizacji. */
+   stock_overview dla okien dokumentów, macierzy „W pojazdach” i lokalizacji. */
 import { redirect } from 'next/navigation';
 import { stockItemListParamsSchema, stockItemListSchema, stockOverviewSchema, type StockItemList } from '@hvac/api-client';
 import { requireSession } from '@/lib/auth';

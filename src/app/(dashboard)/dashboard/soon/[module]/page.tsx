@@ -10,7 +10,7 @@ const modules: Record<string, { title: string; icon: IconName; text: string }> =
   umowy: { title: 'Umowy', icon: 'contract', text: 'Umowy serwisowe: zakres, okres obowiązywania i cykle przeglądów.' },
   projekty: { title: 'Projekty', icon: 'stack', text: 'Większe realizacje złożone z wielu zleceń i zadań.' },
   faktury: { title: 'Faktury', icon: 'invoice', text: 'Rozliczenia zleceń, terminy płatności i należności.' },
-  magazyn: { title: 'Magazyn', icon: 'archive', text: 'Stany, rezerwacje i dokumenty PZ / RW / WZ / MM, także w samochodach.' },
+  magazyn: { title: 'Magazyn', icon: 'archive', text: 'Stany, rezerwacje i dokumenty PZ / RW / WZ / MM, także w pojazdach.' },
   zakupy: { title: 'Zakupy', icon: 'cart', text: 'Zapotrzebowanie i zamówienia do dostawców wynikające ze zleceń.' },
   raporty: { title: 'Raporty', icon: 'chart', text: 'Konwersja ofert, rentowność zleceń i terminowość serwisu.' },
 };

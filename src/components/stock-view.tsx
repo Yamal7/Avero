@@ -1,7 +1,7 @@
 'use client';
 /* Magazyn (M0.3, KRA-63; M0.4, KRA-31): lista pozycji na silniku widoku kolekcji — widoki, szukanie, filtr kategorii,
    sortowanie i grupowanie w SQL (RPC stock_item_list, 50 na stronę), kolumny i zapisane widoki na koncie, J / K / X, ] panel,
-   Esc zamyka panel. Macierz „W samochodach”, panel pozycji i okna dokumentów PZ / RW / MM / WZ korzystają ze stock_overview —
+   Esc zamyka panel. Macierz „W pojazdach”, panel pozycji i okna dokumentów PZ / RW / MM / WZ korzystają ze stock_overview —
    logika (dokumenty, szkice, rezerwacje, minimum na bus) bez zmian. */
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -292,13 +292,13 @@ function Vehicles({ items, main, vans, manage, onMM, onAddVan, onDone, onError }
   return (
     <div className="min-w-0 flex-auto px-3 pb-6">
       <div className="flex items-center gap-2 px-2 pb-2">
-        {totalShort > 0 && <span title="Pozycje poniżej minimum ustalonego dla samochodu" className={chip()}>{I.warn}{braki(totalShort)}</span>}
+        {totalShort > 0 && <span title="Pozycje poniżej minimum ustalonego dla pojazdu" className={chip()}>{I.warn}{braki(totalShort)}</span>}
         <Spacer />
-        {manage && <Button size="sm" onClick={onAddVan} icon={<Plus size={14} className="shrink-0" aria-hidden />}>Samochód</Button>}
-        {manage && totalShort > 0 && <Button variant="pri" size="sm" loading={busy} title="Jedno przesunięcie MM z bazy do każdego samochodu z brakami" onClick={() => void refill()} icon={I.mm}>{busy ? 'Księgowanie…' : `Uzupełnij braki (${totalShort})`}</Button>}
+        {manage && <Button size="sm" onClick={onAddVan} icon={<Plus size={14} className="shrink-0" aria-hidden />}>Pojazd</Button>}
+        {manage && totalShort > 0 && <Button variant="pri" size="sm" loading={busy} title="Jedno przesunięcie MM z bazy do każdego pojazdu z brakami" onClick={() => void refill()} icon={I.mm}>{busy ? 'Księgowanie…' : `Uzupełnij braki (${totalShort})`}</Button>}
       </div>
-      {!vans.length ? <p className="m-0 px-2 py-4 text-secondary">{manage ? 'Nie ma jeszcze samochodów. Dodaj samochód technika, a potem przesuń do niego towar dokumentem MM.' : 'Biuro nie dodało jeszcze samochodów.'}</p> : (
-        <TableScroll layout={layout} label="Stany w samochodach">
+      {!vans.length ? <p className="m-0 px-2 py-4 text-secondary">{manage ? 'Nie ma jeszcze pojazdów. Dodaj pojazd technika, a potem przesuń do niego towar dokumentem MM.' : 'Biuro nie dodało jeszcze pojazdów.'}</p> : (
+        <TableScroll layout={layout} label="Stany w pojazdach">
           <HeaderRow layout={layout} className="border-b-0">
             <HeaderCell layout={layout} col="code" icon={H.code}>Indeks</HeaderCell>
             <HeaderCell layout={layout} col="name" icon={H.name}>Nazwa</HeaderCell>
@@ -338,7 +338,7 @@ function Vehicles({ items, main, vans, manage, onMM, onAddVan, onDone, onError }
           </Row>
         </TableScroll>
       )}
-      {manage && vans.length > 0 && <p className={cx(note, 'mx-2 mt-1 text-tertiary')}>Minimum dla samochodu ustawisz, klikając dwukrotnie komórkę. Liczba po ukośniku to minimum.</p>}
+      {manage && vans.length > 0 && <p className={cx(note, 'mx-2 mt-1 text-tertiary')}>Minimum dla pojazdu ustawisz, klikając dwukrotnie komórkę. Liczba po ukośniku to minimum.</p>}
     </div>
   );
 }
@@ -482,15 +482,15 @@ function ItemDialog({ item, onClose, onDone }: { item?: StockItem; onClose: () =
 function VehicleDialog({ technicians, onClose, onDone }: { technicians: { id: string; label: string }[]; onClose: () => void; onDone: (t: string) => void }) {
   const organizationFetch = useOrganizationFetch();
   const [tech, setTech] = useState(technicians[0]?.id ?? ''), [name, setName] = useState(''), [plate, setPlate] = useState(''), [err, setErr] = useState('');
-  const def = useMemo(() => `Bus ${personName(technicians.find(t => t.id === tech)?.label ?? '')}`, [tech, technicians]);
+  const def = useMemo(() => `Pojazd ${personName(technicians.find(t => t.id === tech)?.label ?? '')}`, [tech, technicians]);
   async function save() {
     const r = await organizationFetch('/api/v1/stock/vehicles', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: crypto.randomUUID(), technicianId: tech, name: (name || def).trim(), plate: plate.trim().toUpperCase() }) });
-    if (!r.ok) { setErr((await r.json()).error?.message || 'Nie udało się dodać samochodu.'); return; }
-    onDone('Dodano samochód.');
+    if (!r.ok) { setErr((await r.json()).error?.message || 'Nie udało się dodać pojazdu.'); return; }
+    onDone('Dodano pojazd.');
   }
   return (
-    <Modal title="Samochód technika" onClose={onClose}>
-      {!technicians.length ? <p className="m-0 text-secondary">Każdy aktywny technik ma już samochód.</p> : <>
+    <Modal title="Pojazd technika" onClose={onClose}>
+      {!technicians.length ? <p className="m-0 text-secondary">Każdy aktywny technik ma już pojazd.</p> : <>
         <label className={label}>Technik<select value={tech} onChange={e => setTech(e.target.value)} className={field()}>{technicians.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}</select></label>
         <div className="flex gap-2"><label className={cx(label, 'min-w-0 flex-auto')}>Nazwa<input value={name} maxLength={80} onChange={e => setName(e.target.value)} placeholder={def} className={field()} /></label><label className={cx(label, 'w-40 shrink-0')}>Rejestracja<input value={plate} maxLength={20} onChange={e => setPlate(e.target.value)} placeholder="GD 2N551" className={field()} /></label></div>
       </>}
