@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { newTicketSchema,prioritySchema,ticketStatusSchema } from '@hvac/api-client';
+import { newTicketSchema, prioritySchema, ticketStatusSchema, type ServiceTicketPreview } from '@hvac/api-client';
+export type { ServiceTicketPreview };
 export { newTicketSchema,prioritySchema,ticketStatusSchema };
 export const ticketLabels = { new: 'Nowe', in_progress: 'W obsłudze', waiting: 'Oczekuje', closed: 'Zamknięte' };
 export const priorityLabels = { low: 'Niski', normal: 'Normalny', high: 'Pilny' };

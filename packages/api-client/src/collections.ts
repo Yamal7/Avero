@@ -109,3 +109,49 @@ export const objectDetailSchema = z.object({
 
 export type ObjectDirectoryItem = z.infer<typeof objectDirectoryItemSchema>;
 export type ObjectDetail = z.infer<typeof objectDetailSchema>;
+export const serviceTicketDirectoryViews=['open','unassigned','from_contracts','closed'] as const;
+export const serviceTicketDirectorySorts=['created','priority','reaction','customer'] as const;
+export const serviceTicketDirectoryGroups=['status','none'] as const;
+export const serviceTicketPriorities=['low','normal','high'] as const;
+
+const ticketState=z.enum(['new','in_progress','waiting','closed']);
+const ticketPriority=z.enum(serviceTicketPriorities);
+
+export const serviceTicketDirectoryItemSchema=z.object({
+  id:z.string().uuid(),number:z.number().int(),code:z.string(),subject:z.string(),status:ticketState,priority:ticketPriority,
+  createdAt:z.string(),customerId:z.string().uuid(),customerName:z.string(),address:z.string(),city:z.string(),objectName:z.string(),
+  installationType:z.string(),assignedTo:z.string().uuid().nullable(),assignedLabel:z.string().nullable(),
+  visitAt:z.string().nullable(),visitId:z.string().uuid().nullable(),reactionHours:z.number().int().nonnegative(),
+  hasContract:z.literal(false),source:z.literal('internal'),group:z.string(),
+}).strict();
+
+export const serviceTicketDirectorySchema=z.object({
+  total:z.number().int().nonnegative(),
+  counts:z.object({open:z.number().int().nonnegative(),unassigned:z.number().int().nonnegative(),from_contracts:z.number().int().nonnegative(),closed:z.number().int().nonnegative()}).strict(),
+  groups:z.array(z.object({key:z.string(),label:z.string(),count:z.number().int().nonnegative()}).strict()),
+  items:z.array(serviceTicketDirectoryItemSchema).max(25),
+}).strict();
+
+export const serviceTicketDirectoryParamsSchema=z.object({
+  p_search:search,p_view:z.enum(serviceTicketDirectoryViews),p_page:page,p_sort:z.enum(serviceTicketDirectorySorts),
+  p_group:z.enum(serviceTicketDirectoryGroups),p_priorities:z.array(ticketPriority).max(3),
+}).strict();
+
+export const serviceTicketStatusStepSchema=z.object({key:z.string(),label:z.string(),done:z.boolean(),at:z.string().optional().nullable()}).strict();
+
+export const serviceTicketPreviewSchema=z.object({
+  id:z.string().uuid(),number:z.number().int(),code:z.string(),subject:z.string(),description:z.string(),
+  status:ticketState,priority:ticketPriority,createdAt:z.string(),customerId:z.string().uuid(),customerName:z.string(),
+  address:z.string(),city:z.string(),objectName:z.string(),installationType:z.string(),
+  assignedTo:z.string().uuid().nullable(),assignedLabel:z.string().nullable(),reactionHours:z.number().int().nonnegative(),
+  hasContract:z.literal(false),source:z.literal('internal'),statusLabel:z.string(),
+  statusPath:z.array(serviceTicketStatusStepSchema),
+  suggestedTechnician:z.object({id:z.string().uuid(),label:z.string()}).nullable(),
+  suggestedLocalStart:z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/),
+  visit:z.object({id:z.string().uuid(),scheduledAt:z.string(),status:z.string()}).nullable(),
+  protocolPublished:z.boolean(),
+}).strict();
+
+export type ServiceTicketDirectory=z.infer<typeof serviceTicketDirectorySchema>;
+export type ServiceTicketDirectoryItem=z.infer<typeof serviceTicketDirectoryItemSchema>;
+export type ServiceTicketPreview=z.infer<typeof serviceTicketPreviewSchema>;
