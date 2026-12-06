@@ -6,7 +6,14 @@ const date = z.string().date().nullable();
 export const uuid = z.string().uuid();
 export const crmSchemas = {
   customers: customerSchema,
-  locations: z.object({ address: z.string().trim().min(1).max(300), city: z.string().trim().min(1).max(100), postal_code: optionalText(20) }),
+  locations: z.object({
+    address: z.string().trim().min(1).max(300),
+    city: z.string().trim().min(1).max(100),
+    postal_code: optionalText(20),
+    name: optionalText(160),
+    kind: z.enum(['hotel', 'restaurant', 'office', 'retail', 'residential', 'industrial', 'healthcare', 'other']).optional(),
+    access_notes: optionalText(4000),
+  }),
   installations: z.object({ type: z.string().trim().min(1).max(100), installed_on: date, status: z.enum(['active', 'inactive', 'archived']) }),
   devices: z.object({ manufacturer: z.string().trim().min(1).max(100), model: optionalText(200), serial_number: optionalText(200), warranty_until: date }),
 };
