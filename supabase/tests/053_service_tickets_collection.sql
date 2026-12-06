@@ -1,7 +1,7 @@
 -- M1.7 Zgłoszenia serwisowe (KRA-37): kolekcja, podgląd, izolacja firm.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(20);
+select plan(17);
 
 insert into public.organizations(id,name) values
  ('0a530000-0000-4000-8000-00000000000a','Firma A zgłoszenia'),
