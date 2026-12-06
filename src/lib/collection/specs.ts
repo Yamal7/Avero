@@ -82,7 +82,7 @@ export const stockSpec: CollectionSpec = {
     { key: 'all', label: 'Wszystkie' },
     { key: 'refrigerant', label: 'Czynniki chłodnicze' },
     { key: 'below', label: 'Poniżej minimum', sort: 'available' },
-    { key: 'vehicles', label: 'W samochodach', custom: true },
+    { key: 'vehicles', label: 'W pojazdach', custom: true },
   ],
   sorts: [{ value: 'code', label: 'Indeks' }, { value: 'name', label: 'Nazwa' }, { value: 'available', label: 'Dostępne' }, { value: 'last_move', label: 'Ostatni ruch' }],
   groups: [{ value: 'category', label: 'Kategoria' }, { value: 'none', label: 'Bez grupowania' }],
