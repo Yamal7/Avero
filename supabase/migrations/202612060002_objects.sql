@@ -292,7 +292,6 @@ begin
 end;
 $$;
 revoke all on function public.locations_default_name() from public, anon, authenticated;
-alter function public.locations_default_name() owner to avero_rpc;
 create trigger locations_default_name
   before insert or update on public.locations
   for each row execute function public.locations_default_name();
