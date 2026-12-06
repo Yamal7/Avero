@@ -8,6 +8,7 @@ Stos: Next.js 15 (App Router), React 19, TypeScript, Supabase (Postgres z RLS, d
 
 | Moduł / ekran | Stan | Data | Uwagi |
 |---|---|---|---|
+| Obiekty: lista i karta OB-… (M1.1, KRA-48) | działa lokalnie | 2026-12-06 | `object_directory` / `object_detail`, numer OB-n, kolekcja `/dashboard/objects`, karta z instalacjami/urządzeniami/zgłoszeniami; t CO₂e kolumna ukryta do M1.3 (pakiet HVACR). |
 | Rejestr rozszerzeń i pakiet HVACR (M0.5, KRA-29) | działa lokalnie | 2026-12-06 | Rejestr TS (`src/lib/extensions/`), pakiet `src/packages/hvacr/` ładowany tylko przez katalog aplikacji; `org_packages` + `hvacr_dictionary` z RLS; RPC `list_org_packages` / `set_org_package` / `org_package_enabled`; API `GET|PUT /api/v1/packages` (+ `?view=extensions`); wyłączenie ukrywa, nie usuwa (test); Busy/samochód → Pojazd w UI magazynu. Szczegóły niżej › „M0.5 Rejestr rozszerzeń” |
 | Domyślne uprawnienia: nowe tabele i funkcje `public` bez grantów dla `authenticated` (KRA-77) | działa lokalnie; **na Supabase „Avero” niewgrane** | 2026-11-28 | migracja `202611280009_default_privileges_authenticated.sql`; test `049_default_privileges.sql`. Szczegóły niżej › „KRA-77 Domyślne uprawnienia” |
 | Granty authenticated: tylko używane uprawnienia w `public` (KRA-76) | działa lokalnie; **na Supabase „Avero” niewgrane** | 2026-11-28 | migracja `202611280008_revoke_authenticated_unused.sql`; test `048_authenticated_grants.sql`. Szczegóły niżej › „KRA-76 Granty authenticated” |

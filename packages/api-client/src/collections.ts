@@ -19,3 +19,93 @@ export const customerDirectoryParamsSchema=z.object({p_search:search,p_archived:
 export const peopleDirectoryParamsSchema=z.object({p_search:search,p_view:z.enum(peopleDirectoryViews),p_page:page,p_sort:z.enum(peopleDirectorySorts)}).strict();
 export const stockItemListParamsSchema=z.object({p_view:z.enum(stockListViews),p_search:search,p_categories:z.array(z.enum(stockListCategories)).max(4),p_sort:z.enum(stockListSorts),p_group:z.enum(stockListGroups),p_page:page}).strict();
 export const maintenanceScheduleParamsSchema=z.object({p_search:search,p_view:z.enum(['attention','overdue','upcoming','all','paused']),p_page:page,p_installation:z.string().uuid().nullable(),p_sort:z.enum(['due','customer','title'])}).strict();
+
+export const objectDirectoryViews = ['all', 'archived'] as const;
+export const objectDirectorySorts = ['name', 'customer', 'devices', 'city'] as const;
+export const objectDirectoryGroups = ['none', 'kind', 'city'] as const;
+export const objectKinds = ['hotel', 'restaurant', 'office', 'retail', 'residential', 'industrial', 'healthcare', 'other'] as const;
+export const objectKindLabels = {
+  hotel: 'Hotel',
+  restaurant: 'Restauracja',
+  office: 'Biuro',
+  retail: 'Handel',
+  residential: 'Mieszkalny',
+  industrial: 'Przemysł',
+  healthcare: 'Ochrona zdrowia',
+  other: 'Inny',
+} as const;
+
+export const objectDirectoryParamsSchema = z.object({
+  p_search: search,
+  p_view: z.enum(objectDirectoryViews),
+  p_page: page,
+  p_sort: z.enum(objectDirectorySorts),
+  p_group: z.enum(objectDirectoryGroups),
+  p_kinds: z.array(z.enum(objectKinds)).max(20),
+}).strict();
+
+export const objectDirectoryItemSchema = z.object({
+  id: z.string().uuid(),
+  number: z.number().int().positive(),
+  code: z.string(),
+  name: z.string(),
+  kind: z.enum(objectKinds),
+  address: z.string(),
+  city: z.string(),
+  postalCode: z.string().nullable(),
+  customerId: z.string().uuid(),
+  customerName: z.string(),
+  deviceCount: z.number().int().nonnegative(),
+  installationCount: z.number().int().nonnegative(),
+  openTickets: z.number().int().nonnegative(),
+  archivedAt: z.string().nullable(),
+  tCo2e: z.number().nullable(),
+  group: z.string().nullable(),
+}).strict();
+
+export const objectDirectorySchema = z.object({
+  total: z.number().int().nonnegative(),
+  groups: z.array(z.object({ key: z.string(), label: z.string().nullable(), count: z.number().int().nonnegative() }).strict()),
+  items: z.array(objectDirectoryItemSchema).max(25),
+}).strict();
+
+export const objectDetailSchema = z.object({
+  id: z.string().uuid(),
+  number: z.number().int().positive(),
+  code: z.string(),
+  name: z.string(),
+  kind: z.enum(objectKinds),
+  address: z.string(),
+  city: z.string(),
+  postalCode: z.string().nullable(),
+  accessNotes: z.string(),
+  archivedAt: z.string().nullable(),
+  customerId: z.string().uuid(),
+  customerName: z.string(),
+  tCo2e: z.number().nullable(),
+  installations: z.array(z.object({
+    id: z.string().uuid(),
+    type: z.string(),
+    status: z.string(),
+    installedOn: z.string().nullable(),
+    devices: z.array(z.object({
+      id: z.string().uuid(),
+      manufacturer: z.string(),
+      model: z.string().nullable(),
+      serialNumber: z.string().nullable(),
+      warrantyUntil: z.string().nullable(),
+    }).strict()),
+  }).strict()),
+  openTickets: z.array(z.object({
+    id: z.string().uuid(),
+    number: z.number().int(),
+    code: z.string(),
+    subject: z.string(),
+    status: z.string(),
+    priority: z.string(),
+    createdAt: z.string(),
+  }).strict()),
+}).strict();
+
+export type ObjectDirectoryItem = z.infer<typeof objectDirectoryItemSchema>;
+export type ObjectDetail = z.infer<typeof objectDetailSchema>;

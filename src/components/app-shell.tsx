@@ -31,7 +31,7 @@ const groups:NavGroup[]=[
   {href:'/dashboard/templates',label:'Szablony instalacji',icon:'layers',roles:staff}]},
  {id:'crm',title:'Klienci',items:[
   {href:'/dashboard/customers',label:'Firmy i osoby',icon:'building'},
-  {href:soon('obiekty'),label:'Obiekty',icon:'place',soon:true},
+  {href:'/dashboard/objects',label:'Obiekty',icon:'place'},
   {href:'/dashboard/installations',label:'Urządzenia',icon:'cube'},
   {href:soon('umowy'),label:'Umowy',icon:'contract',soon:true,roles:staff}]},
  {id:'service',title:'Serwis',items:[

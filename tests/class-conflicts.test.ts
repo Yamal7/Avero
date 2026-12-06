@@ -36,6 +36,8 @@ const FILES = [
   'src/components/collection/view-options.tsx', 'src/components/collection/table.tsx', 'src/components/collection/footer.tsx', 'src/components/collection/skeleton.tsx',
   'src/components/category-manager.tsx', 'src/components/person-categories.tsx', 'src/components/record-actions.tsx', 'src/components/maintenance-new-plan.tsx',
   'src/app/(dashboard)/dashboard/maintenance/page.tsx', 'src/app/(dashboard)/dashboard/maintenance/loading.tsx', 'src/app/(dashboard)/dashboard/stock/page.tsx',
+  // M1.1 Obiekty
+  'src/app/(dashboard)/dashboard/objects/page.tsx', 'src/app/(dashboard)/dashboard/objects/loading.tsx', 'src/app/(dashboard)/dashboard/objects/[id]/page.tsx',
 ];
 
 /** Komponenty, których className dokleja się do klas bazowych. */

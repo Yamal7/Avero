@@ -99,6 +99,55 @@ export const stockSpec: CollectionSpec = {
   selectable: true,
 };
 
+
+export const objectsSpec: CollectionSpec = {
+  id: 'objects',
+  label: 'Obiekty',
+  path: '/dashboard/objects',
+  searchLabel: 'Szukaj nazwy, adresu lub klienta',
+  views: [
+    { key: 'all', label: 'Wszystkie' },
+    { key: 'archived', label: 'Archiwum' },
+  ],
+  sorts: [
+    { value: 'name', label: 'Nazwa' },
+    { value: 'customer', label: 'Klient' },
+    { value: 'devices', label: 'Urządzenia' },
+    { value: 'city', label: 'Miasto' },
+  ],
+  groups: [
+    { value: 'none', label: 'Bez grupowania' },
+    { value: 'kind', label: 'Rodzaj' },
+    { value: 'city', label: 'Miasto' },
+  ],
+  filters: [{
+    key: 'kind',
+    label: 'Rodzaj',
+    kind: 'multi',
+    options: [
+      { value: 'hotel', label: 'Hotel' },
+      { value: 'restaurant', label: 'Restauracja' },
+      { value: 'office', label: 'Biuro' },
+      { value: 'retail', label: 'Handel' },
+      { value: 'residential', label: 'Mieszkalny' },
+      { value: 'industrial', label: 'Przemysł' },
+      { value: 'healthcare', label: 'Ochrona zdrowia' },
+      { value: 'other', label: 'Inny' },
+    ],
+  }],
+  columns: [
+    { key: 'name', fr: 1.5, main: true, label: 'Obiekt' },
+    { key: 'customer', fr: 1.25, label: 'Klient', hideable: true },
+    { key: 'kind', width: 112, label: 'Rodzaj', hideable: true },
+    { key: 'devices', width: 96, label: 'Urządzenia', hideable: true },
+    { key: 'tCo2e', width: 88, label: 't CO₂e', hideable: true, hidden: true },
+    { key: 'open', width: 88, label: 'Sprawy', hideable: true },
+    { key: 'city', width: 120, label: 'Miasto', hideable: true },
+  ],
+  pageSize: 25,
+  selectable: true,
+};
+
 /** Przeglądy — obecna lista (M1.8 dopisze statusy, grupy po miesiącach i filtry kapsułkami). */
 export const maintenanceSpec: CollectionSpec = {
   id: 'maintenance',
