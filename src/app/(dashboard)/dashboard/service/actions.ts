@@ -2,14 +2,47 @@
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { requireSession, requireStaff } from '@/lib/auth';
-import { newTicketSchema, prioritySchema, protocolSchema, scheduleSchema, ticketStatusSchema, type InstallationOption, type ServiceResult } from '@/lib/service/types';
+import { serviceTicketPreviewSchema } from '@hvac/api-client';
+import { newTicketSchema, prioritySchema, protocolSchema, scheduleSchema, ticketStatusSchema, type InstallationOption, type ServiceResult, type ServiceTicketPreview } from '@/lib/service/types';
 const uuid = z.string().uuid();
+const assignScheduleSchema = z.object({
+  ticketId: z.string().uuid(),
+  technicianId: z.string().uuid(),
+  localStart: scheduleSchema.shape.localStart,
+  minutes: z.number().int().min(15).max(480).default(60),
+}).strict();
 function refresh() { revalidatePath('/dashboard', 'layout'); revalidatePath('/portal', 'layout'); }
 function failure(error: { code?: string } | null, fallback: string): ServiceResult {
   if (error?.code === '23P01') return { error: 'Technik ma już wizytę w tym terminie. Wybierz inną godzinę lub technika.' };
   if (error?.code === '40001') return { error: 'Protokół zmienił się w innej sesji. Odśwież stronę przed kolejnym zapisem.' };
   return { error: fallback };
 }
+export async function loadServiceTicketPreview(ticketId: string, organizationId?: string): Promise<ServiceTicketPreview | null> {
+  try {
+    const { db } = await requireSession(organizationId);
+    if (!uuid.safeParse(ticketId).success) return null;
+    const { data, error } = await db.rpc('service_ticket_preview', { p_id: ticketId });
+    if (error) return null;
+    const parsed = serviceTicketPreviewSchema.safeParse(data);
+    return parsed.success ? parsed.data : null;
+  } catch { return null; }
+}
+
+export async function assignAndScheduleServiceTicket(input: unknown, organizationId?: string): Promise<ServiceResult> {
+  try {
+    const { db } = await requireStaff(organizationId);
+    const parsed = assignScheduleSchema.safeParse(input);
+    if (!parsed.success) return { error: 'Podaj technika i poprawny termin wizyty.' };
+    const v = parsed.data;
+    const { data, error } = await db.rpc('assign_and_schedule_service_ticket', {
+      p_ticket: v.ticketId, p_technician: v.technicianId, p_local_start: v.localStart, p_minutes: v.minutes,
+    });
+    if (error) return failure(error, 'Nie udało się przydzielić technika ani zaplanować wizyty. Sprawdź uprawnienia biura, przypisanie do klienta i kolizję terminów.');
+    refresh();
+    return { success: 'Technik przydzielony i wizyta zaplanowana.', id: data as string };
+  } catch { return { error: 'Przydział i planowanie wymagają uprawnień biura.' }; }
+}
+
 export async function findInstallations(query: string, organizationId?: string): Promise<InstallationOption[]> {
   try { const { db } = await requireSession(organizationId); if (typeof query !== 'string' || query.length > 200) return [];
     const { data, error } = await db.rpc('find_service_installations', { p_search: query }); return error ? [] : data as InstallationOption[];

@@ -179,6 +179,36 @@ export const maintenanceSpec: CollectionSpec = {
   selectable: true,
 };
 
+/** Zgłoszenia serwisowe (M1.7, KRA-37). */
+export const serviceTicketsSpec: CollectionSpec = {
+  id: 'service',
+  label: 'Zgłoszenia',
+  path: '/dashboard/service',
+  searchLabel: 'Szukaj numeru, tematu, klienta lub adresu',
+  views: [
+    { key: 'open', label: 'Otwarte', group: 'status' },
+    { key: 'unassigned', label: 'Bez technika' },
+    { key: 'from_contracts', label: 'Z umów' },
+    { key: 'closed', label: 'Zamknięte', sort: 'created', group: 'none' },
+  ],
+  sorts: [{ value: 'created', label: 'Utworzone' }, { value: 'priority', label: 'Priorytet' }, { value: 'reaction', label: 'Reakcja' }, { value: 'customer', label: 'Klient' }],
+  groups: [{ value: 'status', label: 'Status' }, { value: 'none', label: 'Bez grupowania' }],
+  filters: [{ key: 'priority', label: 'Priorytet', kind: 'multi', options: [{ value: 'high', label: 'Pilny' }, { value: 'normal', label: 'Normalny' }, { value: 'low', label: 'Niski' }] }],
+  columns: [
+    { key: 'priority', width: 14, label: 'Priorytet', hideable: true },
+    { key: 'status', width: 96, label: 'Status' },
+    { key: 'code', width: 72, label: 'Numer', hideable: true },
+    { key: 'subject', fr: 1.5, main: true, label: 'Temat' },
+    { key: 'customer', fr: 1.5, label: 'Klient · obiekt', hideable: true },
+    { key: 'source', width: 40, label: 'Źródło', hideable: true },
+    { key: 'visit', width: 88, label: 'Wizyta', hideable: true },
+    { key: 'reaction', width: 80, label: 'Reakcja', hideable: true },
+    { key: 'assignee', width: 20, label: 'Prowadzący', hideable: true },
+  ],
+  pageSize: 25,
+  selectable: true,
+};
+
 /** Zadania: zapytanie po stronie klienta (filtrowanie 20 wczytanych wierszy w JS) — opcje w preferencjach `view.tasks`. */
 export const tasksSpec: CollectionSpec = {
   id: 'tasks',

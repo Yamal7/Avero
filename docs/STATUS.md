@@ -8,6 +8,7 @@ Stos: Next.js 15 (App Router), React 19, TypeScript, Supabase (Postgres z RLS, d
 
 | Moduł / ekran | Stan | Data | Uwagi |
 |---|---|---|---|
+| Zgłoszenia serwisowe — kolekcja i podgląd (M1.7, KRA-37) | działa lokalnie | 2026-12-06 | Lista `/dashboard/service` na silniku M0.4 (`service_ticket_directory`), panel 360 px (`service_ticket_preview`, `assign_and_schedule_service_ticket`), widoki z licznikami, grupa po statusie, filtr priorytetu. Szczegóły niżej › „M1.7 Zgłoszenia” |
 | Obiekty: lista i karta OB-… (M1.1, KRA-48) | działa lokalnie | 2026-12-06 | `object_directory` / `object_detail`, numer OB-n, kolekcja `/dashboard/objects`, karta z instalacjami/urządzeniami/zgłoszeniami; t CO₂e kolumna ukryta do M1.3 (pakiet HVACR). |
 | Rejestr rozszerzeń i pakiet HVACR (M0.5, KRA-29) | działa lokalnie | 2026-12-06 | Rejestr TS (`src/lib/extensions/`), pakiet `src/packages/hvacr/` ładowany tylko przez katalog aplikacji; `org_packages` + `hvacr_dictionary` z RLS; RPC `list_org_packages` / `set_org_package` / `org_package_enabled`; API `GET|PUT /api/v1/packages` (+ `?view=extensions`); wyłączenie ukrywa, nie usuwa (test); Busy/samochód → Pojazd w UI magazynu. Szczegóły niżej › „M0.5 Rejestr rozszerzeń” |
 | Domyślne uprawnienia: nowe tabele i funkcje `public` bez grantów dla `authenticated` (KRA-77) | działa lokalnie; **na Supabase „Avero” niewgrane** | 2026-11-28 | migracja `202611280009_default_privileges_authenticated.sql`; test `049_default_privileges.sql`. Szczegóły niżej › „KRA-77 Domyślne uprawnienia” |
@@ -45,6 +46,18 @@ Ekrany przenoszone 1:1 z makiet (wartości odstępów, promieni i kolorów skopi
 - Karta urządzenia i historia F-gaz (CO₂e, częstotliwość kontroli wg (UE) 2024/573, CRO).
 - Telefon technika, zlecenie montażu, faktura końcowa, widoki klienta (oferta, podpis, płatność), przeglądy i umowy, raporty, ustawienia.
 - Wydanie czynnika (RW) ma zwiększać ładunek w karcie urządzenia — czeka na Kartę urządzenia.
+
+## M1.7 Zgłoszenia (KRA-37)
+
+**Zrobione.** Migracja `202612060003_service_tickets_collection.sql` (RPC `service_ticket_directory`, `service_ticket_preview`, `assign_and_schedule_service_ticket`; test `053_service_tickets_collection.sql`). API: schematy w `packages/api-client/src/collections.ts`, konfiguracja `serviceTicketsSpec`, ekran `src/components/service-tickets-view.tsx` + `page.tsx` / `loading.tsx`, akcje serwerowe w `service/actions.ts`. Karta `/dashboard/service/[id]` i tworzenie `/dashboard/service/new` bez zmian.
+
+**Świadome odstępstwa od makiety.**
+- Widok „Z umów” i pole `hasContract` są puste do M1.8 (umowy / SLA z umowy).
+- „Reakcja” to pełne godziny od utworzenia zgłoszenia (bez odliczania SLA umowy).
+- Źródło zgłoszenia w tabeli: stała ikona „wewnętrzne” (`source: internal`) — kanały e-mail / portal / Skrzynka poza zakresem.
+- Moduł Skrzynka (M3.6) nie jest częścią tego modułu.
+- `service_ticket_preview` wymaga personelu (`staff_users`); klient portalu dostaje `42501` (test pgTAP).
+- `objectName` w RPC: `locations.name` z fallbackiem na adres (po M1.1).
 
 ## M0.5 Rejestr rozszerzeń (KRA-29)
 

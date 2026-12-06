@@ -28,7 +28,7 @@ const FILES = [
   'src/components/table/table.tsx', 'src/components/table/table-scroll.tsx', 'src/components/table/page-chrome.tsx',
   'src/components/table/logo.tsx', 'src/components/table/customer-logo.tsx',
   'src/components/ui/button.tsx', 'src/components/ui/input.tsx', 'src/components/ui/pill.tsx', 'src/components/ui/table-row.tsx',
-  'src/components/task-list.tsx', 'src/components/stock-view.tsx',
+  'src/components/task-list.tsx', 'src/components/stock-view.tsx', 'src/components/service-tickets-view.tsx',
   'src/app/(dashboard)/dashboard/customers/page.tsx', 'src/app/(dashboard)/dashboard/tasks/page.tsx',
   'src/app/(dashboard)/dashboard/customers/loading.tsx', 'src/app/(dashboard)/dashboard/tasks/loading.tsx', 'src/app/(dashboard)/dashboard/stock/loading.tsx',
   // M0.4 silnik widoku kolekcji
@@ -38,6 +38,8 @@ const FILES = [
   'src/app/(dashboard)/dashboard/maintenance/page.tsx', 'src/app/(dashboard)/dashboard/maintenance/loading.tsx', 'src/app/(dashboard)/dashboard/stock/page.tsx',
   // M1.1 Obiekty
   'src/app/(dashboard)/dashboard/objects/page.tsx', 'src/app/(dashboard)/dashboard/objects/loading.tsx', 'src/app/(dashboard)/dashboard/objects/[id]/page.tsx',
+  // M1.7 Zgłoszenia
+  'src/app/(dashboard)/dashboard/service/page.tsx', 'src/app/(dashboard)/dashboard/service/loading.tsx', 'src/components/service-tickets-view.tsx',
 ];
 
 /** Komponenty, których className dokleja się do klas bazowych. */

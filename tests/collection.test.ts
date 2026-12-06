@@ -5,7 +5,8 @@ import { customerDirectoryGroups, customerDirectorySorts, maintenanceQuerySchema
 import { clampPage, clearFilters, defaultQuery, isDefaultQuery, lastPage, isFiltered, parseQuery, patchQuery, queryHref, savedQueryKey, serializeQuery, viewQuery } from '@/lib/collection/query';
 import { activeSavedView, collectionLayout, readPresentation, readSavedViews, removeSavedView, savedViewsFull, upsertSavedView, visibleColumns } from '@/lib/collection/views';
 import { initialSelection, keyCommand, selectionReducer, visibleRowIds, type Selection } from '@/lib/collection/selection';
-import { companiesSpec, maintenanceSpec, peopleSpec, stockSpec, tasksSpec } from '@/lib/collection/specs';
+import { serviceTicketDirectoryGroups, serviceTicketDirectorySorts, serviceTicketDirectoryViews } from '@hvac/api-client';
+import { companiesSpec, maintenanceSpec, peopleSpec, serviceTicketsSpec, stockSpec, tasksSpec } from '@/lib/collection/specs';
 import type { CollectionSpec } from '@/lib/collection/spec';
 
 const sp = (s: string) => new URLSearchParams(s);
@@ -239,7 +240,7 @@ describe('zaznaczanie i klawiatura', () => {
 });
 
 describe('konfiguracje kolekcji zgodne z RPC', () => {
-  const specs = [companiesSpec, peopleSpec, stockSpec, maintenanceSpec, tasksSpec];
+  const specs = [companiesSpec, peopleSpec, stockSpec, maintenanceSpec, serviceTicketsSpec, tasksSpec];
   it('sortowania i grupowania należą do wartości przyjmowanych przez funkcje', () => {
     expect(companiesSpec.sorts.map(s => s.value).every(v => (customerDirectorySorts as readonly string[]).includes(v))).toBe(true);
     expect(companiesSpec.groups.map(s => s.value).every(v => (customerDirectoryGroups as readonly string[]).includes(v))).toBe(true);
@@ -249,6 +250,9 @@ describe('konfiguracje kolekcji zgodne z RPC', () => {
     expect(stockSpec.views.filter(v => !v.custom).map(v => v.key).every(v => (stockListViews as readonly string[]).includes(v))).toBe(true);
     for (const s of maintenanceSpec.sorts) expect(maintenanceQuerySchema.safeParse({ sort: s.value }).success).toBe(true);
     for (const v of maintenanceSpec.views) expect(maintenanceQuerySchema.safeParse({ view: v.key }).success).toBe(true);
+    expect(serviceTicketsSpec.sorts.map(s => s.value).every(v => (serviceTicketDirectorySorts as readonly string[]).includes(v))).toBe(true);
+    expect(serviceTicketsSpec.groups.map(s => s.value).every(v => (serviceTicketDirectoryGroups as readonly string[]).includes(v))).toBe(true);
+    expect(serviceTicketsSpec.views.map(v => v.key).every(v => (serviceTicketDirectoryViews as readonly string[]).includes(v))).toBe(true);
   });
 
   it('każda konfiguracja jest spójna', () => {
