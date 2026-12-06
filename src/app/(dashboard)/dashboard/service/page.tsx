@@ -20,10 +20,23 @@ export default async function ServicePage({ searchParams }: { searchParams: Prom
     p_group: query.group,
     p_priorities: query.filters.priority ?? [],
   });
-  const [result, prefsAll] = await Promise.all([db.rpc('service_ticket_directory', params), loadPreferences(db)]);
+  const [result, prefsAll, techs] = await Promise.all([
+    db.rpc('service_ticket_directory', params),
+    loadPreferences(db),
+    manage ? db.rpc('service_technicians', { p_customer: null }) : Promise.resolve({ data: [], error: null }),
+  ]);
   const parsed = result.error ? null : serviceTicketDirectorySchema.safeParse(result.data);
   const list: ServiceTicketDirectory | null = parsed?.success ? parsed.data : null;
   const lastPage = list ? clampPage({ total: list.total, count: list.items.length, page: query.page }, serviceTicketsSpec.pageSize) : null;
   if (lastPage) redirect(queryHref(serviceTicketsSpec, patchQuery(serviceTicketsSpec, query, { page: lastPage })));
-  return <ServiceTicketsView list={list} query={query} prefs={collectionPrefs(serviceTicketsSpec, prefsAll)} manage={manage} />;
+  const technicians = (!techs.error && Array.isArray(techs.data) ? techs.data : []) as { id: string; email: string }[];
+  return (
+    <ServiceTicketsView
+      list={list}
+      query={query}
+      prefs={collectionPrefs(serviceTicketsSpec, prefsAll)}
+      manage={manage}
+      technicians={technicians.map((t) => ({ id: t.id, label: t.email }))}
+    />
+  );
 }

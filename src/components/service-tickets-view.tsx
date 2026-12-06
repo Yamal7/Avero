@@ -80,9 +80,15 @@ function ServiceTicketViews({ counts }: { counts: ServiceTicketDirectory['counts
   );
 }
 
-type Props = { list: ServiceTicketDirectory | null; query: Query; prefs: CollectionPrefs; manage: boolean };
+type Props = {
+  list: ServiceTicketDirectory | null;
+  query: Query;
+  prefs: CollectionPrefs;
+  manage: boolean;
+  technicians: { id: string; label: string }[];
+};
 
-export function ServiceTicketsView({ list, query, prefs, manage }: Props) {
+export function ServiceTicketsView({ list, query, prefs, manage, technicians }: Props) {
   const router = useRouter();
   const items = list?.items ?? [];
   const [selectedId, setSelectedId] = useState<string | null>(items[0]?.id ?? null);
@@ -240,7 +246,7 @@ export function ServiceTicketsView({ list, query, prefs, manage }: Props) {
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-small text-tertiary">{selected.code}</span>
                   <Spacer />
-                  <Link href={`/dashboard/service/${selected.id}`} className={buttonClasses({ variant: 'ghost', size: 'sm' })} title="Otwórz kartę zgłoszenia (↵)">Otwórz</Link>
+                  <Link href={`/dashboard/service/${selected.id}`} className={buttonClasses({ variant: 'ghost', size: 'sm' })} title="Otwórz kartę zgłoszenia">Otwórz</Link>
                 </div>
                 <h2 className="m-0 font-sans text-heading leading-6 font-semibold tracking-tight text-primary">{selected.subject}</h2>
                 <p className={cx(note, 'text-secondary')}>{selected.customerName} · {selected.address}, {selected.city}</p>
@@ -260,15 +266,21 @@ export function ServiceTicketsView({ list, query, prefs, manage }: Props) {
                     {manage && preview.status !== 'closed' && (
                       <section className="flex flex-col gap-2 rounded-md bg-subtle p-3">
                         <h3 className="m-0 text-small font-medium text-primary">Propozycja</h3>
-                        {preview.suggestedTechnician && (
-                          <label className="flex flex-col gap-1 text-small text-secondary">
-                            Technik
-                            <select value={technicianId} onChange={e => setTechnicianId(e.target.value)} className={field}>
-                              {[preview.suggestedTechnician, preview.assignedTo && preview.assignedLabel ? { id: preview.assignedTo, label: preview.assignedLabel } : null].filter(Boolean).map((t, idx) => (
-                                <option key={t!.id + String(idx)} value={t!.id}>{t!.label}</option>
-                              ))}
-                            </select>
-                          </label>
+                        <label className="flex flex-col gap-1 text-small text-secondary">
+                          Technik
+                          <select value={technicianId} onChange={e => setTechnicianId(e.target.value)} className={field} title="Przydziel (A)">
+                            <option value="">Wybierz technika</option>
+                            {(() => {
+                              const opts = new Map<string, string>();
+                              for (const t of technicians) opts.set(t.id, t.label);
+                              if (preview.suggestedTechnician) opts.set(preview.suggestedTechnician.id, preview.suggestedTechnician.label);
+                              if (preview.assignedTo && preview.assignedLabel) opts.set(preview.assignedTo, preview.assignedLabel);
+                              return [...opts.entries()].map(([id, label]) => <option key={id} value={id}>{label}</option>);
+                            })()}
+                          </select>
+                        </label>
+                        {!technicians.length && !preview.suggestedTechnician && (
+                          <p className={cx(note, 'text-tertiary')}>Brak techników z przypisaniem do klienta — dodaj w Ustawieniach albo otwórz kartę zgłoszenia.</p>
                         )}
                         <label className="flex flex-col gap-1 text-small text-secondary">
                           Termin wizyty

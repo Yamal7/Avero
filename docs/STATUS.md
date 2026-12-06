@@ -56,8 +56,8 @@ Ekrany przenoszone 1:1 z makiet (wartości odstępów, promieni i kolorów skopi
 - „Reakcja” to pełne godziny od utworzenia zgłoszenia (bez odliczania SLA umowy).
 - Źródło zgłoszenia w tabeli: stała ikona „wewnętrzne” (`source: internal`) — kanały e-mail / portal / Skrzynka poza zakresem.
 - Moduł Skrzynka (M3.6) nie jest częścią tego modułu.
-- `service_ticket_preview` wymaga personelu (`staff_users`); klient portalu dostaje `42501` (test pgTAP).
 - `objectName` w RPC: `locations.name` z fallbackiem na adres (po M1.1).
+- `service_ticket_preview` wymaga personelu (`staff_users`); klient portalu dostaje `42501` (test pgTAP).
 
 ## M0.5 Rejestr rozszerzeń (KRA-29)
 
