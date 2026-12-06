@@ -120,7 +120,7 @@ begin
  join public.locations l on l.id=i.location_id
  left join public.auth_user_directory u on u.id=t.assigned_to
  where t.id=p_id;
- if not found then raise exception 'Ticket not found' using errcode='P0001'; end if;
+ if not found then raise exception 'Ticket unavailable' using errcode='42501'; end if;
  select v.id,v.scheduled_at,v.status into visit from public.service_visits v
  where v.ticket_id=p_id and v.status in ('planned','en_route','in_progress','completed') order by case v.status when 'planned' then 0 when 'en_route' then 1 when 'in_progress' then 2 else 3 end,v.scheduled_at,v.id limit 1;
  select s.user_id,u.email into suggested from public.staff_customer_assignments s

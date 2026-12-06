@@ -70,11 +70,14 @@ select throws_ok($$select public.service_ticket_directory('',null)$$,'22023',nul
 select throws_ok($$select public.service_ticket_directory('','open',1,'phone')$$,'22023',null,'Invalid sort refused');
 
 -- Klient portalu (authenticated bez staff_users) nie dostaje podglądu operacyjnego.
+reset role;
 insert into auth.users(id,instance_id,aud,role,email,encrypted_password,email_confirmed_at,created_at,updated_at)
 values ('a5300000-0000-4000-8000-000000000099','00000000-0000-0000-0000-000000000000','authenticated','authenticated','st-client@example.invalid','x',now(),now(),now());
 insert into public.customer_memberships(org_id,user_id,customer_id)
 values ('0a530000-0000-4000-8000-00000000000a','a5300000-0000-4000-8000-000000000099','c5300000-0000-4000-8000-000000000001');
+set local role authenticated;
 select set_config('request.jwt.claim.sub','a5300000-0000-4000-8000-000000000099',true);
+select set_config('request.jwt.claim.role','authenticated',true);
 select throws_ok($$select public.service_ticket_preview(current_setting('test.ticket_wait')::uuid)$$,'42501',null,'Portal client cannot preview staff ticket panel');
 
 select pg_temp.as_user(3);
