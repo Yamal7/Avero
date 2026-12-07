@@ -135,7 +135,7 @@ Tabela poniżej jest **generowana z Linear** (workflow „Linear → plan”: co
 | **Faza 1 — Serwis** | | | | |
 | [x] | M1.1 Obiekty: lista i karta obiektu | KRA-48 | Done | M0.4 |
 | [x] | M1.2 Karta firmy: pozostałe zakładki i lista Urządzeń | KRA-64 | Done | M0.4, M1.1 |
-| [ ] | M1.3 Karta urządzenia z F-gaz i CRO | KRA-34 | Backlog | M0.2, M0.5, M1.2 |
+| [x] | M1.3 Karta urządzenia z F-gaz i CRO | KRA-34 | Done | M0.2, M0.5, M1.2 |
 | [ ] | M1.4 RW czynnika aktualizuje ładunek urządzenia | KRA-35 | Backlog | M1.3 |
 | [ ] | M1.5 Szablony protokołów: edytor sekcji w Ustawieniach | KRA-65 | Backlog | M0.2, M0.5 |
 | [ ] | M1.6 [odłożone] Telefon technika: Mój dzień, zlecenie w terenie, protokół | KRA-36 | Backlog | M0.2, M1.3, M1.5 |
