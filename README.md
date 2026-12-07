@@ -74,3 +74,5 @@ Kreator i kalkulacja ofert: [docs/OFFERS.md](docs/OFFERS.md).
 - [Kierunek UX/UI: Linear, Attio i Notion](docs/DESIGN_DIRECTION.md)
 
 - [Karta klienta, osoby kontaktowe i historia współpracy](docs/CUSTOMER_WORKSPACE.md)
+
+- [Umowy serwisowe (ryczałt, SLA, plany przeglądów)](docs/SERVICE_CONTRACTS.md)

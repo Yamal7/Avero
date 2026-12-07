@@ -33,7 +33,7 @@ const groups:NavGroup[]=[
   {href:'/dashboard/customers',label:'Firmy i osoby',icon:'building'},
   {href:'/dashboard/objects',label:'Obiekty',icon:'place'},
   {href:'/dashboard/installations',label:'Urządzenia',icon:'cube'},
-  {href:soon('umowy'),label:'Umowy',icon:'contract',soon:true,roles:staff}]},
+  {href:'/dashboard/contracts',label:'Umowy',icon:'contract',roles:staff}]},
  {id:'service',title:'Serwis',items:[
   {href:'/dashboard/service',label:'Zgłoszenia',icon:'alert'},
   {href:'/dashboard/work-orders',label:'Zlecenia',icon:'tool'},
@@ -59,7 +59,7 @@ const top:NavEntry[]=[{href:'/dashboard/notifications',label:'Skrzynka',icon:'in
 const allEntries=[...top,...groups.flatMap(group=>group.items),...bottom];
 const isActive=(href:string,pathname:string)=>href==='/dashboard'?pathname===href:pathname===href||pathname.startsWith(href+'/');
 type Panel='search'|'alerts'|'profile';
-const paletteActions=(role:string):PaletteEntry[]=>[{href:'/dashboard/service/new',label:'Nowe zgłoszenie serwisowe',icon:'alert'},...(staff.includes(role)?[{href:'/dashboard/customers/new',label:'Nowy klient',icon:'building' as IconName},{href:'/dashboard/offers',label:'Nowa oferta',icon:'offer' as IconName},{href:'/dashboard/catalog/new',label:'Nowa pozycja katalogu',icon:'book' as IconName}]:[])];
+const paletteActions=(role:string):PaletteEntry[]=>[{href:'/dashboard/service/new',label:'Nowe zgłoszenie serwisowe',icon:'alert'},...(staff.includes(role)?[{href:'/dashboard/customers/new',label:'Nowy klient',icon:'building' as IconName},{href:'/dashboard/offers',label:'Nowa oferta',icon:'offer' as IconName},{href:'/dashboard/catalog/new',label:'Nowa pozycja katalogu',icon:'book' as IconName},{href:'/dashboard/contracts/new',label:'Nowa umowa serwisowa',icon:'contract' as IconName}]:[])];
 export function AppShell({children,email,displayName,role,alerts,taskAlerts,companyName,organizations=[]}:{taskAlerts:TaskAlerts;children:ReactNode;email:string;displayName:string;role:string;alerts:{overdue:number;upcoming:number;urgent:number};companyName?:string|null;organizations?:Organization[]}){
  const organizationFetch = useOrganizationFetch();
  const company=(companyName||'').trim()||'Avero';
