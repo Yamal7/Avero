@@ -1,0 +1,27 @@
+import { describe, expect, it } from 'vitest';
+import { checkPrBody } from '../scripts/pr-body-check.mjs';
+
+const ok = `Closes KRA-12\n\n## Kryteria odbioru\n\n| Kryterium | Dowód | Stan |\n|---|---|---|\n| test | tests/a.test.ts | spełnione |\n\n## Odstępstwa od makiet\n\nbrak\n`;
+
+describe('opis PR', () => {
+  it('przepuszcza kompletny opis i nagłówek odstępstw', () => {
+    expect(checkPrBody({ title: 'KRA-12 M1.1', body: ok, head: 'kra-12' })).toEqual([]);
+  });
+  it('wymaga Closes albo jawnego „poza zadaniem”', () => {
+    expect(checkPrBody({ title: 'Coś', body: '## Kryteria odbioru\n| a | b | spełnione |', head: 'cursor/x' }).join('\n')).toMatch(/Closes/);
+    expect(checkPrBody({
+      title: 'Infra',
+      body: '## Poza zadaniem Linear\n\n## Kryteria odbioru\n| a | b | spełnione |',
+      head: 'cursor/x',
+    })).toEqual([]);
+  });
+  it('niespełnione kryterium wymaga tytułu do akceptacji', () => {
+    const body = ok.replace('spełnione', 'niespełnione');
+    expect(checkPrBody({ title: 'KRA-12', body, head: 'kra-12' }).join('\n')).toMatch(/do akceptacji/);
+    expect(checkPrBody({ title: '[do akceptacji] KRA-12', body, head: 'kra-12' })).toEqual([]);
+  });
+  it('pomija bota planu i Dependabota', () => {
+    expect(checkPrBody({ title: 'Plan', body: '', head: 'bot/linear-plan-sync' })).toEqual([]);
+    expect(checkPrBody({ title: 'Bump', body: '', head: 'dependabot/npm/x', actor: 'dependabot[bot]' })).toEqual([]);
+  });
+});
