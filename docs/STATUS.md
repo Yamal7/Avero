@@ -8,6 +8,7 @@ Stos: Next.js 15 (App Router), React 19, TypeScript, Supabase (Postgres z RLS, d
 
 | Moduł / ekran | Stan | Data | Uwagi |
 |---|---|---|---|
+| Karta firmy: Obiekty, Urządzenia, Umowy (M1.2, KRA-64) | działa lokalnie | 2026-12-07 | Zakładki wg planu + CRM (Zgłoszenia, Oferty, Zadania, Notatki, Osoby). RPC `customer_location_list`, `customer_device_directory`, `customer_contract_expiring`; `devices.status`; `list_service_contracts(p_customer)`. J/K zachowuje `?tab=`. Szczegóły niżej › „M1.2 Karta firmy” |
 | Umowy serwisowe — skupiony wycinek M1.8 / KRA-41 | działa lokalnie; **na Supabase „Avero” niewgrane** | 2026-12-07 | Notion: abonament serwisowy → cykle przeglądów. Migracje `202612070001_service_contracts.sql`, `202612070002_service_contracts_list_shape.sql` (przenumerowane po `202612060003`); UI `/dashboard/contracts`; API `/api/v1/service-contracts`; aktywacja tworzy plany przeglądów. Instrukcja: [SERVICE_CONTRACTS.md](SERVICE_CONTRACTS.md). Poza zakresem tej wersji: podpięcie widoku „Z umów”/SLA w zgłoszeniach, F-gaz, SMS, trasa, wybór terminu przez klienta. |
 | Zgłoszenia serwisowe — kolekcja i podgląd (M1.7, KRA-37) | działa lokalnie | 2026-12-06 | Lista `/dashboard/service` na silniku M0.4 (`service_ticket_directory`), panel 360 px (`service_ticket_preview`, `assign_and_schedule_service_ticket`), widoki z licznikami, grupa po statusie, filtr priorytetu. Szczegóły niżej › „M1.7 Zgłoszenia” |
 | Obiekty: lista i karta OB-… (M1.1, KRA-48) | działa lokalnie | 2026-12-06 | `object_directory` / `object_detail`, numer OB-n, kolekcja `/dashboard/objects`, karta z instalacjami/urządzeniami/zgłoszeniami; t CO₂e kolumna ukryta do M1.3 (pakiet HVACR). |
@@ -59,6 +60,18 @@ Ekrany przenoszone 1:1 z makiet (wartości odstępów, promieni i kolorów skopi
 - Moduł Skrzynka (M3.6) nie jest częścią tego modułu.
 - `objectName` w RPC: `locations.name` z fallbackiem na adres (po M1.1).
 - `service_ticket_preview` wymaga personelu (`staff_users`); klient portalu dostaje `42501` (test pgTAP).
+
+## M1.2 Karta firmy (KRA-64)
+
+**Zrobione.** Migracja `202612070003_customer_devices.sql` (`devices.status`, `customer_location_list`, `customer_device_directory`, `customer_contract_expiring`, `list_service_contracts` z `p_customer`; test `054_customer_devices.sql`). API: `packages/api-client/src/customer-devices.ts`, testy Vitest `tests/customer-devices.test.ts`. UI: zakładki na `customers/[id]/page.tsx`, komponenty `customer-objects-tab`, `customer-devices-tab`, `customer-contracts-tab`.
+
+**Świadome odstępstwa od makiety.**
+- Zakładka **Historia F-gaz** — M1.3 (pakiet HVACR).
+- Kolumna „Nr” urządzenia: model (wielkie litery) lub początek SN; pełne kody typu UR-… po wprowadzeniu numeracji w M1.3.
+- Link z listy urządzeń prowadzi tymczasowo do dokumentów instalacji (brak `/dashboard/devices/[id]`).
+- Zakładka **Umowy** i alert o wygasającej umowie tylko dla biura (`can_manage_crm`); technik widzi Obiekty/Urządzenia/Zlecenia bez kwot umowy.
+- Dodatkowe zakładki CRM (Zgłoszenia, Oferty, Zadania, Notatki, Osoby) zostają po zakładkach planu — edycja lokalizacji/instalacji/urządzeń z dawnej zakładki „Obiekty i urządzenia” przeniesiona na kartę obiektu OB-… i protokoły (bez formularzy na tej karcie).
+- Filtry F-gaz („Tylko z obowiązkiem F-gaz”, czynnik) — M1.3.
 
 ## M0.5 Rejestr rozszerzeń (KRA-29)
 

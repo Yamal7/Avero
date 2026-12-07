@@ -19,6 +19,7 @@ export default async function ContractsPage({
     p_search: input.search,
     p_status: input.status,
     p_page: input.page,
+    p_customer: input.customerId ?? null,
   });
   if (result.error) throw new Error('Nie udało się pobrać umów serwisowych.');
   const list = serviceContractListSchema.parse({ ...result.data, apiVersion: '1', page: input.page, pageSize: 25 });

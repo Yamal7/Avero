@@ -46,4 +46,5 @@ it('validates list filters without extra fields', () => {
   expect(serviceContractQuerySchema.safeParse({ page: '0' }).success).toBe(false);
   expect(serviceContractQuerySchema.safeParse({ status: 'unknown' }).success).toBe(false);
   expect(serviceContractQuerySchema.safeParse({ customerId: 'forged' }).success).toBe(false);
+  expect(serviceContractQuerySchema.parse({ customerId: id }).customerId).toBe(id);
 });
