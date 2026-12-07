@@ -50,7 +50,7 @@ const I = {
   draft: <FileText size={14} className="shrink-0 text-tertiary" aria-hidden />,
   truck: <Truck size={14} className="shrink-0 text-tertiary" aria-hidden />,
   device: <DeviceMobile size={14} className="shrink-0 text-ic-indigo" aria-hidden />,
-  cost: <CurrencyCircleDollar size={14} className="shrink-0 text-ic-amber" aria-hidden />,
+  cost: <CurrencyCircleDollar size={14} className="shrink-0 text-ic-orange" aria-hidden />,
 };
 /* Ikony nagłówków w kolorach --ic-* (konwencja z design/tools: indeks = #, pozycja = pomarańczowe pudełko). */
 const H = {

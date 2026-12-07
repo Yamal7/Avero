@@ -399,7 +399,7 @@ create or replace function public.post_stock_document(
 language plpgsql security definer set search_path = '' as $$
 declare
   v_period text := to_char(now() at time zone 'Europe/Warsaw', 'YYYY/MM');
-  n integer;
+  n bigint;
   num text;
   l jsonb;
   item public.stock_items;
@@ -453,10 +453,8 @@ begin
     end if;
   end if;
 
-  perform pg_advisory_xact_lock(hashtext('stock'));
-  insert into public.stock_doc_counters(kind, period, last) values (p_kind, v_period, 1)
-  on conflict (kind, period) do update set last = public.stock_doc_counters.last + 1
-  returning last into n;
+  perform pg_advisory_xact_lock(hashtext('stock:' || public.current_org_id()::text));
+  n := public.next_org_number(public.current_org_id(), p_kind, v_period);
   num := p_kind || '/' || v_period || '/' || lpad(n::text, 3, '0');
   insert into public.stock_documents(
     id, number, kind, from_location, to_location, ticket_id, supplier, note, created_by, customer_id
@@ -538,7 +536,7 @@ language plpgsql security definer set search_path = '' as $$
 declare
   orig public.stock_documents%rowtype;
   v_period text := to_char(now() at time zone 'Europe/Warsaw', 'YYYY/MM');
-  n integer;
+  n bigint;
   num text;
   mv record;
   j public.hvacr_fgas_journal%rowtype;
@@ -561,10 +559,8 @@ begin
     raise exception 'Ticket unavailable' using errcode = '42501';
   end if;
 
-  perform pg_advisory_xact_lock(hashtext('stock'));
-  insert into public.stock_doc_counters(kind, period, last) values ('RW', v_period, 1)
-  on conflict (kind, period) do update set last = public.stock_doc_counters.last + 1
-  returning last into n;
+  perform pg_advisory_xact_lock(hashtext('stock:' || public.current_org_id()::text));
+  n := public.next_org_number(public.current_org_id(), 'RW', v_period);
   num := 'RW/' || v_period || '/' || lpad(n::text, 3, '0');
 
   insert into public.stock_documents(
