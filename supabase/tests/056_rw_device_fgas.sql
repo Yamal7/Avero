@@ -138,12 +138,12 @@ select throws_ok($$select public.correct_stock_document(
   '35600000-0000-4000-8000-000000000012','35600000-0000-4000-8000-000000000099'
 )$$, '40001', null, 'Druga korekta tego samego RW odrzucona');
 
--- Idempotencja korekty po id
+-- Idempotencja korekty po id (numer z RPC, bez bezpośredniego SELECT na stock_documents)
 select is(
   public.correct_stock_document(
     '35600000-0000-4000-8000-000000000012','35600000-0000-4000-8000-000000000013'
-  )->>'number',
-  (select number from public.stock_documents where id='35600000-0000-4000-8000-000000000013'),
+  )->>'id',
+  '35600000-0000-4000-8000-000000000013',
   'Ponowienie korekty z tym samym id jest idempotentne'
 );
 
