@@ -34,3 +34,4 @@ export * from './extensions';
 
 export * from './service-contracts';
 export * from './customer-devices';
+export * from './device-detail';
