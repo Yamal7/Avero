@@ -61,6 +61,8 @@ select is(
 );
 
 set local role postgres;
+-- apply_device_fgas_from_document ustawia avero.fgas_apply=1 lokalnie w transakcji — wyczyść przed testem guarda
+select set_config('avero.fgas_apply', '', true);
 select throws_ok(
   $$update public.hvacr_device_fgas set charge_kg = 99 where device_id = 'f8000000-0000-4000-8000-000000000001'$$,
   '42501',
@@ -80,8 +82,9 @@ select set_config('request.jwt.claim.sub','a8000000-0000-4000-8000-000000000001'
 select set_config('request.jwt.claim.sub','a8000000-0000-4000-8000-000000000002',true);
 select public.set_active_org('0a000000-0000-4000-8000-000000000099');
 select ok(not public.org_package_enabled('hvacr'), 'Firma B bez HVACR');
+-- jsonb_build_object z SQL NULL daje JSON null → porównuj przez ->>
 select is(
-  public.device_detail('f8000000-0000-4000-8000-000000000002')->'fgas',
+  public.device_detail('f8000000-0000-4000-8000-000000000002')->>'fgas',
   null,
   'device_detail ukrywa fgas gdy pakiet wyłączony'
 );
