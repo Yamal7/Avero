@@ -21,8 +21,9 @@ import type { Query } from '@/lib/collection/spec';
 import { columnLayout } from '@/lib/table/columns';
 import { personName, taskNumber, ticketCode } from '@/lib/tasks/labels';
 import { cx } from '@/lib/cx';
-import { Archive, ArrowLineDown, ArrowLineUp, ArrowsLeftRight, BookmarkSimple, Cloud, Cube, Drop, FileText, Folder, Gauge, Hash, Lock, NotePencil, Package, Plus, Rows, SidebarSimple, Sigma, Truck, Warning, WarningCircle, X } from '@phosphor-icons/react/ssr';
+import { Archive, ArrowLineDown, ArrowLineUp, ArrowsLeftRight, BookmarkSimple, Cloud, Cube, CurrencyCircleDollar, DeviceMobile, Drop, FileText, Folder, Gauge, Hash, Lock, NotePencil, Package, Plus, Rows, SidebarSimple, Sigma, Truck, Warning, WarningCircle, X } from '@phosphor-icons/react/ssr';
 import { useOrganizationFetch } from '@/components/organization-context';
+import { evaluateCro, gwpServiceAllowed, tCo2eKg } from '@/lib/hvacr/fgas';
 
 export type StockTicket = { id: string; number: number; subject: string; customer: string; devices: { id: string; label: string }[] };
 export type StockTask = { id: string; number: number; title: string; customerId: string; customer: string };
@@ -48,6 +49,8 @@ const I = {
   min: <Gauge size={16} className="shrink-0 text-tertiary" aria-hidden />,
   draft: <FileText size={14} className="shrink-0 text-tertiary" aria-hidden />,
   truck: <Truck size={14} className="shrink-0 text-tertiary" aria-hidden />,
+  device: <DeviceMobile size={14} className="shrink-0 text-ic-indigo" aria-hidden />,
+  cost: <CurrencyCircleDollar size={14} className="shrink-0 text-ic-orange" aria-hidden />,
 };
 /* Ikony nagłówków w kolorach --ic-* (konwencja z design/tools: indeks = #, pozycja = pomarańczowe pudełko). */
 const H = {
@@ -388,7 +391,12 @@ function DocDialog({ kind, draft, items, locations, manage, myVan, tickets, init
     setBusy(false); if (r.ok) onDone('Usunięto szkic.'); else setErr('Nie udało się usunąć szkicu.');
   }
   async function submit() {
-    if (!valid || !item || busy) return; setBusy(true); setErr('');
+    if (!valid || !item || busy) return;
+    if (kind === 'RW' && isGas && !gwpServiceAllowed(item.gwp, item.grade === 'reclaimed' ? 'reclaimed' : item.grade === 'fresh' ? 'fresh' : '')) {
+      setErr('Świeży czynnik GWP > 2500 jest zabroniony w serwisie (regenerowany do końca 2029).');
+      return;
+    }
+    setBusy(true); setErr('');
     const line: Record<string, unknown> = { itemId: item.id, ...(useWeigh ? { massBefore: parseNum(before), massAfter: parseNum(after) } : { quantity: Math.round(amount * 1000) / 1000 }), ...(kind === 'RW' && isGas ? { operation: op } : {}), ...(kind === 'RW' && deviceId ? { deviceId } : {}), ...(isGas && cylinder.trim() ? { cylinder: cylinder.trim() } : {}) };
     try {
       const r = await organizationFetch('/api/v1/stock/documents', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: docId.current, kind, from: kind === 'PZ' ? null : from, to: kind === 'RW' || kind === 'WZ' ? null : to, ticketId: kind === 'RW' ? ticketId : null, supplier: kind === 'PZ' || kind === 'WZ' ? supplier.trim() : '', note: note.trim(), lines: [line] }) }), body = await r.json();
@@ -425,33 +433,59 @@ function DocDialog({ kind, draft, items, locations, manage, myVan, tickets, init
       {isGas && <label className={label}>Numer butli<input value={cylinder} maxLength={40} onChange={e => setCylinder(e.target.value)} placeholder="np. B-0417" className={field({ mono: true })} /></label>}
       {kind === 'WZ' && <label className={label}>Odbiorca<input value={supplier} maxLength={120} onChange={e => setSupplier(e.target.value)} placeholder="Firma lub osoba, nr dokumentu sprzedaży" className={field()} /></label>}
       {kind === 'PZ' && <label className={label}>Dostawca<input value={supplier} maxLength={120} onChange={e => setSupplier(e.target.value)} placeholder="np. hurtownia, nr faktury" className={field()} /></label>}
-      {item && amount > 0 && (
-        <div className="flex flex-col gap-2">
-          <span className="text-small leading-4 text-secondary">Po zatwierdzeniu</span>
-          {kind !== 'PZ' && from && <Line l={locations.find(l => l.id === from)?.name ?? ''} v={`${fmt(fromLevel, item.unit)} → ${fmt(Math.round((fromLevel - amount) * 1000) / 1000, item.unit)}`} warn={fromLevel - amount < 0} />}
-          {kind !== 'RW' && kind !== 'WZ' && to && <Line l={locations.find(l => l.id === to)?.name ?? ''} v={`${fmt(toLevel, item.unit)} → ${fmt(Math.round((toLevel + amount) * 1000) / 1000, item.unit)}`} />}
-          {kind === 'RW' && item.reservations.some(r => r.ticketId === ticketId) && <Line l={`Rezerwacja ${ticket ? ticketCode(ticket.number) : ''}`} v="zamknięta" />}
-          {kind === 'RW' && <Line l="Materiały zlecenia" v="dopisane z numerem RW" />}
-          {kind === 'RW' && item.gwp !== null && <Line l="CO₂e" v={`+${(Math.round(amount * item.gwp) / 1000).toLocaleString('pl-PL', { maximumFractionDigits: 2 })} t`} />}
-        </div>
-      )}
+      {item && amount > 0 && (() => {
+        const qty = Math.round(amount * 1000) / 1000;
+        const gwpBlocked = kind === 'RW' && isGas && !gwpServiceAllowed(item.gwp, item.grade === 'reclaimed' ? 'reclaimed' : item.grade === 'fresh' ? 'fresh' : '');
+        const tDelta = item.gwp != null ? tCo2eKg(qty, item.gwp) : null;
+        const cro = kind === 'RW' && isGas && deviceId && item.gwp != null
+          ? evaluateCro(qty, item.gwp, item.name, false, 'Pompa ciepła')
+          : null;
+        return (
+          <div className="flex flex-col gap-2">
+            <span className="text-small leading-4 text-secondary">Po zatwierdzeniu</span>
+            {kind !== 'PZ' && from && (
+              <Line icon={I.box} l={locations.find(l => l.id === from)?.name ?? 'Magazyn'} v={`${fmt(fromLevel, item.unit)} → ${fmt(Math.round((fromLevel - amount) * 1000) / 1000, item.unit)}`} warn={fromLevel - amount < 0} />
+            )}
+            {kind !== 'RW' && kind !== 'WZ' && to && (
+              <Line icon={I.box} l={locations.find(l => l.id === to)?.name ?? ''} v={`${fmt(toLevel, item.unit)} → ${fmt(Math.round((toLevel + amount) * 1000) / 1000, item.unit)}`} />
+            )}
+            {kind === 'RW' && item.reservations.some(r => r.ticketId === ticketId) && <Line icon={I.draft} l={`Rezerwacja ${ticket ? ticketCode(ticket.number) : ''}`} v="zamknięta" />}
+            {kind === 'RW' && isGas && deviceId && (
+              <Line icon={I.device} l="Karta urządzenia" v={`ładunek +${fmt(qty, 'kg')}`} />
+            )}
+            {kind === 'RW' && isGas && deviceId && tDelta != null && (
+              <Line icon={I.cloud} l="F-gaz / CRO" v={`+${tDelta.toLocaleString('pl-PL', { maximumFractionDigits: 4 })} t CO₂e${cro?.applicable ? ' · CRO' : ''}`} />
+            )}
+            {kind === 'RW' && <Line icon={I.cost} l="Koszt na zleceniu" v="materiał dopisany z numerem RW" />}
+            {gwpBlocked && <p role="alert" className="m-0 text-small leading-4 text-danger">Świeży czynnik GWP &gt; 2500 jest zabroniony w serwisie (regenerowany do końca 2029).</p>}
+          </div>
+        );
+      })()}
       <textarea aria-label="Uwagi" rows={2} maxLength={500} value={note} onChange={e => setNote(e.target.value)} placeholder="Uwagi" className={cx(field({ multiline: true }), 'resize-none')} />
       {err && <p role="alert" className="m-0 text-small leading-4 text-danger">{err}</p>}
       <div className="flex items-center gap-2">{draft && <Button variant="ghost" disabled={busy} onClick={() => void dropDraft()}>Usuń szkic</Button>}<Spacer /><Button title="Anuluj" shortcut="Esc" onClick={onClose}>Anuluj</Button><Button disabled={busy} title="Zapisz bez księgowania" onClick={() => void saveDraft()}>Zapisz szkic</Button><Button variant="pri" title="Zatwierdź" shortcut="⌘↵" disabled={!valid} loading={busy} onClick={() => void submit()}>{busy ? 'Księgowanie…' : kind === 'RW' || kind === 'WZ' ? `Wydaj${item && amount > 0 ? ` ${fmt(Math.round(amount * 1000) / 1000, item.unit)}` : ''}` : kind === 'PZ' ? 'Przyjmij' : 'Przesuń'}</Button></div>
     </Modal>
   );
 }
-function Line({ l, v, warn }: { l: string; v: string; warn?: boolean }) { return <div className="flex items-center gap-2 text-small leading-4"><span className="flex-auto text-secondary">{l}</span><span className={cx('tabular-nums', warn ? 'text-danger' : 'text-primary')}>{v}</span></div>; }
+function Line({ l, v, warn, icon }: { l: string; v: string; warn?: boolean; icon?: ReactNode }) {
+  return (
+    <div className="flex items-center gap-2 text-small leading-4">
+      {icon}
+      <span className="flex-auto text-secondary">{l}</span>
+      <span className={cx('tabular-nums', warn ? 'text-danger' : 'text-primary')}>{v}</span>
+    </div>
+  );
+}
 
 function ItemDialog({ item, onClose, onDone }: { item?: StockItem; onClose: () => void; onDone: (t: string) => void }) {
   const organizationFetch = useOrganizationFetch();
-  const [f, setF] = useState({ code: item?.code ?? '', name: item?.name ?? '', category: item?.category ?? 'parts', unit: item?.unit ?? 'szt.', min: item ? String(item.minQuantity).replace('.', ',') : '0', bin: item?.bin ?? '', cls: item?.refrigerantClass ?? '', gwp: item?.gwp?.toString() ?? '', container: item?.container ?? '' }), [err, setErr] = useState(''), [busy, setBusy] = useState(false);
+  const [f, setF] = useState({ code: item?.code ?? '', name: item?.name ?? '', category: item?.category ?? 'parts', unit: item?.unit ?? 'szt.', min: item ? String(item.minQuantity).replace('.', ',') : '0', bin: item?.bin ?? '', cls: item?.refrigerantClass ?? '', gwp: item?.gwp?.toString() ?? '', container: item?.container ?? '', grade: (item?.grade === 'reclaimed' ? 'reclaimed' : 'fresh') as 'fresh' | 'reclaimed' }), [err, setErr] = useState(''), [busy, setBusy] = useState(false);
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF(s => ({ ...s, [k]: e.target.value }));
   const gas = f.category === 'refrigerant';
   async function save() {
     setBusy(true); setErr('');
     try {
-      const r = await organizationFetch('/api/v1/stock/items', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: item?.id ?? crypto.randomUUID(), code: f.code, name: f.name, category: f.category, unit: f.unit, minQuantity: parseNum(f.min) || 0, bin: f.bin.trim(), refrigerantClass: gas ? f.cls.trim() : '', gwp: gas && f.gwp ? Number(f.gwp) : null, container: f.container.trim() }) }), b = await r.json();
+      const r = await organizationFetch('/api/v1/stock/items', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: item?.id ?? crypto.randomUUID(), code: f.code, name: f.name, category: f.category, unit: f.unit, minQuantity: parseNum(f.min) || 0, bin: f.bin.trim(), refrigerantClass: gas ? f.cls.trim() : '', gwp: gas && f.gwp ? Number(f.gwp) : null, container: f.container.trim(), ...(gas ? { grade: f.grade } : {}) }) }), b = await r.json();
       if (!r.ok) throw new Error(b.error?.message || 'Nie udało się zapisać pozycji.');
       onDone(item ? 'Pozycja zapisana.' : 'Dodano pozycję. Przyjmij ją dokumentem PZ.');
     } catch (e) { setErr(e instanceof Error ? e.message : 'Nie udało się zapisać.'); } finally { setBusy(false); }
@@ -468,9 +502,10 @@ function ItemDialog({ item, onClose, onDone }: { item?: StockItem; onClose: () =
         <label className={cx(label, 'w-30 shrink-0')}>Minimum<input inputMode="decimal" value={f.min} onChange={set('min')} className={cx(field(), 'text-right')} /></label>
         <label className={cx(label, 'w-25 shrink-0')}>Półka<input value={f.bin} maxLength={20} onChange={set('bin')} placeholder="C-01" className={field()} /></label>
       </div>
-      {gas && <div className="grid grid-cols-3 gap-2">
+      {gas && <div className="grid grid-cols-2 gap-2">
         <label className={label}>Rodzaj<input value={f.cls} maxLength={20} onChange={set('cls')} placeholder="HFC" className={field()} /></label>
         <label className={label}>GWP<input inputMode="numeric" value={f.gwp} onChange={set('gwp')} placeholder="675" className={cx(field(), 'text-right')} /></label>
+        <label className={label}>Świeży / regenerowany<select value={f.grade} onChange={set('grade')} className={field()}><option value="fresh">Świeży</option><option value="reclaimed">Regenerowany</option></select></label>
         <label className={label}>Opakowanie<input value={f.container} maxLength={40} onChange={set('container')} placeholder="butla 9 kg" className={field()} /></label>
       </div>}
       {err && <p role="alert" className="m-0 text-small leading-4 text-danger">{err}</p>}

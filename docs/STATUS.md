@@ -8,6 +8,7 @@ Stos: Next.js 15 (App Router), React 19, TypeScript, Supabase (Postgres z RLS, d
 
 | Moduł / ekran | Stan | Data | Uwagi |
 |---|---|---|---|
+| RW czynnika → ładunek urządzenia (M1.4, KRA-35) | działa lokalnie; **na Supabase „Avero” niewgrane** | 2026-12-07 | Migracja `202612070008_rw_device_fgas.sql`: `grade` na `stock_items`, dziennik `hvacr_fgas_journal`, `apply_device_fgas_delta_from_document`, GWP fresh/reclaimed, `post_stock_document` → ładunek, `correct_stock_document`. UI podgląd skutków + pole świeży/regenerowany. Testy `056_rw_device_fgas.sql`, Vitest GWP. Szczegóły niżej › „M1.4 RW → ładunek” |
 | Karta urządzenia: F-gaz, t CO₂e, CRO (M1.3, KRA-34) | działa lokalnie | 2026-12-07 | Migracja `202612070004_hvacr_device_fgas.sql`, RPC `device_detail` / `apply_device_fgas_from_document`, tabela `hvacr_device_fgas`, numer UR-n, `/dashboard/devices/[id]`, testy `055_device_fgas.sql` + `tests/fgas-thresholds.test.ts`. Szczegóły niżej › „M1.3 Karta urządzenia” |
 | Karta firmy: Obiekty, Urządzenia, Umowy (M1.2, KRA-64) | działa lokalnie | 2026-12-07 | Zakładki wg planu + CRM (Zgłoszenia, Oferty, Zadania, Notatki, Osoby). RPC `customer_location_list`, `customer_device_directory`, `customer_contract_expiring`; `devices.status`; `list_service_contracts(p_customer)`. J/K zachowuje `?tab=`. Szczegóły niżej › „M1.2 Karta firmy” |
 | Umowy serwisowe — skupiony wycinek M1.8 / KRA-41 | działa lokalnie | 2026-12-07 | Notion: abonament serwisowy → cykle przeglądów. Migracje `202612070001_service_contracts.sql`, `202612070002_service_contracts_list_shape.sql`; follow-up `202612070006_service_contract_code_search_path.sql` (`set search_path = ''` — doradca Supabase). UI `/dashboard/contracts`; API `/api/v1/service-contracts`; aktywacja tworzy plany przeglądów. Instrukcja: [SERVICE_CONTRACTS.md](SERVICE_CONTRACTS.md). Poza zakresem tej wersji: podpięcie widoku „Z umów”/SLA w zgłoszeniach, F-gaz, SMS, trasa, wybór terminu przez klienta. |
@@ -48,7 +49,17 @@ Ekrany przenoszone 1:1 z makiet (wartości odstępów, promieni i kolorów skopi
 
 - Historia F-gaz na karcie firmy, pełny dziennik CRO, parametry pracy z protokołów (dokończenie M1.3 / M1.5).
 - Telefon technika, zlecenie montażu, faktura końcowa, widoki klienta (oferta, podpis, płatność), przeglądy i umowy, raporty, ustawienia.
-- Wydanie czynnika (RW) ma zwiększać ładunek w karcie urządzenia — M1.4 (stub RPC `apply_device_fgas_from_document` gotowy).
+- Wydanie czynnika (RW) zwiększa ładunek — zrobione w M1.4 (`apply_device_fgas_delta_from_document`).
+
+## M1.4 RW czynnika → ładunek (KRA-35)
+
+**Zrobione.** Migracja `202612070008_rw_device_fgas.sql`: kolumna `stock_items.grade` (`fresh`/`reclaimed`), tabela `hvacr_fgas_journal`, helpery `hvacr_gwp_service_allowed` / `hvacr_assert_service_gwp`, RPC `apply_device_fgas_delta_from_document` (delta ładunku + dziennik + CO₂e/CRO), rozszerzenie `post_stock_document` (RW czynnik + urządzenie + pakiet HVACR), `correct_stock_document` (storno stanu, materiałów i ładunku). API `POST /api/v1/stock/documents/correct`, `save_stock_item` z `p_grade`. UI RW: podgląd skutków (magazyn, karta urządzenia, F-gaz/CRO, koszt), ostrzeżenie GWP; edycja pozycji — świeży/regenerowany.
+
+**Świadome odstępstwa od makiety.**
+- Odzysk czynnika z urządzenia (ujemna delta z operacji „odzysk”) — poza zakresem; RW z ważeniem zawsze **dodaje** ładunek (fill/topup/other).
+- Podgląd CRO w oknie RW szacuje próg jak dla pompy ciepła (bez typu instalacji z karty) — dokładne CRO po zatwierdzeniu na karcie urządzenia.
+- Koszt na zleceniu: materiał z `net_cents=0` jak dotychczas (brak ceny zakupu na pozycji magazynowej).
+- UI korekty RW: RPC gotowe; osobny przycisk w historii ruchów nie jest w makiecie M1.4 — korekta przez API/testy.
 
 ## M1.3 Karta urządzenia (KRA-34)
 
@@ -58,7 +69,7 @@ Ekrany przenoszone 1:1 z makiet (wartości odstępów, promieni i kolorów skopi
 - Zakładka **Historia F-gaz** na karcie firmy, filtry „Tylko z obowiązkiem F-gaz” / czynnik na liście — odłożone (nie blokują scalenia).
 - Pełny dziennik operacji F-gaz i wpisy CRO ze statusem — odłożone (tylko kapsułka CRO i kontrola szczelności).
 - Parametry pracy (przed/po naprawie z normą), historia serwisu z dokumentami, zdjęcia, układ zasilania — sekcja informacyjna / M1.5.
-- RW → ładunek na żywo — M1.4; na razie zapis tylko przez `apply_device_fgas_from_document` (testy SQL).
+- RW → ładunek na żywo — zrobione w M1.4.
 - Kolumna t CO₂e na liście obiektów nadal „—” (kolumna pakietu `hvacr.objects.tco2e` bez danych agregatu).
 
 ## M1.7 Zgłoszenia (KRA-37)
@@ -94,7 +105,7 @@ Ekrany przenoszone 1:1 z makiet (wartości odstępów, promieni i kolorów skopi
 - Testy: `tests/extensions.test.ts`, `supabase/tests/051_org_packages.sql`.
 
 **Odstępstwa.**
-- Kategoria magazynu `refrigerant` i pola GWP w `stock_items` zostają w schemacie rdzenia (pełne wyodrębnienie do tabel `hvacr_*` wymagałoby migracji danych i UI M1.4/M3.2). Pakiet rejestruje sekcję/reguły; egzekucja blokady GWP > 2500 w SQL — M1.4.
+- Kategoria magazynu `refrigerant` i pola GWP/`grade` w `stock_items` zostają w schemacie rdzenia (pełne wyodrębnienie do tabel `hvacr_*` — M3.2). Egzekucja GWP > 2500 w SQL — zrobione w M1.4.
 - Ekran Ustawienia → Moduły i pakiety (M3.2) nie jest zbudowany — zarządzanie przez API.
 - „Busy” w makietach: w kodzie UI magazynu „samochód” / domyślna nazwa `Bus …` → „pojazd” / `Pojazd …`; widok kolekcji „W pojazdach”.
 
