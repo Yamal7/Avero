@@ -1,0 +1,5 @@
+# Przegląd człowieka przy schemacie i testach izolacji.
+# Sam plik nie włącza wymogu recenzji — to ustawienie ochrony gałęzi (krok ręczny w docs/agenci-mcp.md).
+
+/supabase/migrations/ @Yamal7
+/supabase/tests/ @Yamal7
