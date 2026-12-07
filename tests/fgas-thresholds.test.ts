@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   evaluateCro,
+  gwpServiceAllowed,
   isNaturalRefrigerant,
   leakCheckIntervalForRefrigerant,
   leakCheckIntervalMonths,
@@ -58,5 +59,18 @@ describe('CRO', () => {
     expect(below.applicable).toBe(false);
     const at = evaluateCro(15, 675, 'R32', true, 'Pompa ciepła');
     expect(at.applicable).toBe(true);
+  });
+});
+
+describe('GWP w serwisie (M1.4)', () => {
+  it('blokuje świeży GWP > 2500', () => {
+    expect(gwpServiceAllowed(2500, 'fresh', '2026-06-01')).toBe(true);
+    expect(gwpServiceAllowed(2501, 'fresh', '2026-06-01')).toBe(false);
+    expect(gwpServiceAllowed(3922, '', '2026-06-01')).toBe(false);
+  });
+
+  it('regenerowany GWP > 2500 do 2029 włącznie', () => {
+    expect(gwpServiceAllowed(3922, 'reclaimed', '2029-12-31')).toBe(true);
+    expect(gwpServiceAllowed(3922, 'reclaimed', '2030-01-01')).toBe(false);
   });
 });

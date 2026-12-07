@@ -86,3 +86,19 @@ export function formatLeakCheckLabel(intervalMonths: number | null | undefined):
   if (intervalMonths == null) return 'Kontrola szczelności: nie dotyczy';
   return `co ${intervalMonths} mies.`;
 }
+
+/** Serwis: świeży GWP > 2500 zabroniony; regenerowany dozwolony do 2029-12-31 włącznie. */
+export function gwpServiceAllowed(
+  gwp: number | null | undefined,
+  grade: 'fresh' | 'reclaimed' | '' | undefined,
+  asOf: string | Date = new Date(),
+): boolean {
+  if (gwp == null || gwp <= 2500) return true;
+  const resolved = grade === 'reclaimed' ? 'reclaimed' : 'fresh';
+  if (resolved !== 'reclaimed') return false;
+  const iso =
+    typeof asOf === 'string'
+      ? asOf.slice(0, 10)
+      : new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit' }).format(asOf);
+  return iso <= '2029-12-31';
+}
