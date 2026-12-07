@@ -33,3 +33,4 @@ export * from './collections';
 export * from './extensions';
 
 export * from './service-contracts';
+export * from './customer-devices';

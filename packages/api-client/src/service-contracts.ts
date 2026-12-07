@@ -58,6 +58,7 @@ export const serviceContractQuerySchema = z
     search: z.string().trim().max(200).default(''),
     status: z.enum(['open', 'draft', 'active', 'cancelled', 'expired', 'all']).default('open'),
     page: z.coerce.number().int().min(1).max(100000).default(1),
+    customerId: z.string().uuid().optional(),
   })
   .strict();
 
