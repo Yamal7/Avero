@@ -8,8 +8,9 @@ Stos: Next.js 15 (App Router), React 19, TypeScript, Supabase (Postgres z RLS, d
 
 | Moduł / ekran | Stan | Data | Uwagi |
 |---|---|---|---|
+| Karta urządzenia: F-gaz, t CO₂e, CRO (M1.3, KRA-34) | działa lokalnie | 2026-12-07 | Migracja `202612070004_hvacr_device_fgas.sql`, RPC `device_detail` / `apply_device_fgas_from_document`, tabela `hvacr_device_fgas`, numer UR-n, `/dashboard/devices/[id]`, testy `055_device_fgas.sql` + `tests/fgas-thresholds.test.ts`. Szczegóły niżej › „M1.3 Karta urządzenia” |
 | Karta firmy: Obiekty, Urządzenia, Umowy (M1.2, KRA-64) | działa lokalnie | 2026-12-07 | Zakładki wg planu + CRM (Zgłoszenia, Oferty, Zadania, Notatki, Osoby). RPC `customer_location_list`, `customer_device_directory`, `customer_contract_expiring`; `devices.status`; `list_service_contracts(p_customer)`. J/K zachowuje `?tab=`. Szczegóły niżej › „M1.2 Karta firmy” |
-| Umowy serwisowe — skupiony wycinek M1.8 / KRA-41 | działa lokalnie; **na Supabase „Avero” niewgrane** | 2026-12-07 | Notion: abonament serwisowy → cykle przeglądów. Migracje `202612070001_service_contracts.sql`, `202612070002_service_contracts_list_shape.sql` (przenumerowane po `202612060003`); UI `/dashboard/contracts`; API `/api/v1/service-contracts`; aktywacja tworzy plany przeglądów. Instrukcja: [SERVICE_CONTRACTS.md](SERVICE_CONTRACTS.md). Poza zakresem tej wersji: podpięcie widoku „Z umów”/SLA w zgłoszeniach, F-gaz, SMS, trasa, wybór terminu przez klienta. |
+| Umowy serwisowe — skupiony wycinek M1.8 / KRA-41 | działa lokalnie | 2026-12-07 | Notion: abonament serwisowy → cykle przeglądów. Migracje `202612070001_service_contracts.sql`, `202612070002_service_contracts_list_shape.sql`; follow-up `202612070006_service_contract_code_search_path.sql` (`set search_path = ''` — doradca Supabase). UI `/dashboard/contracts`; API `/api/v1/service-contracts`; aktywacja tworzy plany przeglądów. Instrukcja: [SERVICE_CONTRACTS.md](SERVICE_CONTRACTS.md). Poza zakresem tej wersji: podpięcie widoku „Z umów”/SLA w zgłoszeniach, F-gaz, SMS, trasa, wybór terminu przez klienta. |
 | Zgłoszenia serwisowe — kolekcja i podgląd (M1.7, KRA-37) | działa lokalnie | 2026-12-06 | Lista `/dashboard/service` na silniku M0.4 (`service_ticket_directory`), panel 360 px (`service_ticket_preview`, `assign_and_schedule_service_ticket`), widoki z licznikami, grupa po statusie, filtr priorytetu. Szczegóły niżej › „M1.7 Zgłoszenia” |
 | Obiekty: lista i karta OB-… (M1.1, KRA-48) | działa lokalnie | 2026-12-06 | `object_directory` / `object_detail`, numer OB-n, kolekcja `/dashboard/objects`, karta z instalacjami/urządzeniami/zgłoszeniami; t CO₂e kolumna ukryta do M1.3 (pakiet HVACR). |
 | Rejestr rozszerzeń i pakiet HVACR (M0.5, KRA-29) | działa lokalnie | 2026-12-06 | Rejestr TS (`src/lib/extensions/`), pakiet `src/packages/hvacr/` ładowany tylko przez katalog aplikacji; `org_packages` + `hvacr_dictionary` z RLS; RPC `list_org_packages` / `set_org_package` / `org_package_enabled`; API `GET|PUT /api/v1/packages` (+ `?view=extensions`); wyłączenie ukrywa, nie usuwa (test); Busy/samochód → Pojazd w UI magazynu. Szczegóły niżej › „M0.5 Rejestr rozszerzeń” |
@@ -45,9 +46,20 @@ Ekrany przenoszone 1:1 z makiet (wartości odstępów, promieni i kolorów skopi
 
 ## Do zrobienia (z makiet i rozmowy projektowej)
 
-- Karta urządzenia i historia F-gaz (CO₂e, częstotliwość kontroli wg (UE) 2024/573, CRO).
+- Historia F-gaz na karcie firmy, pełny dziennik CRO, parametry pracy z protokołów (dokończenie M1.3 / M1.5).
 - Telefon technika, zlecenie montażu, faktura końcowa, widoki klienta (oferta, podpis, płatność), przeglądy i umowy, raporty, ustawienia.
-- Wydanie czynnika (RW) ma zwiększać ładunek w karcie urządzenia — czeka na Kartę urządzenia.
+- Wydanie czynnika (RW) ma zwiększać ładunek w karcie urządzenia — M1.4 (stub RPC `apply_device_fgas_from_document` gotowy).
+
+## M1.3 Karta urządzenia (KRA-34)
+
+**Zrobione.** Migracje `202612070004_hvacr_device_fgas.sql`, `202612070005_hvacr_device_fgas_guard_next_due.sql`, `202612070007_hvacr_fgas_trigger_grants.sql` (+ `202612070006_service_contract_code_search_path.sql` przy okazji): `devices.device_number` + UR-n (licznik `device`), `hvacr_device_fgas` z RLS, helpery SQL (`hvacr_t_co2e`, `hvacr_leak_interval_months`, `hvacr_cro_eval`, czynniki naturalne R290/R600a/R744/R717), `device_detail`, `apply_device_fgas_from_document`, wyzwalacz blokujący UPDATE pól zablokowanych (w tym `next_due`) poza dokumentem. Test pgTAP `055_device_fgas.sql`. TS `src/lib/hvacr/fgas.ts` + Vitest `tests/fgas-thresholds.test.ts`. API `packages/api-client/src/device-detail.ts`. UI `/dashboard/devices/[id]`: rdzeń `DeviceDetailView` przyjmuje slot `fgasSection`; kompozycja w `page.tsx` ładuje `HvacrDeviceFgasSection` z pakietu gdy `extensionsForOrg` / `hvacr.device.fgas`. Linki z zakładki Urządzenia klienta i karty obiektu.
+
+**Świadome odstępstwa od makiety.**
+- Zakładka **Historia F-gaz** na karcie firmy, filtry „Tylko z obowiązkiem F-gaz” / czynnik na liście — odłożone (nie blokują scalenia).
+- Pełny dziennik operacji F-gaz i wpisy CRO ze statusem — odłożone (tylko kapsułka CRO i kontrola szczelności).
+- Parametry pracy (przed/po naprawie z normą), historia serwisu z dokumentami, zdjęcia, układ zasilania — sekcja informacyjna / M1.5.
+- RW → ładunek na żywo — M1.4; na razie zapis tylko przez `apply_device_fgas_from_document` (testy SQL).
+- Kolumna t CO₂e na liście obiektów nadal „—” (kolumna pakietu `hvacr.objects.tco2e` bez danych agregatu).
 
 ## M1.7 Zgłoszenia (KRA-37)
 
@@ -66,12 +78,11 @@ Ekrany przenoszone 1:1 z makiet (wartości odstępów, promieni i kolorów skopi
 **Zrobione.** Migracja `202612070003_customer_devices.sql` (`devices.status`, `customer_location_list`, `customer_device_directory`, `customer_contract_expiring`, `list_service_contracts` z `p_customer`; test `054_customer_devices.sql`). API: `packages/api-client/src/customer-devices.ts`, testy Vitest `tests/customer-devices.test.ts`. UI: zakładki na `customers/[id]/page.tsx`, komponenty `customer-objects-tab`, `customer-devices-tab`, `customer-contracts-tab`.
 
 **Świadome odstępstwa od makiety.**
-- Zakładka **Historia F-gaz** — M1.3 (pakiet HVACR).
-- Kolumna „Nr” urządzenia: model (wielkie litery) lub początek SN; pełne kody typu UR-… po wprowadzeniu numeracji w M1.3.
-- Link z listy urządzeń prowadzi tymczasowo do dokumentów instalacji (brak `/dashboard/devices/[id]`).
+- Zakładka **Historia F-gaz** — nadal poza zakresem (lista na karcie firmy w osobnym kroku).
+- Kolumna „Nr” na liście urządzeń: UR-n po backfillu numeracji; starsze wpisy bez numeru zachowują skrót z modelu/SN.
 - Zakładka **Umowy** i alert o wygasającej umowie tylko dla biura (`can_manage_crm`); technik widzi Obiekty/Urządzenia/Zlecenia bez kwot umowy.
 - Dodatkowe zakładki CRM (Zgłoszenia, Oferty, Zadania, Notatki, Osoby) zostają po zakładkach planu — edycja lokalizacji/instalacji/urządzeń z dawnej zakładki „Obiekty i urządzenia” przeniesiona na kartę obiektu OB-… i protokoły (bez formularzy na tej karcie).
-- Filtry F-gaz („Tylko z obowiązkiem F-gaz”, czynnik) — M1.3.
+- Filtry F-gaz na liście urządzeń klienta — M1.3b lub dokończenie listy urządzeń.
 
 ## M0.5 Rejestr rozszerzeń (KRA-29)
 

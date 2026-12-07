@@ -112,7 +112,7 @@ export function CustomerDevicesTab({
       ) : null}
 
       <p className="m-0 text-micro text-tertiary">
-        {data.total} urządzeń · lista wg obiektów. Karta urządzenia (pełna strona) — moduł M1.3.
+        {data.total} urządzeń · lista wg obiektów.
       </p>
 
       {!data.items.length ? (
@@ -143,7 +143,7 @@ export function CustomerDevicesTab({
                     return (
                       <li key={item.id}>
                         <Link
-                          href={`/dashboard/installations/${item.installationId}/documents`}
+                          href={`/dashboard/devices/${item.id}`}
                           title={`${item.manufacturer} ${item.model} · ${item.installationType}`}
                           className="flex items-center gap-3 rounded-md px-2 py-2 hover:bg-subtle focus-visible:outline-2 focus-visible:outline-accent"
                         >

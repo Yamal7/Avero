@@ -83,7 +83,9 @@ export default async function ObjectPage({ params }: { params: Promise<{ id: str
             <ul className="m-0 mt-2 list-none space-y-1 p-0">
               {inst.devices.map((d) => (
                 <li key={d.id} className="flex flex-wrap gap-2 text-small text-secondary">
-                  <span className="font-medium text-primary">{d.manufacturer}{d.model ? ` ${d.model}` : ''}</span>
+                  <Link href={`/dashboard/devices/${d.id}`} className="font-medium text-primary hover:underline">
+                    {d.manufacturer}{d.model ? ` ${d.model}` : ''}
+                  </Link>
                   <span className="text-tertiary">SN {d.serialNumber || '—'}</span>
                   {d.warrantyUntil && <span className="text-tertiary">gwarancja do {d.warrantyUntil}</span>}
                 </li>
