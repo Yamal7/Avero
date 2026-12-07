@@ -237,7 +237,7 @@ set search_path = ''
 as $$
 declare
   inst_type text;
-  natural boolean;
+  is_natural boolean;
   t_co2e numeric;
   interval_m int;
   cro jsonb;
@@ -266,12 +266,12 @@ begin
     raise exception 'Device unavailable' using errcode = '42501';
   end if;
 
-  natural := public.hvacr_refrigerant_natural(p_refrigerant);
+  is_natural := public.hvacr_refrigerant_natural(p_refrigerant);
   t_co2e := public.hvacr_t_co2e(p_charge_kg, p_gwp);
-  interval_m := public.hvacr_leak_interval_months(t_co2e, natural, coalesce(p_leak_detection, false));
+  interval_m := public.hvacr_leak_interval_months(t_co2e, is_natural, coalesce(p_leak_detection, false));
   cro := public.hvacr_cro_eval(
     t_co2e,
-    natural,
+    is_natural,
     coalesce(p_hermetic, false),
     public.hvacr_installation_heat_pump(inst_type)
   );
