@@ -31,3 +31,5 @@ export * from './organizations';
 export * from './collections';
 
 export * from './extensions';
+
+export * from './service-contracts';
