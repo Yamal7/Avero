@@ -24,7 +24,7 @@ insert into public.installations(id,org_id,location_id,type) values
 insert into public.devices(id,org_id,installation_id,manufacturer,model,serial_number,status) values
  ('f5600000-0000-4000-8000-000000000001','0a000000-0000-4000-8000-000000000001','e5600000-0000-4000-8000-000000000001','Daikin','Altherma','SN-RW-1','ok');
 insert into public.service_tickets(id,org_id,installation_id,customer_id,subject,description,status,assigned_to) values
- ('b5600000-0000-4000-8000-000000000001','0a000000-0000-4000-8000-000000000001','e5600000-0000-4000-8000-000000000001','c5600000-0000-4000-8000-000000000001','Uzupełnienie R32','','in_progress','a5600000-0000-4000-8000-000000000002');
+ ('b5600000-0000-4000-8000-000000000001','0a000000-0000-4000-8000-000000000001','e5600000-0000-4000-8000-000000000001','c5600000-0000-4000-8000-000000000001','Uzupełnienie R32','Ubytek czynnika','in_progress','a5600000-0000-4000-8000-000000000002');
 
 -- Helper GWP
 select ok(public.hvacr_gwp_service_allowed(2500, 'fresh', '2026-06-01'::date), 'GWP 2500 świeży OK');
