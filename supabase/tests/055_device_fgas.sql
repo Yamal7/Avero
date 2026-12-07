@@ -70,6 +70,12 @@ select throws_ok(
   null,
   'Bezpośredni UPDATE ładunku odrzucony przez wyzwalacz'
 );
+select throws_ok(
+  $$update public.hvacr_device_fgas set next_due = current_date + 30 where device_id = 'f8000000-0000-4000-8000-000000000001'$$,
+  '42501',
+  null,
+  'Bezpośredni UPDATE next_due odrzucony przez wyzwalacz'
+);
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a8000000-0000-4000-8000-000000000001',true);
 

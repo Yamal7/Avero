@@ -1,10 +1,10 @@
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Circle, Diamond, Square, MapPin, Buildings, Cube } from '@phosphor-icons/react/ssr';
 import {
   deviceOperationalStatuses,
   type DeviceDetail,
 } from '@hvac/api-client';
-import { HvacrDeviceFgasSection } from '@/packages/hvacr/device-fgas-section';
 import { buttonClasses } from '@/components/ui/button';
 
 const statusIcon = {
@@ -15,10 +15,10 @@ const statusIcon = {
 
 export function DeviceDetailView({
   device,
-  showFgasSection,
+  fgasSection,
 }: {
   device: DeviceDetail;
-  showFgasSection: boolean;
+  fgasSection?: ReactNode;
 }) {
   const meta = statusIcon[device.status];
   const Icon = meta.Icon;
@@ -101,7 +101,7 @@ export function DeviceDetailView({
         ) : null}
       </div>
 
-      {showFgasSection && device.fgas ? <HvacrDeviceFgasSection fgas={device.fgas} /> : null}
+      {fgasSection}
 
       <section className="rounded-lg border border-edge bg-surface p-4">
         <h2 className="m-0 text-small font-medium text-primary">Parametry pracy i historia</h2>

@@ -1,9 +1,10 @@
-/* M1.3 Karta urządzenia UR-… */
+/* M1.3 Karta urządzenia UR-… — kompozycja rdzeń + opcjonalna sekcja pakietu HVACR. */
 import { notFound } from 'next/navigation';
 import { deviceDetailSchema } from '@hvac/api-client';
 import { requireSession } from '@/lib/auth';
 import { extensionsForOrg, packageEnabled } from '@/lib/extensions';
 import { DeviceDetailView } from '@/components/devices/device-detail-view';
+import { HvacrDeviceFgasSection } from '@/packages/hvacr/device-fgas-section';
 
 export default async function DevicePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -17,5 +18,10 @@ export default async function DevicePage({ params }: { params: Promise<{ id: str
     packageEnabled(extensions, 'hvacr') &&
     extensions.sections.some((s) => s.id === 'hvacr.device.fgas');
 
-  return <DeviceDetailView device={device} showFgasSection={showFgas} />;
+  return (
+    <DeviceDetailView
+      device={device}
+      fgasSection={showFgas && device.fgas ? <HvacrDeviceFgasSection fgas={device.fgas} /> : null}
+    />
+  );
 }
