@@ -5,15 +5,12 @@ select no_plan();
 insert into auth.users(id,instance_id,aud,role,email,encrypted_password,email_confirmed_at,created_at,updated_at) values
 ('a8000000-0000-4000-8000-000000000001','00000000-0000-0000-0000-000000000000','authenticated','authenticated','fgas-office@test.local','x',now(),now(),now()),
 ('a8000000-0000-4000-8000-000000000002','00000000-0000-0000-0000-000000000000','authenticated','authenticated','fgas-office-b@test.local','x',now(),now(),now());
-insert into public.staff_users(user_id,role) values
-('a8000000-0000-4000-8000-000000000001','office'),
-('a8000000-0000-4000-8000-000000000002','office');
-
 insert into public.organizations(id,name) values
 ('0a000000-0000-4000-8000-000000000099','FGAS Test B');
+-- org_members (nie staff_users — widok i tak wstawia do Kranz i koliduje z PK)
 insert into public.org_members(org_id,user_id,role) values
-('0a000000-0000-4000-8000-000000000001','a8000000-0000-4000-8000-000000000001','admin'),
-('0a000000-0000-4000-8000-000000000099','a8000000-0000-4000-8000-000000000002','admin');
+('0a000000-0000-4000-8000-000000000001','a8000000-0000-4000-8000-000000000001','office'),
+('0a000000-0000-4000-8000-000000000099','a8000000-0000-4000-8000-000000000002','office');
 insert into public.org_active(user_id,org_id) values
 ('a8000000-0000-4000-8000-000000000001','0a000000-0000-4000-8000-000000000001'),
 ('a8000000-0000-4000-8000-000000000002','0a000000-0000-4000-8000-000000000099');
