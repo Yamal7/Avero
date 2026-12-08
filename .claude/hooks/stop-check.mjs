@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Stop: zanim Claude zakończy turę ze zmianami w kodzie — typy, testy powiązane ze zmianą i STATUS.md.
+// Stop: zanim Claude zakończy turę ze zmianami w kodzie — typy, testy powiązane, przy SQL także baza, oraz docs/status.
 // Exit 2 = Claude nie kończy, tylko poprawia to, co zgłoszono.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -30,8 +30,15 @@ if (ts.length) {
   catch (e) { problems.push(`Testy powiązane ze zmianą nie przechodzą:\n${tail(e)}`); }
 }
 
-if (code.some((f) => /^(src|supabase\/migrations)\//.test(f)) && !changed.includes('docs/STATUS.md')) {
-  problems.push('Zmieniono kod, ale nie zaktualizowano docs/STATUS.md (co zrobiono, odstępstwa od makiety, pytania do projektu).');
+const statusOk = changed.some((f) => f === 'docs/STATUS.md' || f.startsWith('docs/status/'));
+if (code.some((f) => /^(src|supabase\/migrations)\//.test(f)) && !statusOk) {
+  problems.push('Zmieniono kod, ale nie zaktualizowano docs/status/KRA-….md (co zrobiono, odstępstwa od makiety, pytania do projektu).');
+}
+if (code.some((f) => f.startsWith('supabase/'))) {
+  for (const args of [['db:reset'], ['db:lint'], ['db:test']]) {
+    try { run('pnpm', args); }
+    catch (e) { problems.push(`pnpm ${args[0]} nie przechodzi:\n${tail(e)}`); }
+  }
 }
 
 if (problems.length) {
