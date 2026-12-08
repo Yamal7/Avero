@@ -11,6 +11,6 @@ Moduł: $ARGUMENTS (jeśli pusty — pierwszy moduł z tabeli w `docs/PLAN.md`, 
 2. Przeczytaj kryteria odbioru modułu w `docs/PLAN.md` (przy rozbieżności obowiązuje zadanie w Linear) i źródła z `docs/design/`.
 3. **Tryb planowania**: przedstaw plan — pliki, migracje, testy, ryzyka, ewentualne „Warunki zatrzymania”. **Czekaj na akceptację.**
 4. Po akceptacji: gałąź `kra-…` z aktualnego `main`, subagent `wykonawca` z planem i kryteriami.
-5. Sprawdź raport wykonawcy, uruchom weryfikację sam, potem agent `reviewer`; błędy z grupy „Błędy” poprawia wykonawca.
+5. Sprawdź raport wykonawcy, uruchom weryfikację sam, potem agenci `reviewer` i `odbior`. Błędy z grupy „Błędy” poprawia wykonawca. Werdykt `odbior` inny niż `AUTO_MERGE_OK` zostawia PR bez auto-merge.
 6. PR `[do akceptacji] KRA-… M… …` z `Closes KRA-…`, planem, odstępstwami i wynikiem `reviewer`. **Bez `--auto`.**
 7. Zatrzymaj się i podaj link do PR. Następny moduł dopiero na polecenie właściciela.
