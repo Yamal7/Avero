@@ -1,6 +1,6 @@
-# Plan wdrożenia makiet — dla Claude Code
+# Plan wdrożenia makiet
 
-Stan: 22 lis 2026. Prowadzi właściciel; Claude Code odhacza moduły i dopisuje wnioski do `docs/status/KRA-<nr>.md`. `docs/STATUS.md` jest tylko indeksem.
+Stan: 22 lis 2026. Prowadzi właściciel. Wnioski modułu idą do `docs/status/KRA-<nr>.md`; `docs/STATUS.md` jest tylko indeksem. Kolejność, zależności i kryteria są w tym pliku; obieg i scalanie w `AGENTS.md`, skład agentów w `docs/AGENCI.md`.
 Każdy moduł ma zadanie w Linear (zespół **Kranz_**, projekty „Interfejs Precision UI — wdrożenie makiet” i „Architektura wielofirmowa i pakiety branżowe”). Ten plik ustala **kolejność, zależności i kryteria odbioru**; szczegóły ekranów są w `docs/design/screens/`.
 
 ## Jak pracować z tym planem
@@ -15,23 +15,23 @@ Dla każdego modułu, w kolejności z tabeli:
 
 1. Sprawdź zależności — moduły z „Zależy od” muszą być **scalone na `main`** (stan „Done” w tabeli albo w Linear). Jeśli nie są, weź następny moduł bez blokad albo poczekaj na scalenie (`gh pr checks <nr> --watch`).
 2. Gałąź z aktualnego `main` o nazwie z numerem zadania: `kra-34-m1-3-karta-urzadzenia` (małe litery). Numer w nazwie gałęzi łączy ją z zadaniem w Linear.
-3. Uruchom **osobnego subagenta** `wykonawca` na moduł (świeży kontekst). Przekaż mu: numer modułu, zadanie Linear, pliki źródłowe i kryteria odbioru z tego planu. Główna sesja tylko koordynuje.
+3. Uruchom **osobnego subagenta** `wykonawca` na moduł (świeży kontekst). Przekaż mu: numer modułu, zadanie Linear, pliki źródłowe i kryteria odbioru z tego planu. Sesja główna tylko prowadzi kolejność. To agent kodujący, nie rola Koordynator z `docs/AGENCI.md`.
 4. Subagent: czyta źródła (`HANDOFF.md`, `LAYERS.md`, `DECISIONS.md`, opis ekranu, makieta), ładuje skill `precision-ui`, pisze najpierw testy logiki, potem kod.
 5. Weryfikacja lokalna: `pnpm lint && pnpm typecheck && pnpm test`; przy SQL także `pnpm db:lint && pnpm db:test`; ekran otwarty i sprawdzony w obu motywach.
 6. Wykonawca commituje po każdej funkcji, z numerem zadania (`KRA-34 M1.3 Karta urządzenia: …`), i aktualizuje `docs/status/KRA-<nr>.md` w tej samej gałęzi. Nie zostawiaj zmian niezacommitowanych pod recenzję. Tabeli modułów nie odhaczaj — stan przychodzi z Linear. Nie dopisuj treści modułu do `docs/STATUS.md` (to indeks). Krok 3 w `docs/design/HANDOFF.md` nadal wspomina `docs/STATUS.md`; plików w `docs/design/` nie zmieniaj — zapis modułu jest w `docs/status/KRA-<nr>.md`.
 7. Agent `reviewer` (model Opus) przegląda `git diff origin/main...HEAD` oraz ewentualne resztki w `git diff` i `git diff --staged`. Samo `git diff` po commitach wykonawcy jest puste. Recenzent uruchamia `pnpm verify:fast`, a gdy diff rusza UI (`src/app/`, `src/components/` albo `e2e/`) także `pnpm ui:shots`, i wkleja wynik do recenzji. Błędy z grupy „Błędy” wracają do wykonawcy według „Pętli recenzji”, zanim powstanie PR.
-8. **PR na moduł** do `main`: tytuł `KRA-34 M1.3 Karta urządzenia`, w opisie `Closes KRA-34`, podsumowanie, odstępstwa od makiet, wynik `reviewer` wraz z dowodem poleceń. Potem `gh pr merge --auto --squash <nr>` — PR scali się sam, gdy CI przejdzie.
+8. **PR na moduł** do `main`: tytuł `KRA-34 M1.3 Karta urządzenia`, w opisie `Closes KRA-34`, podsumowanie, odstępstwa od makiet, wynik `reviewer` wraz z dowodem poleceń i werdykt `odbior`. PR zostaw otwarty. Nie uruchamiaj `gh pr merge` i nie włączaj auto-merge — scalanie jest w `AGENTS.md`.
 9. CI czerwone → popraw na tej samej gałęzi (maks. 3 próby, potem warunek zatrzymania B). To osobny limit od pętli recenzji.
 
-**PR do akceptacji właściciela** (bez `--auto`, z `[do akceptacji]` na początku tytułu): migracja zmieniająca istniejące dane, poszerzenie uprawnień, nowa zależność, zmiana spoza planu. Claude Code bierze wtedy kolejny moduł, który od tego PR nie zależy.
+**PR do akceptacji właściciela** (tytuł `[do akceptacji]`): migracja zmieniająca istniejące dane, poszerzenie uprawnień, nowa zależność, zmiana spoza planu. Taki PR scala właściciel. Agent kodujący bierze wtedy kolejny moduł, który od tego PR nie zależy. Zwykły PR też zostaje bez auto-merge.
 
 ### Pętla recenzji
 
-Po commitach wykonawcy koordynator uruchamia `reviewer`. Uwagi z grupy „Błędy” (nie „Ryzyka” i nie „Drobne”):
+Po commitach wykonawcy sesja główna uruchamia `reviewer`. Uwagi z grupy „Błędy” (nie „Ryzyka” i nie „Drobne”):
 
 1. Rundę 1 i 2 poprawia ten sam wykonawca, na tym samym modelu, nowymi commitami.
 2. Runda 3 idzie na modelu Opus. Jeśli moduł już był na Opusie, jest to ostatnia próba na Opusie — modelu nie podbijamy dalej.
-3. Gdy po trzeciej rundzie zostają „Błędy”: nie zaczynaj czwartej. PR dostaje tytuł `[do akceptacji]`, bez `--auto`, z listą uwag. W `docs/status/KRA-<nr>.md` dopisz sekcję „Recenzja nierozstrzygnięta”. Dalej bierz następny moduł, który od tego PR nie zależy.
+3. Gdy po trzeciej rundzie zostają „Błędy”: nie zaczynaj czwartej. PR dostaje tytuł `[do akceptacji]`, z listą uwag. Sesja nie uruchamia `gh pr merge`. W `docs/status/KRA-<nr>.md` dopisz sekcję „Recenzja nierozstrzygnięta”. Dalej bierz następny moduł, który od tego PR nie zależy.
 
 Limit trzech prób przy czerwonym CI (krok 9 i warunek B.1) liczy się osobno.
 
@@ -58,22 +58,22 @@ Właściciel wybiera tryb zależnie od tego, ile ma czasu. Komendy są w `.claud
 | Komenda | Kiedy | Gdzie czeka |
 |---|---|---|
 | `/kontrola [KRA-…]` | jest czas na pracę razem | akceptacja planu i review PR (PR `[do akceptacji]`, bez `--auto`) |
-| `/plany [N]` | chwila rano, reszta dnia zajęta | jedna akceptacja planów N modułów, potem bez pytań, scalanie automatyczne |
+| `/plany [N]` | chwila rano, reszta dnia zajęta | jedna akceptacja planów N modułów, potem bez pytań; PR zostają do scalenia według `AGENTS.md` |
 | `/paczka [N]` | brak czasu, praca w tle | nigdzie — tylko „Warunki zatrzymania”; domyślnie 3 moduły, twardo najwyżej 5 PR, potem raport |
 
 `/paczka` bez liczby bierze 3 moduły, nie resztę fazy. Argument większy niż 5 i tak ucina się do 5 PR (liczą się też PR `[do akceptacji]`). Po limicie obowiązuje warunek zatrzymania B.5.
 
 ### Modele i oszczędzanie limitu
 
-Sesja główna (koordynator) pracuje na modelu wybranym w Claude Code (Opus): planuje, sprawdza raporty, decyduje. `wykonawca` ma w nagłówku `model: sonnet`. `reviewer` ma `model: opus` — inny i mocniejszy niż wykonawca. Ocenia diff gałęzi (`origin/main...HEAD`) oraz wynik `pnpm verify:fast` (i `pnpm ui:shots` przy UI).
+Sesja główna Claude Code pracuje na modelu wybranym w Claude Code (Opus): planuje, sprawdza raporty, decyduje. To agent kodujący, nie rola Koordynator z `docs/AGENCI.md`. `wykonawca` ma w nagłówku `model: sonnet`. `reviewer` ma `model: opus` — inny i mocniejszy niż wykonawca. Ocenia diff gałęzi (`origin/main...HEAD`) oraz wynik `pnpm verify:fast` (i `pnpm ui:shots` przy UI).
 
-**Moduł trudny → koordynator uruchamia `wykonawca` z modelem Opus** (nadpisanie modelu przy wywołaniu subagenta) i zapisuje to w opisie PR. Trudny to moduł, który:
+**Moduł trudny → sesja główna uruchamia `wykonawca` z modelem Opus** (nadpisanie modelu przy wywołaniu subagenta) i zapisuje to w opisie PR. Trudny to moduł, który:
 1. tworzy lub zmienia migracje z RLS, politykami albo uprawnieniami (np. M0.1);
 2. zawiera reguły F-gaz / CRO, stany magazynu albo inne pola zablokowane;
 3. zmienia architekturę współdzieloną przez wiele modułów (np. M0.4 silnik widoku kolekcji, M0.5 rejestr rozszerzeń);
 4. ma za sobą dwie rundy poprawek po `reviewer` na Sonnecie — trzecią rundę robi Opus (patrz „Pętla recenzji”). Czerwone CI na Sonnecie: kolejną próbę robi Opus, w limicie 3 prób z kroku 9.
 
-Żeby nie marnować limitu: wykonawca czyta z makiety w `design/canvas/` tylko potrzebny ekran (wyszukaj atrybut `ekran`), a nie cały plik; koordynator przekazuje mu ścieżki do konkretnych plików zamiast streszczać je w poleceniu.
+Żeby nie marnować limitu: wykonawca czyta z makiety w `design/canvas/` tylko potrzebny ekran (wyszukaj atrybut `ekran`), a nie cały plik; sesja główna przekazuje mu ścieżki do konkretnych plików zamiast streszczać je w poleceniu.
 
 ### CI i ochrona `main`
 
@@ -100,7 +100,7 @@ Dwie etykiety w Linear:
 
 #### Synchronizacja tabeli
 
-Workflow „Linear → plan” odczytuje zadania przez `LINEAR_API_KEY`. Do aktualizacji gałęzi i PR używa osobnego sekretu `LINEAR_PLAN_PR_TOKEN`. Ustaw token fine-grained ograniczony do `Yamal7/Avero` z uprawnieniami **Contents** i **Pull requests** (Read and write). Pozostaw wymagane kontrole „Aplikacja” i „Baza danych” oraz włącz auto-merge w repozytorium.
+Workflow „Linear → plan” odczytuje zadania przez `LINEAR_API_KEY`. Do aktualizacji gałęzi i PR używa osobnego sekretu `LINEAR_PLAN_PR_TOKEN`. Ustaw token fine-grained ograniczony do `Yamal7/Avero` z uprawnieniami **Contents** i **Pull requests** (Read and write). Pozostaw wymagane kontrole „Aplikacja” i „Baza danych”. Auto-merge w repozytorium zostaje włączone dla tego workflow (gałąź `bot/linear-plan-sync`); agenci kodujący go nie używają (`AGENTS.md`).
 
 Po ustawieniu sekretu uruchom „Linear → plan” z `main`. W istniejącym PR bota sprawdź, czy CI wystartowało dla aktualnego SHA w zdarzeniu `pull_request` i czy auto-merge nadal jest włączone. Przy wygaśnięciu tokenu odtwórz sekret i ponów ten sam workflow. GitHub wymaga zatwierdzenia przebiegów PR aktualizowanego wbudowanym `GITHUB_TOKEN`, dlatego wynik ręcznego uruchomienia CI na gałęzi nie rozwiązuje problemu tego przebiegu.
 
@@ -413,4 +413,5 @@ Duży moduł — podziel na kroki z osobnymi commitami: pola własne → własne
 - 2026-11-23 — czat projektowy: odłożone w całości M1.6 Telefon technika (KRA-36) i M2.4 Portal klienta (KRA-40) — „[odłożone]” w tytule w Linear i adnotacja w sekcjach; priorytet: program na komputer.
 - 2026-11-23 — czat projektowy: nowy moduł M0.6 Lewy panel (rozwinięty / zwinięty / ukryty), KRA-68, po M0.2. Skrzynka, Planowanie i Ustawienia zostają w dwóch liniach (wariant „jedna linia” odrzucony) — bez zmian w modułach.
 - 2026-11-26 — „Modele i oszczędzanie limitu”: `wykonawca` i `reviewer` na Sonnecie, koordynator na Opusie, moduły trudne z wykonawcą na Opusie.
+- 2026-12-08 — scalanie PR agentów kodujących przechodzi na Managera Projektu (`AGENTS.md`). Skład agentów: `docs/AGENCI.md`. Auto-merge zostaje przy workflow „Linear → plan”.
 - 2026-12-08 — obieg agentów: recenzent czyta diff gałęzi i jest na Opusie; pętla recenzji to dwie rundy plus trzecia na Opusie; `/paczka` domyślnie 3 moduły i najwyżej 5 PR; wpis modułu tylko w `docs/status/KRA-<nr>.md`.

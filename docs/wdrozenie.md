@@ -45,7 +45,7 @@ Settings → Environment Variables. Dla środowiska **Preview** (nie Production)
 
 Produkcja zostaje przy projekcie „Avero”. Po zmianie zmiennych Preview trzeba przebudować podgląd (redeploy), bo `NEXT_PUBLIC_*` wchodzi w build.
 
-`ignoreCommand` w `vercel.json` jest w repozytorium. Vercel go czyta sam: kod wyjścia 0 pomija wdrożenie, 1 je robi. Commit tylko w `docs/`, `design/`, `output/` albo `tmp/` nie wdraża aplikacji. Nie trzeba tego klikać w panelu.
+`ignoreCommand` w `vercel.json` jest w repozytorium. Vercel go czyta sam: kod wyjścia 0 pomija wdrożenie, 1 je robi. Commit tylko w `docs/`, `design/`, `output/`, `tmp/`, `.github/`, `.cursor/`, `.claude/`, `AGENTS.md`, `CLAUDE.md` albo `README.md` nie wdraża aplikacji. Nie trzeba tego klikać w panelu.
 
 ## 5. Żeby kod produkcyjny nie wyprzedzał migracji
 
