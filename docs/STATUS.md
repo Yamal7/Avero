@@ -2,7 +2,7 @@
 
 Prowadzi kod. Czat projektowy czyta ten plik przed nowym modułem.
 
-**Nie dopisuj tu treści modułu.** Nowy wpis: [`docs/status/KRA-<nr>.md`](status/) (utwórz plik, jeśli go nie ma). Równoległe PR-y nie konfliktują się wtedy w jednym pliku.
+**Nie dopisuj tu treści modułu.** Nowy wpis: [`docs/status/KRA-<nr>.md`](status/) (utwórz plik, jeśli go nie ma). Równoległe PR-y nie konfliktują się wtedy w jednym pliku. `docs/design/HANDOFF.md` (krok 3) nadal opisuje ten plik jako miejsce wpisu — zapis modułu jest w pliku KRA, a ten dokument zostaje indeksem.
 
 Stos: Next.js 15 (App Router), React 19, TypeScript, Supabase (Postgres z RLS, dostęp do tabel tylko przez funkcje RPC), Zod (`packages/api-client`), Vitest + testy SQL (pgTAP).
 

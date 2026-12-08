@@ -1,5 +1,9 @@
 Closes KRA-
 
+Zatwierdził: …
+
+Przy tytule `[do akceptacji]` wpisz osobę, która zgadza się na scalenie. Gdy PR czeka na Managera Projektu, pole może zostać `…`.
+
 ## Kryteria odbioru (z Linear „Gotowe, gdy”)
 
 | Kryterium | Dowód (test / plik:linia / zrzut) | Stan |

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { checkPrBody } from '../scripts/pr-body-check.mjs';
 
-const ok = `Closes KRA-12\n\n## Kryteria odbioru\n\n| Kryterium | Dowód | Stan |\n|---|---|---|\n| test | tests/a.test.ts | spełnione |\n\n## Odstępstwa od makiet\n\nbrak\n`;
+const ok = `Closes KRA-12\n\nZatwierdził: …\n\n## Kryteria odbioru\n\n| Kryterium | Dowód | Stan |\n|---|---|---|\n| test | tests/a.test.ts | spełnione |\n\n## Odstępstwa od makiet\n\nbrak\n`;
 
 describe('opis PR', () => {
   it('przepuszcza kompletny opis i nagłówek odstępstw', () => {
@@ -11,7 +11,7 @@ describe('opis PR', () => {
     expect(checkPrBody({ title: 'Coś', body: '## Kryteria odbioru\n| a | b | spełnione |', head: 'cursor/x' }).join('\n')).toMatch(/Closes/);
     expect(checkPrBody({
       title: 'Infra',
-      body: '## Poza zadaniem Linear\n\n## Kryteria odbioru\n| a | b | spełnione |',
+      body: '## Poza zadaniem Linear\n\nZatwierdził: …\n\n## Kryteria odbioru\n| a | b | spełnione |',
       head: 'cursor/x',
     })).toEqual([]);
   });
@@ -19,6 +19,10 @@ describe('opis PR', () => {
     const body = ok.replace('spełnione', 'niespełnione');
     expect(checkPrBody({ title: 'KRA-12', body, head: 'kra-12' }).join('\n')).toMatch(/do akceptacji/);
     expect(checkPrBody({ title: '[do akceptacji] KRA-12', body, head: 'kra-12' })).toEqual([]);
+  });
+  it('wymaga pola Zatwierdził', () => {
+    const body = ok.replace('Zatwierdził: …\n\n', '');
+    expect(checkPrBody({ title: 'KRA-12', body, head: 'kra-12' }).join('\n')).toMatch(/Zatwierdził/);
   });
   it('pomija bota planu i Dependabota', () => {
     expect(checkPrBody({ title: 'Plan', body: '', head: 'bot/linear-plan-sync' })).toEqual([]);

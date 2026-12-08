@@ -12,6 +12,9 @@ export function checkPrBody({ title = '', body = '', head = '', actor = '' } = {
     errors.push('Brak „Closes KRA-…”. Sekcja „## Poza zadaniem Linear” jest tylko dla zmian spoza produktu.');
   }
   if (!/^## Kryteria odbioru/m.test(text)) errors.push('Brak sekcji „## Kryteria odbioru”.');
+  if (!/^Zatwierdził\s*:/m.test(text)) {
+    errors.push('Brak pola „Zatwierdził:”. Wpisz osobę albo zostaw „…” do czasu ludzkiej zgody.');
+  }
   if (FAIL_CELL.test(text) && !String(title).startsWith('[do akceptacji]')) {
     errors.push('Niespełnione kryterium albo częściowy odbiór → tytuł „[do akceptacji]” i bez auto-merge.');
   }

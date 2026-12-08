@@ -1,5 +1,7 @@
 # .cursor/BUGBOT.md — zasady przeglądu Avero
 
+Skrót do samodzielnej recenzji (Bugbot nie ładuje skilli). Pełna reguła migracji, RLS i grantów: `.claude/skills/migracja-supabase/SKILL.md`. Przy rozbieżności obowiązuje skill.
+
 Recenzent AI oznacza jako błąd:
 
 - Nowa tabela bez `org_id`, RLS (`org_isolation` restrictive + `rpc_access`), dostępu przez RPC albo testu pgTAP izolacji.

@@ -14,7 +14,7 @@ Kolejność:
 1. Przeczytaj źródła: `docs/design/HANDOFF.md`, `LAYERS.md`, `DECISIONS.md`, opis ekranu w `docs/design/screens/`, w razie potrzeby makietę w `design/canvas/`. Przy UI załaduj skill `precision-ui`.
 2. Sprawdź, że jesteś na właściwej gałęzi (`git status`). Nie zmieniaj gałęzi, nie pushuj, nie otwieraj PR — to robi sesja główna.
 3. Reguły biznesowe: najpierw test (`tests/` lub `supabase/tests/`), potem kod.
-4. Małe kroki: jedna funkcja = jeden commit z numerem zadania (`KRA-34 M1.3 Karta urządzenia: …`).
+4. Małe kroki: jedna funkcja = jeden commit z numerem zadania (`KRA-34 M1.3 Karta urządzenia: …`). Recenzent czyta `git diff origin/main...HEAD`, więc nie zostawiaj zmian niezacommitowanych pod recenzję.
 5. Weryfikacja: `pnpm lint && pnpm typecheck && pnpm test`; przy SQL także `pnpm db:lint && pnpm db:test`; ekran UI otwórz i sprawdź w obu motywach.
 6. Zaktualizuj `docs/status/KRA-<nr>.md` (co zrobione, odstępstwa od makiety, pytania do projektu). Nie dopisuj treści modułu do `docs/STATUS.md`.
 
