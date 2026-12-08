@@ -1,33 +1,24 @@
 #!/usr/bin/env node
-// afterFileEdit: ESLint ze skryptu Claude oraz informacja, gdy edytowano migrację już obecną na main.
-import { execFileSync, spawnSync } from 'node:child_process';
+// afterFileEdit: ESLint i tokeny ze scripts/after-edit-check.mjs (wspólne z .claude/hooks/after-edit.mjs).
+// Notatka o migracji z main pochodzi z scripts/protect-policy.mjs. Ten plik nie uruchamia skryptu z .claude/hooks/.
 import { existsSync, readFileSync } from 'node:fs';
+import { relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { shouldBlockMigration } from '../../scripts/migration-edit-policy.mjs';
+import { checkEditedFile } from '../../scripts/after-edit-check.mjs';
+import { migrationOnMain } from '../../scripts/protect-git.mjs';
+import { protectDecision } from '../../scripts/protect-policy.mjs';
 
-function probeMain(rel) {
-  try {
-    execFileSync('git', ['rev-parse', '--verify', 'origin/main'], { stdio: 'ignore' });
-  } catch {
-    return 'unknown';
-  }
-  try {
-    execFileSync('git', ['cat-file', '-e', `origin/main:${rel}`], { stdio: 'ignore' });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function migrationNote(filePath) {
-  const rel = String(filePath).replace(/\\/g, '/');
-  const at = rel.indexOf('supabase/migrations/');
-  if (at < 0 || !rel.endsWith('.sql')) return '';
-  const short = rel.slice(at);
-  const onMain = probeMain(short);
-  if (!shouldBlockMigration({ exists: existsSync(short) || existsSync(filePath), onMain })) return '';
-  if (onMain === 'unknown') return `Nie edytuj ${short}, dopóki git fetch nie pokaże origin/main.`;
-  return `Migracja ${short} jest już na main. Cofnij edycję i dodaj nowy plik RRRRMMDDNNNN_opis.sql.`;
+export function migrationNote(root, filePath) {
+  const abs = resolve(root, filePath);
+  const rel = relative(root, abs).split('\\').join('/');
+  if (!rel.startsWith('supabase/migrations/') || !rel.endsWith('.sql')) return '';
+  const decision = protectDecision({
+    rel,
+    exists: existsSync(abs),
+    onMain: migrationOnMain(root, rel),
+  });
+  if (!decision.block) return '';
+  return `${rel}: ${decision.why} Cofnij edycję, jeśli plik już się zapisał.`;
 }
 
 function main() {
@@ -35,14 +26,18 @@ function main() {
   try { input = JSON.parse(readFileSync(0, 'utf8') || '{}'); } catch { input = {}; }
   const filePath = input.file_path || input.filePath || input?.tool_input?.file_path;
   if (!filePath) { process.stdout.write('{}'); return; }
+
+  const root = process.env.CURSOR_PROJECT_DIR || process.env.CLAUDE_PROJECT_DIR || process.cwd();
   const notes = [];
-  const migration = migrationNote(filePath);
+  const migration = migrationNote(root, filePath);
   if (migration) notes.push(migration);
-  const child = spawnSync('node', ['.claude/hooks/after-edit.mjs'], {
-    input: JSON.stringify({ tool_input: { file_path: filePath } }),
-    encoding: 'utf8',
-  });
-  if (child.stderr && child.stderr.trim()) notes.push(child.stderr.trim());
+
+  const abs = resolve(root, filePath);
+  const rel = relative(root, abs).split('\\').join('/');
+  if (existsSync(abs) && !rel.startsWith('..')) {
+    for (const problem of checkEditedFile({ root, rel, abs })) notes.push(problem);
+  }
+
   process.stdout.write(notes.length ? JSON.stringify({ additional_context: notes.join('\n\n') }) : '{}');
 }
 

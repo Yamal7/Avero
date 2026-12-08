@@ -9,9 +9,11 @@ Nie wpisuj refu produkcyjnego projektu „Avero”. Gdy istnieje osobny projekt 
 ```json
 "supabase-staging": {
   "command": "npx",
-  "args": ["-y", "@supabase/mcp-server-supabase@latest", "--read-only", "--project-ref=REF_STAGINGU"]
+  "args": ["-y", "@supabase/mcp-server-supabase@0.21.0", "--read-only", "--project-ref=REF_STAGINGU"]
 }
 ```
+
+Wersja przypięta do `0.21.0` (sprawdzone w rejestrze npm 2026-12-08). Nie używaj `@latest`. Pliki `.mcp.json` i `.cursor/mcp.json` tego serwera nie zawierają — dopisz go dopiero razem z refem stagingu.
 
 Token Supabase zostaw w zmiennej środowiska konta, nie w repozytorium.
 

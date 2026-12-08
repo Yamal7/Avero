@@ -36,9 +36,7 @@ Szablon: `.github/pull_request_template.md`. Obowiązkowo: tabela kryteriów (kr
 
 ## Baza i bezpieczeństwo
 
-- Migracje: nowy plik `supabase/migrations/RRRRMMDDNNNN_opis.sql`. Pliku, który jest już na `main`, nie edytuj. Migrację z własnej niescalonej gałęzi popraw w miejscu — bez migracji-łatek. Skill: `.claude/skills/migracja-supabase/SKILL.md`.
-- Nowa tabela: `org_id uuid not null default public.org_default() references public.organizations(id)`, indeks na `org_id`, polityki `org_isolation` (restrictive) i `rpc_access`. Wzór: `supabase/migrations/202611230002_org_id_columns.sql`. Unikalności biznesowe zawierają `org_id`. Test pgTAP: inna firma i klient portalu nie widzą danych (testy `044`–`049`).
-- RPC `security definer`: `set search_path = ''`, `alter function … owner to avero_rpc` (wyjątki w `supabase/tests/044_org_guard.sql`; wyzwalacze zostają przy `postgres`). `revoke all … from public, anon, authenticated`, potem `grant execute … to authenticated` tylko gdy woła to aplikacja. `drop` + `create` kasuje granty — powtórz je w tej samej migracji.
+- Pełna reguła migracji, RLS, grantów i testu pgTAP jest w skillu `.claude/skills/migracja-supabase/SKILL.md`. Przy zmianie w `supabase/` załaduj ten skill — skrót jej nie zastępuje. Skrót: nowy plik `supabase/migrations/RRRRMMDDNNNN_opis.sql` (pliku z `main` nie edytuj; niescaloną gałąź wolno poprawić w miejscu); nowa tabela ma `org_id`, indeks, polityki `org_isolation` (restrictive) i `rpc_access` oraz test izolacji firm; funkcja `security definer` ma `set search_path = ''`, właściciela `avero_rpc` i `revoke all … from public, anon, authenticated`.
 - `anon` nie dostaje uprawnień do tabel ani funkcji. `authenticated` nie dostaje bezpośrednich uprawnień do nowych tabel. Klucz service role tylko na serwerze (`src/lib/email`, worker), nigdy w kliencie ani w `NEXT_PUBLIC_*`.
 - Wejście każdej server action i trasy `src/app/api` waliduj Zod (`packages/api-client`, `src/lib/validation`).
 - Nie czytaj i nie wypisuj `.env*` (poza `.env.example`). Nie uruchamiaj `supabase db push` ani niczego na projekcie Supabase „Avero”. Nowe zmienne dopisz do `.env.example`.
@@ -65,4 +63,4 @@ Jeden plik na zadanie: `docs/status/KRA-<nr>.md` (co zrobiono, odstępstwa od ma
 
 ## Modele
 
-Wykonawca i recenzent: Sonnet. Moduł trudny (RLS, F-gaz, architektura): Opus. Szczegóły trybów Claude Code (`/kontrola`, `/plany`, `/paczka`) są w `CLAUDE.md` i `docs/PLAN.md`.
+Wykonawca: Sonnet. Recenzent: Opus (zawsze — inny model niż wykonawca). Moduł trudny (RLS, F-gaz, architektura): wykonawca na Opusie. Trzecia runda poprawek po recenzji też na Opusie. Szczegóły: `docs/PLAN.md` › „Modele” i „Pętla recenzji” oraz `CLAUDE.md`.

@@ -1,5 +1,9 @@
 Closes KRA-
 
+Zatwierdził: …
+
+Przy tytule `[do akceptacji]` wpisz osobę, która zgadza się na scalenie. Przy scaleniu automatycznym pole może zostać `…` — i tak trzeba werdyktu `odbior` i zielonego CI.
+
 ## Kryteria odbioru (z Linear „Gotowe, gdy”)
 
 | Kryterium | Dowód (test / plik:linia / zrzut) | Stan |

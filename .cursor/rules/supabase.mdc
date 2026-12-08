@@ -4,6 +4,6 @@ globs: supabase/**/*.sql
 alwaysApply: false
 ---
 
-Przy każdej zmianie w `supabase/` załaduj skill `migracja-supabase` i trzymaj się `AGENTS.md` (sekcja „Baza i bezpieczeństwo”).
+Przy każdej zmianie w `supabase/` załaduj skill `migracja-supabase`. Tam jest pełna reguła (plik migracji, `org_id`, RLS, granty, test pgTAP). Przy rozbieżności obowiązuje skill, nie ten skrót.
 
-Migracji już obecnej na `main` nie edytuj. Nowa tabela ma `org_id`, RLS i test pgTAP izolacji. Nowa funkcja `security definer` dostaje `owner to avero_rpc` oraz `revoke all … from public, anon, authenticated`.
+Przypomnienie: migracji z `main` nie edytuj. Nowa tabela ma `org_id`, indeks, polityki `org_isolation` (restrictive) i `rpc_access` oraz test izolacji. Funkcja `security definer` dostaje `set search_path = ''`, `owner to avero_rpc` i `revoke all … from public, anon, authenticated`.

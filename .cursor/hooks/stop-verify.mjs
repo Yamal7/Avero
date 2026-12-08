@@ -25,7 +25,7 @@ function main() {
     const [cmd, ...args] = step.split(' ');
     try { sh(cmd, args); } catch (err) { fails.push(`${step}:\n${tail(err)}`); }
   }
-  if (decision.needsStatus) fails.push('Brak wpisu docs/status/KRA-….md (albo docs/STATUS.md).');
+  if (decision.needsStatus) fails.push('Brak wpisu docs/status/KRA-….md.');
   const payload = fails.length
     ? { followup_message: 'Weryfikacja nie przeszła — popraw przed push i PR:\n\n' + fails.join('\n\n') }
     : {};
