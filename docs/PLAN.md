@@ -65,13 +65,16 @@ Właściciel wybiera tryb zależnie od tego, ile ma czasu. Komendy są w `.claud
 
 ### Modele i oszczędzanie limitu
 
-Sesja główna Claude Code pracuje na modelu wybranym w Claude Code (Opus): planuje, sprawdza raporty, decyduje. Jest agentem kodującym. Raport stanu i migrację prowadzi Manager Projektu (`docs/procedury/`, skład w `docs/AGENCI.md`). `wykonawca` ma w nagłówku `model: sonnet`. `reviewer` ma `model: opus` — inny i mocniejszy niż wykonawca. Ocenia diff gałęzi (`origin/main...HEAD`) oraz wynik `pnpm verify:fast` (i `pnpm ui:shots` przy UI).
+Sesja główna Claude Code planuje, sprawdza raporty i decyduje. Jest agentem kodującym. Zostaje na modelu subskrypcji; workflow Actions nie podaje `--model`. Raport stanu i migrację prowadzi Manager Projektu (`docs/procedury/`, skład w `docs/AGENCI.md`). Wybór Claude albo Cursor jest w `docs/AGENCI.md`.
 
-**Moduł trudny → sesja główna uruchamia `wykonawca` z modelem Opus** (nadpisanie modelu przy wywołaniu subagenta) i zapisuje to w opisie PR. Trudny to moduł, który:
+`odbior` ma w nagłówku `model: haiku`. `wykonawca` ma `model: sonnet`. `reviewer` ma `model: opus` i zostaje na Opusie także wtedy, gdy wykonawca też jest na Opusie. Recenzent ocenia diff gałęzi (`origin/main...HEAD`) oraz wynik `pnpm verify:fast` (i `pnpm ui:shots` przy UI).
+
+**Etykieta `trudność:wysoka` → sesja główna uruchamia `wykonawca` z modelem Opus** (parametr wywołania wygrywa z polem pliku) i zapisuje to w opisie PR. Workflow Actions wpisuje w polecenie `opus` albo `sonnet` według etykiet zdarzenia. Stachu zakłada etykietę przed wyzwoleniem, gdy moduł:
 1. tworzy lub zmienia migracje z RLS, politykami albo uprawnieniami (np. M0.1);
 2. zawiera reguły F-gaz / CRO, stany magazynu albo inne pola zablokowane;
-3. zmienia architekturę współdzieloną przez wiele modułów (np. M0.4 silnik widoku kolekcji, M0.5 rejestr rozszerzeń);
-4. ma za sobą dwie rundy poprawek po `reviewer` na Sonnecie — trzecią rundę robi Opus (patrz „Pętla recenzji”). Czerwone CI na Sonnecie: kolejną próbę robi Opus, w limicie 3 prób z kroku 9.
+3. zmienia architekturę współdzieloną przez wiele modułów (np. M0.4 silnik widoku kolekcji, M0.5 rejestr rozszerzeń).
+
+Sesja bez etykiety, która sama widzi punkt 1–3 w zakresie, też bierze Opus i zapisuje to w opisie PR. Punkt 4 zostaje osobno: dwie rundy poprawek po `reviewer` na Sonnecie, trzecią rundę robi Opus (patrz „Pętla recenzji”), nawet bez etykiety. Czerwone CI na Sonnecie: kolejną próbę robi Opus, w limicie 3 prób z kroku 9.
 
 Żeby nie marnować limitu: wykonawca czyta z makiety w `design/canvas/` tylko potrzebny ekran (wyszukaj atrybut `ekran`), a nie cały plik; sesja główna przekazuje mu ścieżki do konkretnych plików zamiast streszczać je w poleceniu.
 
@@ -416,3 +419,4 @@ Duży moduł — podziel na kroki z osobnymi commitami: pola własne → własne
 - 2026-12-08 — scalanie PR agentów kodujących przechodzi na Managera Projektu (`AGENTS.md`). Skład agentów: `docs/AGENCI.md`. Auto-merge zostaje przy workflow „Linear → plan”.
 - 2026-12-08 — obieg agentów: recenzent czyta diff gałęzi i jest na Opusie; pętla recenzji to dwie rundy plus trzecia na Opusie; `/paczka` domyślnie 3 moduły i najwyżej 5 PR; wpis modułu tylko w `docs/status/KRA-<nr>.md`.
 - 2026-12-08 — właściciel znosi osobne role koordynatora i specjalisty ds. automatyzacji. Raport stanu, migracja i uruchomienie audytu są procedurami Managera Projektu (`docs/procedury/`). Audyt wykonuje świeży wykonawca, bez kontekstu Managera.
+- 2026-12-08 — Claude Code w GitHub Actions jest domyślnym wykonawcą kolejki (subskrypcja, nie klucz API). Odbior na Haiku, wykonawca na Opusie przy etykiecie `trudność:wysoka`. Wybór narzędzia: `docs/AGENCI.md`.

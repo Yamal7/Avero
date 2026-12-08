@@ -9,6 +9,7 @@ const COLORS = {
   'agent:codex': '0e8a16',
   'model:opus': '1d76db',
   'model:sonnet': '1d76db',
+  'model:haiku': '1d76db',
   'model:grok': '1d76db',
   'model:composer': '1d76db',
   'model:gpt': '1d76db',

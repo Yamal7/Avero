@@ -1,0 +1,148 @@
+# Claude Code w GitHub Actions, z subskrypcji właściciela (claude setup-token).
+# Nie używa klucza API. Nie scala i nie włącza auto-merge.
+# Najwyżej jeden przebieg naraz: subskrypcja ma limit 5 h i limit tygodniowy.
+# Wyrażenia Actions nie mają reszty z dzielenia, więc jedna grupa jest twardym capem
+# (w zakresie „1–2”). Drugi przebieg czeka i też zużyje limit — Stachu kieruje go na Cursor.
+# Hooki z .claude/settings.json działają dla zaufanego autora. Job przed akcją
+# robi pnpm install (after-edit woła eslint) i git fetch origin main
+# (protect-files sprawdza, czy migracja jest na main). Akcja pcha wrapperem
+# tylko na gałąź sesji, bez flag, więc nie pcha na main i nie robi force-push.
+name: Claude Code
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  pull_request_review:
+    types: [submitted]
+  issues:
+    types: [opened, labeled]
+
+# Jeden slot. Kolejny przebieg czeka i też zużyje limit, więc Stachu bierze Cursor.
+concurrency:
+  group: claude-subskrypcja
+  cancel-in-progress: false
+
+# Minimum z dokumentacji akcji, żeby otwierać PR i komentować.
+# github_token nie jest przekazywany: push i PR idą tokenem aplikacji Claude, więc CI na tych commitach wstaje.
+# id-token: wymiana OIDC na token aplikacji. actions: read: odczyt wyników CI.
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  id-token: write
+  actions: read
+
+jobs:
+  claude:
+    name: Claude
+    # Użytkownik z prawem zapisu. Bot (także github-actions) nie startuje przebiegu,
+    # więc bramka etykiet PR nie zapętla Claude. Forki odcina sama akcja.
+    # Etykieta agent:claude startuje pracę na issue. Na PR ta sama etykieta jest
+    # tylko klasyfikacją (scripts/agent-labels.mjs) i tu nie jest wyzwalaczem.
+    if: |
+      github.event.sender.type == 'User' && (
+        (
+          github.event_name == 'issue_comment' &&
+          contains(github.event.comment.body, '@claude') &&
+          contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+        ) ||
+        (
+          github.event_name == 'pull_request_review_comment' &&
+          contains(github.event.comment.body, '@claude') &&
+          contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+        ) ||
+        (
+          github.event_name == 'pull_request_review' &&
+          contains(github.event.review.body, '@claude') &&
+          contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.review.author_association)
+        ) ||
+        (
+          github.event_name == 'issues' &&
+          github.event.action == 'opened' &&
+          (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude')) &&
+          contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)
+        ) ||
+        (
+          github.event_name == 'issues' &&
+          github.event.action == 'labeled' &&
+          github.event.label.name == 'agent:claude'
+        )
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+
+      - name: Origin main dla hooka migracji
+        run: git fetch origin main
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Zależności hooków
+        run: pnpm install --frozen-lockfile
+
+      - name: Etykiety dyspozycji
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: node scripts/claude-labels.mjs
+
+      - name: Model wykonawcy
+        id: dispatch
+        env:
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+        run: |
+          model="$(node scripts/claude-dispatch.mjs)"
+          echo "wykonawca_model=${model}" >> "$GITHUB_OUTPUT"
+
+      - name: Claude Code
+        id: claude
+        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          trigger_phrase: "@claude"
+          label_trigger: agent:claude
+          track_progress: "true"
+          allow_fork_prs: "false"
+          show_full_output: "false"
+          branch_prefix: kra-
+          # Tytuł „34 karta urzadzenia” daje gałąź kra-34-karta-urzadzenia.
+          # Tytuł „KRA-34 …” daje kra-kra-34-…; i tak liczy się Closes KRA-34.
+          branch_name_template: kra-{{description}}
+          prompt: |
+            Obowiązuje CLAUDE.md, AGENTS.md i docs/AGENCI.md. Pipeline bez zmian: sesja główna, potem subagent wykonawca, potem reviewer, potem odbior. Sesja główna jest agentem kodującym i sama modułu nie pisze.
+            Model wykonawcy w tym przebiegu: ${{ steps.dispatch.outputs.wykonawca_model }}. Gdy to opus, wywołaj wykonawcę z parametrem model ustawionym na opus. To nadpisuje pole sonnet w .claude/agents/wykonawca.md. Odbior zostaje na haiku, reviewer na opus. Trzecia runda poprawek po reviewer też idzie na opus, nawet gdy na zdarzeniu nie było etykiety trudność:wysoka.
+            Otwórz pull request poleceniem gh pr create, do main, według .github/pull_request_template.md. Gdy zadanie jest w Linear, w opisie ma być Closes KRA-<nr>. W sekcji „## Agent” wpisz narzędzie Claude Code i model wykonawcy. Nie uruchamiaj gh pr merge, nie włączaj auto-merge i nie pushuj na main.
+            Gałąź tej sesji już jest. Zostaw ją. Nie zakładaj drugiej.
+            Gdy skończy się limit subskrypcji, przerwij i napisz w komentarzu wprost, że to limit użycia Claude.
+          claude_args: --disallowedTools "Bash(gh pr merge),Bash(gh pr merge *)"
+          settings: |
+            {
+              "permissions": {
+                "deny": [
+                  "Bash(gh pr merge)",
+                  "Bash(gh pr merge *)"
+                ]
+              }
+            }
+
+      - name: Limit subskrypcji
+        if: failure() && steps.claude.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+          EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
+        run: node scripts/claude-limit-signal.mjs
