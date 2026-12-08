@@ -1,0 +1,82 @@
+# Migracje na staging, potem na produkcję, potem promocja wdrożenia Vercel.
+# Nie uruchamia się na PR. Właściciel odpala ręcznie, gdy sekrety i środowiska GitHub już są (docs/wdrozenie.md).
+name: Migracja przed promocją
+
+on:
+  workflow_dispatch:
+    inputs:
+      deployment:
+        description: ID albo URL wdrożenia Vercel, które ma wejść na produkcję po migracji
+        required: true
+        type: string
+      confirm:
+        description: Wpisz staging
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  staging:
+    name: Migracja staging
+    if: github.event.inputs.confirm == 'staging'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          version: 10
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Migracje na bazę staging
+        env:
+          SUPABASE_STAGING_DB_URL: ${{ secrets.SUPABASE_STAGING_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_STAGING_DB_URL" ]; then
+            echo "::error::Brak sekretu SUPABASE_STAGING_DB_URL. Kroki: docs/wdrozenie.md"
+            exit 1
+          fi
+          pnpm exec supabase db push --db-url "$SUPABASE_STAGING_DB_URL" --yes
+
+  production:
+    name: Migracja produkcji i promocja
+    needs: staging
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          version: 10
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Migracje na bazę produkcji
+        env:
+          SUPABASE_PRODUCTION_DB_URL: ${{ secrets.SUPABASE_PRODUCTION_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_PRODUCTION_DB_URL" ]; then
+            echo "::error::Brak sekretu SUPABASE_PRODUCTION_DB_URL. Nie promuję wdrożenia. Kroki: docs/wdrozenie.md"
+            exit 1
+          fi
+          pnpm exec supabase db push --db-url "$SUPABASE_PRODUCTION_DB_URL" --yes
+      - name: Promocja wdrożenia Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_SCOPE: ${{ secrets.VERCEL_SCOPE }}
+          DEPLOYMENT: ${{ github.event.inputs.deployment }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_SCOPE" ]; then
+            echo "::error::Brak VERCEL_TOKEN albo VERCEL_SCOPE. Migracja produkcji już przeszła — promuj ręcznie z panelu (docs/wdrozenie.md)."
+            exit 1
+          fi
+          npx --yes vercel@68.7.0 promote "$DEPLOYMENT" --token "$VERCEL_TOKEN" --scope "$VERCEL_SCOPE" --yes
