@@ -6,7 +6,7 @@ Closes KRA-
 |---|---|---|
 |  |  | spełnione |
 
-W komórce Stan wpisz `spełnione`, `niespełnione` albo `częściowo`. Dwa ostatnie wymagają tytułu `[do akceptacji]` i wyłączonego auto-merge. Świadome odstępstwo nie zastępuje spełnionego kryterium.
+W komórce Stan wpisz `spełnione`, `niespełnione` albo `częściowo`. Dwa ostatnie wymagają tytułu `[do akceptacji]`. Auto-merge włącza wyłącznie workflow „Linear → plan”; pozostałe PR scala Manager Projektu (`AGENTS.md`). Świadome odstępstwo nie zastępuje spełnionego kryterium.
 
 ## Weryfikacja lokalna
 

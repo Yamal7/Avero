@@ -36,6 +36,23 @@ describe('vercel ignoreCommand', () => {
     git('commit', '-qm', 'docs');
     expect(run(cwd)).toBe(0);
   });
+  it('pomija wdrożenie, gdy commit zmienia tylko konfigurację agentów', () => {
+    const { cwd, git } = repo();
+    writeFileSync(join(cwd, 'AGENTS.md'), 'reguły\n');
+    mkdirSync(join(cwd, '.github'));
+    writeFileSync(join(cwd, '.github/CODEOWNERS'), '#\n');
+    git('add', 'AGENTS.md', '.github/CODEOWNERS');
+    git('commit', '-qm', 'config');
+    expect(run(cwd)).toBe(0);
+  });
+  it('buduje, gdy commit zmienia kod obok dokumentacji', () => {
+    const { cwd, git } = repo();
+    writeFileSync(join(cwd, 'AGENTS.md'), 'reguły\n');
+    writeFileSync(join(cwd, 'app.txt'), 'b\n');
+    git('add', 'AGENTS.md', 'app.txt');
+    git('commit', '-qm', 'mixed');
+    expect(run(cwd)).toBe(1);
+  });
   it('buduje, gdy commit zmienia kod', () => {
     const { cwd, git } = repo();
     writeFileSync(join(cwd, 'app.txt'), 'b\n');

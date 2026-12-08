@@ -1,18 +1,34 @@
-# Avero — instrukcje dla agentów (Claude Code, Cursor, Codex)
+# Avero — instrukcje dla agentów
 
 Produkt: FSM/CRM/ERP dla HVACR (serwis i montaż chłodnictwa, klimatyzacji, pomp ciepła; F-gaz / CRO).
 Język interfejsu, commitów i PR: **polski**.
 
+Skład (imiona, role, platformy) i procedura „Zmiana składu agentów”: [`docs/AGENCI.md`](docs/AGENCI.md). Ten plik zmienia się rzadziej: obieg, bramki i reguły kodu. Przy rozbieżności składu obowiązuje `docs/AGENCI.md`. Przy rozbieżności reguł pracy obowiązuje ten plik.
+
 Źródła prawdy, w tej kolejności: zadanie **Linear** (zespół Kranz_, numer KRA) → `docs/PLAN.md` (tabela generowana, nie edytuj jej ręcznie) → `docs/design/*` (tylko odczyt). Decyzje z `docs/design/DECISIONS.md` wygrywają z domysłami.
 
-## Jedna sesja, jeden PR
+## Obieg pracy
 
-- Jeden agent = jedno zadanie KRA = świeża sesja. Nie łącz kolejnych modułów w tej samej sesji.
-- Cel: poniżej około 400 linii kodu aplikacji na PR (bez migracji, testów i lockfile). Większy zakres podziel na zadania.
-- Równolegle najwyżej 2–3 agentów, i tylko na modułach bez wspólnych zależności w `docs/PLAN.md` (osobne worktree albo osobne VM).
-- Gałąź `kra-<nr>-<slug>` z aktualnego `main`. Nie pushuj na `main`. Nie rób `git push --force`.
-- PR: tytuł `KRA-<nr> M<x.y> …`, w opisie `Closes KRA-<nr>`. Scalenie tylko przy zielonym CI („Aplikacja” i „Baza danych”).
-- Auto-merge (`gh pr merge --auto --squash`) tylko gdy sekcja „Kiedy bez auto-merge” jest pusta. W pozostałych przypadkach tytuł zaczyna się od `[do akceptacji]` i nie ma `--auto`.
+Kolejka to zadanie Linear. GitHub Issues nie służą do zgłoszeń. Pliki w repozytorium zmieniają tylko agenci kodujący z `docs/AGENCI.md`.
+
+1. Pomysł, raport albo propozycja poprawki trafia do Managera Projektu.
+2. Manager triażuje: odrzuca, pyta Doradcę albo zakłada zadanie z kryteriami „Gotowe, gdy” (szablon `docs/szablony/zadanie-linear.md`).
+3. Zadanie bierze jeden agent kodujący, w świeżej sesji. Nie łącz kolejnych modułów w tej samej sesji. Równolegle najwyżej 2–3 agentów, i tylko na modułach bez wspólnych zależności w `docs/PLAN.md` (osobne worktree albo osobne VM).
+4. Gałąź `kra-<nr>-<slug>` z aktualnego `main`. Nie pushuj na `main`. Nie rób `git push --force`.
+5. Przed pushem: `pnpm verify`. PR: tytuł `KRA-<nr> M<x.y> …`, w opisie `Closes KRA-<nr>` i dowód z sekcji „Dowód w PR”. Cel: poniżej około 400 linii kodu aplikacji (bez migracji, testów i lockfile). Większy zakres podziel na zadania.
+6. Agent kodujący nie uruchamia `gh pr merge` i nie włącza auto-merge. PR zostaje otwarty.
+7. Bramki: CI „Aplikacja” i „Baza danych” (`.github/workflows/ci.yml`), opis PR (`.github/workflows/pr-body.yml`), etykiety z sekcji „## Agent” i prefiksu gałęzi (`.github/workflows/agent-labels.yml`).
+8. Manager Projektu scala na `main` tylko przy zielonym CI i kryteriach w stanie „spełnione”. Tytuł `[do akceptacji]` oraz pliki z `.github/CODEOWNERS` (`supabase/migrations/`, `supabase/tests/`) czekają na właściciela. Sam plik CODEOWNERS nie wymusza recenzji w GitHubie — ustawienie jest w `docs/agenci-mcp.md`; Manager i tak prosi właściciela.
+9. Migracja na staging, potem produkcja, potem promocja Vercel: workflow „Migracja przed promocją” (`.github/workflows/release.yml`), kolejność w `docs/wdrozenie.md`. Prowadzi ją Koordynator ze składu. Zgodę środowiska GitHub `production` i sekrety daje właściciel. Agent kodujący nie wgrywa migracji na projekt Supabase „Avero”.
+10. Po scaleniu Koordynator zdaje status Managerowi i właścicielowi. To samo codziennie wieczorem: co jest na `main`, otwarte kroki właściciela, stan migracji.
+
+Wyjątek auto-merge: workflow „Linear → plan” (`.github/workflows/linear-plan-sync.yml`, gałąź `bot/linear-plan-sync`) sam włącza auto-merge PR ograniczonego do tabeli w `docs/PLAN.md`. Dependabot otwiera PR zależności (bez wersji major) i ich nie scala.
+
+Commit, który zmienia tylko dokumentację albo konfigurację agentów, nie uruchamia wdrożenia Vercel. Ścieżki: `docs/`, `design/`, `output/`, `tmp/`, `.github/`, `.cursor/`, `.claude/`, `AGENTS.md`, `CLAUDE.md`, `README.md` (`scripts/vercel-ignore.sh`, kod wyjścia 0). Zmiana `src/`, `supabase/`, `vercel.json`, skryptów albo zależności wdrożenie uruchamia.
+
+Nowy stały agent albo zmiana roli zaczyna pracę dopiero po scaleniu PR z `docs/AGENCI.md` z tego samego dnia.
+
+Pozwolenie `gh pr merge --auto --squash` w `.claude/settings.json` zostaje. Sesja kodująca z niego nie korzysta. Hook Cursora (`.cursor/hooks/guard-shell.mjs`) blokuje `gh pr merge --admin` oraz push na `main`.
 
 ## Jedna definicja „gotowe”
 
@@ -23,7 +39,9 @@ pnpm verify        # verify:fast + lokalny Supabase (albo już działający) + d
 
 CI nie jest debuggerem. Push dopiero po zielonym `pnpm verify`. Dowód (ostatnie linie) wklej w opis PR.
 
-## Kiedy bez auto-merge (tytuł `[do akceptacji]`)
+## Kiedy tytuł `[do akceptacji]`
+
+Manager Projektu takiego PR nie scala. Agent kodujący nie włącza auto-merge także wtedy, gdy żaden z punktów nie zachodzi.
 
 1. Którekolwiek kryterium „Gotowe, gdy” z Linear nie jest spełnione — także opisane jako „świadome odstępstwo”.
 2. Migracja zmieniająca albo usuwająca dane; zmiana RLS, grantów, właściciela funkcji albo widoku portalu klienta.

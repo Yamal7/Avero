@@ -1,5 +1,7 @@
 # MCP i CODEOWNERS — kroki ręczne
 
+Skład agentów: [`docs/AGENCI.md`](AGENCI.md). Obieg pracy: [`AGENTS.md`](../AGENTS.md).
+
 Pliki `.mcp.json` i `.cursor/mcp.json` włączają Linear i Sentry po zalogowaniu konektora w narzędziu agenta. Tokenów nie ma w repozytorium.
 
 ## Supabase staging (dopisz po utworzeniu projektu)
