@@ -9,10 +9,13 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "verify:fast": "pnpm lint && pnpm typecheck && pnpm test",
+    "verify": "pnpm verify:fast && node scripts/verify-db.mjs",
     "test:watch": "vitest",
     "db:reset": "supabase db reset",
     "db:lint": "supabase db lint",
     "db:test": "supabase test db",
+    "ui:shots": "playwright test",
     "notifications:worker": "node --env-file=.env.local scripts/notification-email-worker.mjs",
     "pilot:check": "node scripts/pilot-preflight.mjs"
   },
@@ -29,6 +32,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.0",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.0.0",
     "@types/pdfkit": "^0.17.7",

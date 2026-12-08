@@ -14,6 +14,9 @@
       "Bash(pnpm db:lint)",
       "Bash(pnpm db:test)",
       "Bash(pnpm db:reset)",
+      "Bash(pnpm verify)",
+      "Bash(pnpm verify:fast)",
+      "Bash(pnpm verify *)",
       "Bash(pnpm exec supabase start *)",
       "Bash(pnpm exec supabase status *)",
       "Bash(pnpm exec supabase stop *)",
@@ -86,7 +89,7 @@
           {
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop-check.mjs\"",
-            "timeout": 300
+            "timeout": 600
           }
         ]
       }

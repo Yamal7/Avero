@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "hooks": {
+    "afterFileEdit": [
+      { "command": "node .cursor/hooks/after-edit.mjs", "timeout": 90 }
+    ],
+    "beforeShellExecution": [
+      { "command": "node .cursor/hooks/guard-shell.mjs", "failClosed": true }
+    ],
+    "stop": [
+      { "command": "node .cursor/hooks/stop-verify.mjs", "loop_limit": 3, "timeout": 600 }
+    ]
+  }
+}
