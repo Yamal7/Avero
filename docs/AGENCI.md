@@ -84,13 +84,14 @@ Nie scala PR i nie włącza auto-merge.
 
 Decyzja właściciela z 2026-12-08: zwykła kolejka idzie na Claude Code w GitHub Actions i zużywa subskrypcję Claude (Pro/Max), a nie plan Cursor. Pipeline jest ten sam po obu stronach: sesja główna, potem `wykonawca`, `reviewer`, `odbior`. Pliki ról są w `.claude/agents/`. Obieg PR zostaje w `AGENTS.md`.
 
-Stachu ustawia etykietę i nie przekłada zadania, dopóki nie jest skończone. Jedyny wyjątek to limit: workflow padł na limicie albo limit jest już wyczerpany. Wtedy Stachu zdejmuje `agent:claude`, zakłada `agent:cursor`, dopisuje powód i zostawia `limit-claude`, jeśli przebieg ją dodał.
+Stachu ustawia etykietę i nie przekłada zadania, dopóki nie jest skończone. Wyjątek to limit subskrypcji Claude. Gdy zadanie nie jest pilne, zostaje przy Claude: Stachu czeka na reset okna 5 h i kończy je na subskrypcji. Gdy jest pilne, zdejmuje `agent:claude`, zakłada `agent:cursor`, dopisuje powód i zostawia `limit-claude`, jeśli przebieg ją dodał. Dalszy ciąg na API Claude jest wykluczony. Opus zostaje po stronie subskrypcji Claude, w GitHub Actions.
 
 | Kiedy | Etykieta |
 |---|---|
 | Domyślnie: zwykłe zadanie z kolejki Linear, większa funkcja, zmiana wielu plików, migracja, refaktor | `agent:claude` |
 | Pilna poprawka produkcji | `agent:cursor` |
-| Limit Claude wyczerpany albo przebieg padł na limicie | `agent:cursor` i powód; zostaje `limit-claude` |
+| Limit Claude, zadanie niepilne | zostaje `agent:claude`; czekamy na reset okna 5 h |
+| Limit Claude, zadanie pilne | `agent:cursor`, model rodzica Grok 4.7, powód; zostaje `limit-claude` |
 | Claude ma już przebieg w Actions | `agent:cursor` |
 | Zmiana UI, która potrzebuje przeglądarki i zrzutów | `agent:cursor` |
 
@@ -125,15 +126,28 @@ Sesja bez etykiety, która w zakresie widzi migrację RLS, F-gaz albo architektu
 
 ### Cursor a pole `model`
 
-Sprawdzone 2026-12-08 w dokumentacji Cursora.
+Sprawdzone 2026-12-08. Subagenty: [cursor.com/docs/subagents](https://cursor.com/docs/subagents). Pula i ceny: [cursor.com/docs/models](https://cursor.com/docs/models).
 
-[Subagents](https://cursor.com/docs/subagents) mówi, że Cursor czyta subagenty projektu także z `.claude/agents/` (zgodność z Claude Code). Przy tej samej nazwie wygrywa `.cursor/agents/`. W tym repozytorium katalogu `.cursor/agents/` nie ma, więc definicje ról są w plikach Claude. Ta sama strona przypisuje Cloud Agents wprost do `.cursor/agents/` i pisze, że hostowany Cloud Agent nie czyta subagentów z katalogu domowego. `.claude/agents/` jest w tabeli jako zgodność dla bieżącego projektu. Zdania „Cloud Agents pomijają `.claude/agents/`” tam nie ma.
+Cursor czyta subagenty projektu także z `.claude/agents/` (zgodność z Claude Code). Przy tej samej nazwie wygrywa `.cursor/agents/`. W tym repozytorium katalogu `.cursor/agents/` nie ma, więc definicje ról są w plikach Claude. Ta sama strona przypisuje Cloud Agents wprost do `.cursor/agents/` i pisze, że hostowany Cloud Agent nie czyta subagentów z katalogu domowego. `.claude/agents/` jest w tabeli jako zgodność dla bieżącego projektu. Zdania „Cloud Agents pomijają `.claude/agents/`” tam nie ma.
 
-Pole `model` w tej dokumentacji to `inherit` albo identyfikator modelu Cursora. Przykłady ze strony: `composer-2.5`, `claude-opus-5`. Aliasów Claude Code `haiku`, `sonnet` i `opus` ta strona nie wymienia. Release notes IDE (3.28, [cursor.com/docs/release-notes/ide](https://cursor.com/docs/release-notes/ide)) i Cloud Agents (tydzień z 19.10.2026, [cursor.com/docs/release-notes/cloud-agents](https://cursor.com/docs/release-notes/cloud-agents)) mówią, że przy modelu zablokowanym, niedostępnym albo wymagającym Max Mode subagent schodzi na model rodzica, a rodzic dostaje informację, który model ruszył.
+Pole `model` w tej dokumentacji to `inherit` albo identyfikator modelu Cursora. Przykład identyfikatora ze strony subagentów: `composer-2.5`. Aliasów Claude Code `haiku`, `sonnet` i `opus` ta strona nie wymienia. Release notes IDE (3.28) i Cloud Agents (tydzień z 19.10.2026) mówią, że przy modelu zablokowanym, niedostępnym albo wymagającym Max Mode subagent schodzi na model rodzica, a rodzic dostaje informację, który model ruszył.
 
-Dlatego te aliasy wybierają model w Claude Code. W Cursorze nie są identyfikatorem z dokumentacji, więc nie wolno zakładać, że odbior pójdzie na Haiku, a reviewer na Opus, tylko dlatego, że tak stoi w pliku. Przy `agent:cursor` model rodzica wybiera Stachu w chwili startu: w chmurze model agenta przy uruchomieniu, w IDE selektor. Zadanie zwykłe startuje na modelu klasy Sonnet. Zadanie z `trudność:wysoka` startuje na modelu klasy Opus. Wykonawca, reviewer i odbior dziedziczą ten model rodzica, dopóki plik nie ma identyfikatora Cursora. Kolejność ról zostaje, bo to treść plików, nie pole `model`.
+Dlatego aliasy w `.claude/agents` zostają umową Claude Code i ten PR ich nie zmienia. Każde zadanie z etykietą `agent:cursor`, także pilna poprawka, UI i zapas po limicie, bierze model wliczony w pulę, nie model Claude. W Cursorze subagent dziedziczy model rodzica. Stachu wybiera rodzica przy starcie (w chmurze model agenta, w IDE selektor):
 
-Rodzic w Cursorze może podać model przy uruchomieniu subagenta. To ten sam mechanizm co nadpisanie w Claude Code, ale wartością ma być identyfikator Cursora, nie alias z tych plików. Dyspozycja tego nie wymaga: wystarczy model rodzica wybrany przy starcie.
+| Zadanie w Cursorze | Model rodzica |
+|---|---|
+| Proste, w tym sam odbiór | Composer 2.5 |
+| Zwykłe, twarde (`trudność:wysoka`) i recenzja | Grok 4.7 |
+
+W jednym przebiegu wszystkie etapy dziedziczą tego jednego rodzica. Rozdział „odbiór na Composerze, recenzja na Groku” w tym samym przebiegu wymaga osobnego pliku subagenta. Da się to zrobić bez ruszania aliasów Claude: plik o tej samej nazwie w `.cursor/agents/` wygrywa w Cursorze, a Claude Code dalej czyta `.claude/agents/`. W takim pliku `model` jest identyfikatorem Cursora (`composer-2.5` jest przykładem z dokumentacji). Cennik podaje nazwę „Grok 4.7”, nie osobny identyfikator do frontmatter. Tego katalogu ten PR nie dodaje.
+
+Modeli Claude (Haiku, Sonnet, Opus i pozostałe z cennika stron trzecich) w Cursorze nie wybieramy. Idą z ceny API, z kredytu przedpłaconego, nie z puli wliczonej. Wyjątek wymaga zgody właściciela. Praca na Opusie zostaje w GitHub Actions, na subskrypcji Claude.
+
+### Pula Cursora
+
+Grok Build, czyli Cursor, jest częścią subskrypcji X. Na bieżących planach jedna pula tygodniowa obejmuje Grok 4.7, Grok 4.6, Grok 4.5 i Composer 2.5. Ta sama pula schodzi w Cursorze, w Cloud Agents, w Grok Bocie i w aplikacjach Grok. Boty na tym koncie to Stachu i Ziutek oraz Radek i Jony; ci dwaj nie mają stałej roli przy Avero (sekcja „Poza składem”). Duża praca kodem w Cursorze może spowolnić boty. Stachu patrzy na stan puli na [grok.com/dashboard](https://grok.com/dashboard).
+
+Plany starsze (w dokumentacji: Pro, Pro+, Ultra, a także Hobby, Start oraz miejsca Teams Standard i Premium) rozliczają się inaczej: dwie pule miesięczne i zużycie na żądanie, nie ta pula tygodniowa.
 
 ### Hooki w przebiegu Actions
 
