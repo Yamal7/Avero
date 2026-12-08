@@ -9,6 +9,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "verify:fast": "pnpm lint && pnpm typecheck && pnpm test",
+    "verify": "pnpm verify:fast && node scripts/verify-db.mjs",
     "test:watch": "vitest",
     "db:reset": "supabase db reset",
     "db:lint": "supabase db lint",
