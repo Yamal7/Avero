@@ -1,0 +1,9 @@
+---
+description: Precision UI dla komponentów i ekranów
+globs: src/components/**/*.{tsx,css},src/app/**/*.{tsx,css}
+alwaysApply: false
+---
+
+Ekrany i komponenty trzymaj się `docs/precision-ui.md` oraz tokenów z `docs/design/tokens.css`.
+
+Bez surowych hexów i bez wartości dowolnych Tailwinda. Każdy element ma stan ładowania, pusty i błąd oraz motyw ciemny (`[data-theme="dark"]`). Portal klienta nie pokazuje marży, cen zakupu, dostępności ani zdjęć wewnętrznych.

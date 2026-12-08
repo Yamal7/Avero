@@ -18,6 +18,6 @@ Sprawdź po kolei:
 5. **Precision UI** — tylko tokeny (`var(--…)`); stany: domyślny, hover, aktywny, fokus, wyłączony, ładowanie, pusty, błąd; motyw ciemny; skróty klawiszowe; kwoty `tabular-nums`; daty względne z pełną datą w podpowiedzi.
 6. **Testy** — nowa logika ma test; testy sprawdzają zachowanie, a nie implementację.
 7. **Warstwy** — kod rdzenia nie importuje i nie zależy od pakietu HVACR ani konfiguracji firmy (zgodnie z `docs/design/LAYERS.md`).
-8. **STATUS.md** — wpis opisuje zmianę i odstępstwa od makiety.
+8. **Status** — `docs/status/KRA-<nr>.md` opisuje zmianę i odstępstwa od makiety.
 
 Zwróć wynik w trzech grupach: **Błędy** (muszą być poprawione), **Ryzyka** (warto poprawić), **Drobne**. Przy każdej uwadze podaj `plik:linia`, problem i konkretną poprawkę. Nie zgłaszaj rzeczy, których nie potwierdziłeś w kodzie.
