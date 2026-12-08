@@ -1,0 +1,9 @@
+---
+description: Migracje, RLS i granty Supabase w Avero
+globs: supabase/**/*.sql
+alwaysApply: false
+---
+
+Przy każdej zmianie w `supabase/` załaduj skill `migracja-supabase` i trzymaj się `AGENTS.md` (sekcja „Baza i bezpieczeństwo”).
+
+Migracji już obecnej na `main` nie edytuj. Nowa tabela ma `org_id`, RLS i test pgTAP izolacji. Nowa funkcja `security definer` dostaje `owner to avero_rpc` oraz `revoke all … from public, anon, authenticated`.

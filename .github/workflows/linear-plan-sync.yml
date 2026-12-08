@@ -1,13 +1,11 @@
 # Linear → docs/PLAN.md: generuje tabelę modułów z Linear i proponuje ją jako PR.
-# Uruchamia się codziennie, po każdym scaleniu do main i na żądanie (Actions › Linear → plan › Run workflow).
+# Raz dziennie i na żądanie (Actions › Linear → plan › Run workflow). Nie po każdym pushu na main.
 # Do wygenerowania planu służy LINEAR_API_KEY (tylko odczyt). Do aktualizacji PR służy LINEAR_PLAN_PR_TOKEN.
 name: Linear → plan
 
 on:
   schedule:
     - cron: '43 4 * * *' # codziennie ok. 5:43 / 6:43 czasu polskiego
-  push:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -27,11 +25,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: main
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
 
