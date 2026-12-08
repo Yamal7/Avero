@@ -9,11 +9,11 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "ui:shots": "playwright test",
     "test:watch": "vitest",
     "db:reset": "supabase db reset",
     "db:lint": "supabase db lint",
     "db:test": "supabase test db",
+    "ui:shots": "playwright test",
     "notifications:worker": "node --env-file=.env.local scripts/notification-email-worker.mjs",
     "pilot:check": "node scripts/pilot-preflight.mjs"
   },
