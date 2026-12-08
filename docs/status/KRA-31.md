@@ -1,0 +1,44 @@
+Indeks: [docs/STATUS.md](../STATUS.md).
+
+## M0.4 Silnik widoku kolekcji (KRA-31)
+
+**Co jest gdzie.**
+- `src/lib/collection/` — czysta logika (testy `tests/collection.test.ts`): `spec.ts` (typy konfiguracji), `query.ts` (zapytanie ↔ URL: `parseQuery`, `serializeQuery`, `queryHref`, `patchQuery`, `viewQuery`, `isFiltered`, `clearFilters`, `isDefaultQuery`, `savedQueryKey`), `views.ts` (zapisane widoki, prezentacja, migracja starego `view.tasks`, `visibleColumns`, `collectionLayout`, `collectionPrefs`), `selection.ts` (kursor, zaznaczenie, `keyCommand`), `specs.ts` (konfiguracje Firm, Osób, Magazynu, Przeglądów, Zadań), `server.ts` (`loadPreferences` dla komponentu serwerowego), `preferences.ts` (zapis z przeglądarki).
+- `src/components/collection/` — `CollectionProvider` (stan listy), `CollectionViews`, `CollectionSearch`, `FilterBar`, `SortMenu`, `ViewOptionsButton` / `ViewOptions`, `CollectionNotice`, `CollectionTable`, `CollectionFooter` (bez stanu), `CollectionSkeleton` (do `loading.tsx`), `classes.ts` (wspólne zestawy klas). `src/components/ui/popover.tsx` — warstwa pływająca (portal; na telefonie arkusz na pełną szerokość).
+- Parametry RPC list: `packages/api-client/src/collections.ts` (wartości sortowań, grupowań, widoków + schematy parametrów wywołań `customerDirectoryParamsSchema`, `peopleDirectoryParamsSchema`, `stockItemListParamsSchema`, `maintenanceScheduleParamsSchema`).
+
+**Stan.** Zapytanie (widok, szukanie, filtry, sortowanie, grupowanie, strona) jest w adresie: komponent serwerowy robi `parseQuery(spec, searchParams)` (nieznane wartości → domyślne), waliduje parametry RPC schematem Zod i woła funkcję, która filtruje, sortuje, grupuje (kolejność + klucz grupy przy wierszu + liczności grup z całego wyniku) i dzieli na strony w SQL. Zmiana w pasku = nawigacja (`router.push`, tabela przyciemniona do czasu odpowiedzi). Prezentacja — widoczne kolumny i zwinięte grupy — jest w preferencjach konta `view.<id>` (`{ columns, collapsed }`), zapisane widoki w `views.<id>` (`[{ name, query, columns }]`, do 12; `query` = adres zapytania bez strony). Zastosowanie zapisanego widoku = zapis jego kolumn + nawigacja na `path?query`; aktywny widok rozpoznaje się po tym samym adresie i kolumnach. Serwer czyta preferencje razem z danymi (`loadPreferences`), więc tabela od razu ma właściwe kolumny. Zadania działają w trybie `local`: zapytanie w `view.tasks.query` (stary format `{ group, sort, showDone, showEmpty, columns, filters }` i stare zapisane widoki `{ name, state }` są przepisywane przy odczycie).
+
+**Klawiatura** (poza polami edycji i oknami modalnymi): J / K — kursor (fokus na wierszu, przewinięcie do niego; panel Magazynu i Zadań podąża za kursorem), Shift+J / Shift+K — rozszerza zaznaczenie, X — zaznacz / odznacz wiersz pod kursorem, Shift+X — zakres od ostatnio przełączonego, ↵ — otwiera wiersz (pierwszy link wiersza albo `onActivate`), Esc — czyści zaznaczenie, bez zaznaczenia zamyka panel, `]` — panel, V — Opcje widoku, `/` — szukanie, F — filtr (w Zadaniach: pole szukania). Mysz: klik w wiersz — kursor / panel, ⌘/Ctrl+klik — zaznacz, Shift+klik — zakres; pole zaznaczenia w pierwszej kolumnie i „zaznacz wszystkie widoczne” w nagłówku. W warstwach: ↑ / ↓ / Home / End po pozycjach, Esc zamyka i wraca fokusem do przycisku.
+
+**Jak dodać kolekcję w kolejnym module (instrukcja dla wykonawców).**
+1. RPC listy: parametry `p_search`, `p_view`, filtry, `p_sort`, `p_group`, `p_page` z walidacją (`22023`) i kolejnością w SQL (`row_number() over (order by klucz grupy, sortowanie, id)`), zwrot `{ total, groups: [{ key, label?, count }], items: [...{ group }] }`; `security definer` + `alter function … owner to avero_rpc`; test pgTAP z izolacją firm (wzór: `supabase/tests/045_collection_queries.sql`). Wartości parametrów dopisz w `packages/api-client/src/collections.ts`.
+2. Konfiguracja w `src/lib/collection/specs.ts`: `id` (klucz preferencji), `path`, `fixed` / `context` (stałe i przenoszone parametry), `views` (z domyślnym `sort` / `group` widoku; `custom: true` = osobny ekran jak macierz „W samochodach”), `sorts`, `groups`, `filters` (`multi` z `options` albo dowolnymi wartościami i `modeKey` any/all/none, `toggle`, `dates` = zakres `od~do`), `columns` (`ColumnSpec` z M0.3 + `label`, `hideable`, `hidden`), `pageSize`, `selectable`. Test spójności z RPC dopisz w `tests/collection.test.ts`.
+3. Strona serwerowa: `parseQuery` → schemat parametrów → `db.rpc` + `loadPreferences(db)` → `<CollectionProvider spec query prefs>` z `TablePage`, `Toolbar` (`CollectionViews`, `ViewOptionsButton`, akcje ekranu), drugim paskiem (`CollectionSearch`, `FilterBar options manage`, `SortMenu`), `CollectionTable` (`layout = collectionLayout(spec, prefs.presentation.columns)`, `header` i komórki `<Cell>` tylko dla widocznych kolumn, `groups` z RPC, `message` = `TableMessage` z rozróżnieniem błąd / „Wyczyść filtry” (`isFiltered`, `clearFilters`) / brak danych) i `CollectionFooter`; `loading.tsx` = `CollectionSkeleton`. Ekran kliencki z panelem (Magazyn) podaje `onEscape`, `onPanel`, `onCursor`, a `CollectionTable` — `activeId` i `onActivate`.
+4. Akcje zbiorcze: gniazdo `actions` w `CollectionTable` (pasek „Zaznaczone: N · Wyczyść”); komponent akcji czyta `useCollection().selection.selected`.
+5. Nowe pliki z klasami dopisz do `tests/class-conflicts.test.ts` (sprawdza konflikty i to, że każda klasa istnieje w `@theme`).
+
+**Migracje** (tylko funkcje; bez zmian danych, polityk i grantów poza `execute … to authenticated` jak dotąd): `202611280001_customer_directory_groups.sql` — `customer_directory(text,boolean,text,integer,text[],text,text,text,text)` (nowe `p_group` none|category|city, `p_sort` + devices|revenue, `group` przy wierszu, `groups`); `202611280002_people_directory_sort.sql` — `people_directory(text,text,integer,text)` (`p_sort` name|last_contact); `202611280003_stock_item_list.sql` — nowa `stock_item_list(text,text,text[],text,text,integer)`; `202611280004_maintenance_schedule_sort.sql` — `maintenance_schedule(text,text,integer,uuid,text)` (`p_sort` due|customer|title). Stare sygnatury usunięte (bez przeciążeń). `GET /api/v1/maintenance-plans` przyjmuje `sort`.
+
+**Zachowanie po przeglądzie (2026-11-27).**
+- Filtr wielokrotny i filtr dat zatwierdza tylko „Zastosuj” (↵ w polu szukania lub dat); Esc i klik poza warstwą zamykają bez zmian (wcześniej filtr kategorii zapisywał wybór przy zamknięciu).
+- Warstwy pływające tworzą stos — Esc i klik poza zamykają tylko górną.
+- Zwinięcie grupy odznacza jej wiersze; zaznaczenie (pasek „Zaznaczone: N”, przyszłe akcje zbiorcze) zawiera wyłącznie widoczne wiersze bieżącej strony.
+- Zapisanych widoków jest najwyżej 12: przy komplecie nowa nazwa daje komunikat „Masz już 12 widoków. Usuń jeden, żeby zapisać następny.” (istniejący widok można nadpisać); wcześniej najstarszy był cicho usuwany.
+- Nieudany zapis kolumn przywraca poprzedni wybór kapsułek i pokazuje błąd.
+- Strona poza zakresem (np. `?page=9` przy 2 stronach) przekierowuje na ostatnią stronę wyniku (Firmy, Osoby, Magazyn, Przeglądy).
+- Magazyn: panel pozycji otwiera się sam tylko na szerokim ekranie (> 1100 px); węższy ekran (panel jako nakładka, telefon) pokazuje listę, a panel otwiera wybór pozycji (klik, ↵). J / K przy zamkniętym panelu tylko przesuwa kursor.
+- Zadania: w trakcie zapisu (status, plan, komentarz) J / K / X / ↵ listy nie działają.
+- `/` działa także z Shiftem (układy klawiatury, w których `/` = Shift+7).
+- `customer_directory` liczy miasto pierwszej lokalizacji dla całego wyniku tylko przy grupowaniu po mieście; wiersze strony dostają miasto jak dotąd.
+
+**Testy bazy.** `pnpm db:test` uruchamiaj na czystej bazie (`pnpm db:reset` przed testami) — testy 008, 021, 031, 036 liczą wiersze globalnie i nie przechodzą, gdy w bazie są dane testowe wgrane ręcznie.
+
+**Ograniczenia.**
+- Zadania: filtrowanie, sortowanie i grupowanie nadal na 20 wczytanych zadaniach w przeglądarce (`my_crm_tasks` bez tych parametrów) — poza kryteriami M0.4; tryb `local` silnika jest gotowy do zamiany na `url`, gdy RPC dostanie parametry. Zadania nie mają kolumny zaznaczenia (bez akcji zbiorczych X nic nie robi).
+- Pasek zaznaczonych nie ma jeszcze akcji domenowych (gniazdo dla M1.7 / M1.8 / M2.x).
+- Szukanie zatwierdza się ↵ (bez wyszukiwania w trakcie pisania — każda zmiana to zapytanie do serwera); wyczyszczenie pola od razu wraca do pełnej listy.
+- Grupowanie Firm po kategorii bierze pierwszą kategorię firmy (firma z kilkoma kategoriami jest w jednej grupie); po mieście — pierwszą lokalizację.
+- Magazyn: strona 50 pozycji; okna dokumentów i „W samochodach” nadal dostają wszystkie pozycje ze `stock_overview` (wybór dowolnej pozycji w PZ/RW).
+- Osoby › „Zarchiwizowane” (klienci indywidualni z archiwum) mają stałe kolumny bez Opcji kolumn.
+- Wyglądu nie sprawdzono w przeglądarce (zrobi to koordynator) — strony renderują się bez błędów na danych testowych (curl z sesją lokalną).
