@@ -41,4 +41,4 @@ Indeks: [docs/STATUS.md](../STATUS.md).
 - Grupowanie Firm po kategorii bierze pierwszą kategorię firmy (firma z kilkoma kategoriami jest w jednej grupie); po mieście — pierwszą lokalizację.
 - Magazyn: strona 50 pozycji; okna dokumentów i „W samochodach” nadal dostają wszystkie pozycje ze `stock_overview` (wybór dowolnej pozycji w PZ/RW).
 - Osoby › „Zarchiwizowane” (klienci indywidualni z archiwum) mają stałe kolumny bez Opcji kolumn.
-- Wyglądu nie sprawdzono w przeglądarce (zrobi to koordynator) — strony renderują się bez błędów na danych testowych (curl z sesją lokalną).
+- Wyglądu nie sprawdzono wtedy w przeglądarce. Strony renderują się bez błędów na danych testowych (curl z sesją lokalną).

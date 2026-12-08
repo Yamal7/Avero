@@ -5,6 +5,8 @@ Język interfejsu, commitów i PR: **polski**.
 
 Skład (imiona, role, platformy) i procedura „Zmiana składu agentów”: [`docs/AGENCI.md`](docs/AGENCI.md). Ten plik zmienia się rzadziej: obieg, bramki i reguły kodu. Przy rozbieżności składu obowiązuje `docs/AGENCI.md`. Przy rozbieżności reguł pracy obowiązuje ten plik.
 
+Procedury operacyjne: [`docs/procedury/raport-stanu.md`](docs/procedury/raport-stanu.md), [`docs/procedury/migracja.md`](docs/procedury/migracja.md), [`docs/procedury/audyt-przeplywu.md`](docs/procedury/audyt-przeplywu.md). Skill Grok Bota tylko do nich odsyła. Przy rozbieżności skilla z plikiem procedury obowiązuje plik.
+
 Źródła prawdy, w tej kolejności: zadanie **Linear** (zespół Kranz_, numer KRA) → `docs/PLAN.md` (tabela generowana, nie edytuj jej ręcznie) → `docs/design/*` (tylko odczyt). Decyzje z `docs/design/DECISIONS.md` wygrywają z domysłami.
 
 ## Obieg pracy
@@ -19,8 +21,10 @@ Kolejka to zadanie Linear. GitHub Issues nie służą do zgłoszeń. Pliki w rep
 6. Agent kodujący nie uruchamia `gh pr merge` i nie włącza auto-merge. PR zostaje otwarty.
 7. Bramki: CI „Aplikacja” i „Baza danych” (`.github/workflows/ci.yml`), opis PR (`.github/workflows/pr-body.yml`), etykiety z sekcji „## Agent” i prefiksu gałęzi (`.github/workflows/agent-labels.yml`).
 8. Manager Projektu scala na `main` tylko przy zielonym CI i kryteriach w stanie „spełnione”. Tytuł `[do akceptacji]` oraz pliki z `.github/CODEOWNERS` (`supabase/migrations/`, `supabase/tests/`) czekają na właściciela. Sam plik CODEOWNERS nie wymusza recenzji w GitHubie — ustawienie jest w `docs/agenci-mcp.md`; Manager i tak prosi właściciela.
-9. Migracja na staging, potem produkcja, potem promocja Vercel: workflow „Migracja przed promocją” (`.github/workflows/release.yml`), kolejność w `docs/wdrozenie.md`. Prowadzi ją Koordynator ze składu. Zgodę środowiska GitHub `production` i sekrety daje właściciel. Agent kodujący nie wgrywa migracji na projekt Supabase „Avero”.
-10. Po scaleniu Koordynator zdaje status Managerowi i właścicielowi. To samo codziennie wieczorem: co jest na `main`, otwarte kroki właściciela, stan migracji.
+9. Migracja na staging, potem akceptacja właściciela (środowisko GitHub `production`), potem produkcja, potem promocja Vercel. Prowadzi ją Manager Projektu według [`docs/procedury/migracja.md`](docs/procedury/migracja.md). Workflow „Migracja przed promocją” (`.github/workflows/release.yml`). Przygotowanie sekretów i środowisk: [`docs/wdrozenie.md`](docs/wdrozenie.md). Zgodę środowiska `production` i sekrety daje właściciel. Agent kodujący nie wgrywa migracji na projekt Supabase „Avero”.
+10. Po każdym scaleniu do `main` Manager Projektu zdaje właścicielowi krótki raport stanu. W dni robocze zdaje raport dzienny. Procedura: [`docs/procedury/raport-stanu.md`](docs/procedury/raport-stanu.md). Tylko odczyt.
+
+W poniedziałek około 9:00 czasu polskiego harmonogram Managera Projektu uruchamia audyt przepływu. Wykonuje go świeży wykonawca, bez kontekstu Managera, i raportuje właścicielowi oraz Managerowi w tej samej treści. Manager wyniku nie łagodzi. Procedura: [`docs/procedury/audyt-przeplywu.md`](docs/procedury/audyt-przeplywu.md).
 
 Wyjątek auto-merge: workflow „Linear → plan” (`.github/workflows/linear-plan-sync.yml`, gałąź `bot/linear-plan-sync`) sam włącza auto-merge PR ograniczonego do tabeli w `docs/PLAN.md`. Dependabot otwiera PR zależności (bez wersji major) i ich nie scala.
 
