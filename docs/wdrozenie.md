@@ -1,6 +1,6 @@
 # Wdrożenie: migracja przed ruchem produkcyjnym
 
-Workflow `.github/workflows/release.yml` **nie** startuje na PR ani na push. Odpala go właściciel: Actions → „Migracja przed promocją” → Run workflow, pole `confirm` = `staging`, pole `deployment` = ID albo URL wdrożenia z Vercel.
+Workflow `.github/workflows/release.yml` **nie** startuje na PR ani na push. Kolejne wydanie odpala Manager Projektu według [`docs/procedury/migracja.md`](procedury/migracja.md): Actions → „Migracja przed promocją” → Run workflow, gałąź `main`, pole `confirm` = `staging`, pole `deployment` = ID albo URL wdrożenia z Vercel. Właściciel wcześniej zakłada sekrety i środowiska (poniżej) i zatwierdza środowisko `production`, gdy GitHub zatrzyma zadanie. Komentarz w pliku workflow mówi, że właściciel odpala ręcznie, gdy sekrety już są. Sam plik nie sprawdza aktora. Bramką produkcji jest środowisko `production`.
 
 Kolejność w pliku: migracja na staging → środowisko GitHub `production` (tu ma być recenzent) → migracja na produkcyjną bazę → `vercel promote`.
 
@@ -57,8 +57,8 @@ Potem każdy release:
 
 1. Poczekaj na zielone CI pusha na `main`.
 2. Skopiuj ID wdrożenia z Vercel → Deployments (to jeszcze nieobsługujące ruchu, jeśli krok wyżej jest zrobiony).
-3. Odpal workflow z tym ID i `confirm=staging`.
-4. Zatwierdź środowisko `production`, gdy GitHub o to zapyta.
+3. Manager Projektu odpala workflow z tym ID i `confirm=staging`, z gałęzi `main` ([`docs/procedury/migracja.md`](procedury/migracja.md)).
+4. Właściciel zatwierdza środowisko `production`, gdy GitHub o to zapyta.
 
 Gdy przełącznika nie ma pod tą nazwą: efekt, którego szukasz, to „wdrożenie z `main` nie przesuwa domeny, dopóki nie ma Promote”. Przycisk Promote jest na stronie wdrożenia. Ta sama komenda jest w workflow: `vercel promote <id> --scope avero18`.
 

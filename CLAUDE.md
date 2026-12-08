@@ -4,7 +4,7 @@
 
 Uprawnienia i hooki tej sesji zostają w `.claude/settings.json` (allow / ask / deny oraz PreToolUse, PostToolUse, Stop). Nie usuwaj ich — Cursor ma osobny odpowiednik w `.cursor/hooks.json`. Zdarzenie `preToolUse` z matcherem `Write` chroni te same pliki co PreToolUse Claude (Cursor nie ma `beforeFileEdit`).
 
-- Tryby: `/kontrola`, `/plany N`, `/paczka N` (`.claude/commands`). Sesja główna → subagent `wykonawca` → `reviewer` → `odbior`. Sesja główna to agent kodujący, nie rola Koordynator z `docs/AGENCI.md`.
+- Tryby: `/kontrola`, `/plany N`, `/paczka N` (`.claude/commands`). Sesja główna → subagent `wykonawca` → `reviewer` → `odbior`. Sesja główna jest agentem kodującym. Raport stanu i migrację prowadzi Manager Projektu (`docs/procedury/`, skład w `docs/AGENCI.md`).
 - Modele: wykonawca na Sonnecie; reviewer na Opusie; moduł trudny (RLS, F-gaz, architektura) — wykonawca na Opusie (`docs/PLAN.md` › „Modele”). Trzecia runda poprawek po reviewer też idzie na Opusie.
 - Nie scalaj PR i nie włączaj auto-merge. Po `reviewer` uruchom `odbior`. Werdykt `AUTO_MERGE_OK` znaczy, że kryteria są spełnione i PR czeka na Managera Projektu; inny werdykt to tytuł `[do akceptacji]`. Obieg: `AGENTS.md`. Skład: `docs/AGENCI.md`.
 - `/paczka` bez liczby bierze 3 moduły i kończy się najpóźniej po 5 PR.

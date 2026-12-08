@@ -16,11 +16,11 @@ Indeks: [docs/STATUS.md](../STATUS.md).
 
 **Skrypt cofający.** `supabase/rollback/m0-1-organizations-down.sql` (poza `migrations/`). Przerywa bez zmian, jeśli istnieje firma inna niż Kranz HVACR. Wiersze zostają; znikają: kolumny `org_id`, `organizations`, `org_active`, liczniki inne niż PZ/MM/RW/WZ, pole `bankAccount` w profilu (stary schemat go odrzuca). Kolumny identity wracają od bieżącego stanu liczników.
 
-**Dla kolejnych modułów.** Nowa tabela: `org_id uuid not null default public.org_default() references public.organizations(id)` + indeks + polityki `org_isolation` (restrictive) i `rpc_access` (jak w `202611230002_org_id_columns.sql`). Nowa funkcja `security definer`: `alter function … owner to avero_rpc;`. Unikalności biznesowe — z `org_id`. Test 044 nie przepuści braków. Warto dopisać to do `CLAUDE.md` (decyzja koordynatora / właściciela).
+**Dla kolejnych modułów.** Nowa tabela: `org_id uuid not null default public.org_default() references public.organizations(id)` + indeks + polityki `org_isolation` (restrictive) i `rpc_access` (jak w `202611230002_org_id_columns.sql`). Nowa funkcja `security definer`: `alter function … owner to avero_rpc;`. Unikalności biznesowe — z `org_id`. Test 044 nie przepuści braków. Warto dopisać to do `CLAUDE.md` (wtedy decyzja ówczesnego koordynatora albo właściciela; roli koordynatora już nie ma — `docs/AGENCI.md`).
 
 ### Stan Supabase „Avero” (2026-11-27)
 
-**Prototyp usunięty.** Projekt `vxifjnmxdamgzziozewj` miał wcześniejszy prototyp z 13 listopada: 2 własne migracje (`01_tenancy_base`, `02_core_service`), tabele `companies`, `clients`, `sites`, `service_orders`… oraz wyzwalacz `on_auth_user_created` na `auth.users`. Nie miał żadnej z migracji repo. Był pusty poza słownikiem 15 czynników chłodniczych w tabeli `refrigerants`; jego kopia jest w CSV u koordynatora, w repo nie ma odpowiednika tej tabeli. Prototyp usunięto za zgodą właściciela.
+**Prototyp usunięty.** Projekt `vxifjnmxdamgzziozewj` miał wcześniejszy prototyp z 13 listopada: 2 własne migracje (`01_tenancy_base`, `02_core_service`), tabele `companies`, `clients`, `sites`, `service_orders`… oraz wyzwalacz `on_auth_user_created` na `auth.users`. Nie miał żadnej z migracji repo. Był pusty poza słownikiem 15 czynników chłodniczych w tabeli `refrigerants`; jego kopia została wtedy zapisana w CSV poza repozytorium; w repo nie ma odpowiednika tej tabeli. Prototyp usunięto za zgodą właściciela.
 
 **Wgranie.** Właściciel wgrał `supabase db push --linked` całą historię repo (60 migracji, `202610240001` … `202611230007`, w tym M0.1). Dane prototypu nie wymagały przeniesienia, więc test liczności i skrypt cofający nie były potrzebne.
 

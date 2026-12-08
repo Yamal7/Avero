@@ -15,7 +15,7 @@ Dla każdego modułu, w kolejności z tabeli:
 
 1. Sprawdź zależności — moduły z „Zależy od” muszą być **scalone na `main`** (stan „Done” w tabeli albo w Linear). Jeśli nie są, weź następny moduł bez blokad albo poczekaj na scalenie (`gh pr checks <nr> --watch`).
 2. Gałąź z aktualnego `main` o nazwie z numerem zadania: `kra-34-m1-3-karta-urzadzenia` (małe litery). Numer w nazwie gałęzi łączy ją z zadaniem w Linear.
-3. Uruchom **osobnego subagenta** `wykonawca` na moduł (świeży kontekst). Przekaż mu: numer modułu, zadanie Linear, pliki źródłowe i kryteria odbioru z tego planu. Sesja główna tylko prowadzi kolejność. To agent kodujący, nie rola Koordynator z `docs/AGENCI.md`.
+3. Uruchom **osobnego subagenta** `wykonawca` na moduł (świeży kontekst). Przekaż mu: numer modułu, zadanie Linear, pliki źródłowe i kryteria odbioru z tego planu. Sesja główna prowadzi kolejność i sama modułu nie pisze. Jest agentem kodującym. Raport stanu i migrację prowadzi Manager Projektu (`docs/procedury/`, skład w `docs/AGENCI.md`).
 4. Subagent: czyta źródła (`HANDOFF.md`, `LAYERS.md`, `DECISIONS.md`, opis ekranu, makieta), ładuje skill `precision-ui`, pisze najpierw testy logiki, potem kod.
 5. Weryfikacja lokalna: `pnpm lint && pnpm typecheck && pnpm test`; przy SQL także `pnpm db:lint && pnpm db:test`; ekran otwarty i sprawdzony w obu motywach.
 6. Wykonawca commituje po każdej funkcji, z numerem zadania (`KRA-34 M1.3 Karta urządzenia: …`), i aktualizuje `docs/status/KRA-<nr>.md` w tej samej gałęzi. Nie zostawiaj zmian niezacommitowanych pod recenzję. Tabeli modułów nie odhaczaj — stan przychodzi z Linear. Nie dopisuj treści modułu do `docs/STATUS.md` (to indeks). Krok 3 w `docs/design/HANDOFF.md` nadal wspomina `docs/STATUS.md`; plików w `docs/design/` nie zmieniaj — zapis modułu jest w `docs/status/KRA-<nr>.md`.
@@ -65,7 +65,7 @@ Właściciel wybiera tryb zależnie od tego, ile ma czasu. Komendy są w `.claud
 
 ### Modele i oszczędzanie limitu
 
-Sesja główna Claude Code pracuje na modelu wybranym w Claude Code (Opus): planuje, sprawdza raporty, decyduje. To agent kodujący, nie rola Koordynator z `docs/AGENCI.md`. `wykonawca` ma w nagłówku `model: sonnet`. `reviewer` ma `model: opus` — inny i mocniejszy niż wykonawca. Ocenia diff gałęzi (`origin/main...HEAD`) oraz wynik `pnpm verify:fast` (i `pnpm ui:shots` przy UI).
+Sesja główna Claude Code pracuje na modelu wybranym w Claude Code (Opus): planuje, sprawdza raporty, decyduje. Jest agentem kodującym. Raport stanu i migrację prowadzi Manager Projektu (`docs/procedury/`, skład w `docs/AGENCI.md`). `wykonawca` ma w nagłówku `model: sonnet`. `reviewer` ma `model: opus` — inny i mocniejszy niż wykonawca. Ocenia diff gałęzi (`origin/main...HEAD`) oraz wynik `pnpm verify:fast` (i `pnpm ui:shots` przy UI).
 
 **Moduł trudny → sesja główna uruchamia `wykonawca` z modelem Opus** (nadpisanie modelu przy wywołaniu subagenta) i zapisuje to w opisie PR. Trudny to moduł, który:
 1. tworzy lub zmienia migracje z RLS, politykami albo uprawnieniami (np. M0.1);
@@ -412,6 +412,7 @@ Duży moduł — podziel na kroki z osobnymi commitami: pola własne → własne
 - 2026-11-23 — czat projektowy: aplikacja klienta na telefon odłożona (właściciel szuka innego kierunku niż A/B); usunięta z kryteriów M2.4 tu i w KRA-40. Priorytet: program na komputer.
 - 2026-11-23 — czat projektowy: odłożone w całości M1.6 Telefon technika (KRA-36) i M2.4 Portal klienta (KRA-40) — „[odłożone]” w tytule w Linear i adnotacja w sekcjach; priorytet: program na komputer.
 - 2026-11-23 — czat projektowy: nowy moduł M0.6 Lewy panel (rozwinięty / zwinięty / ukryty), KRA-68, po M0.2. Skrzynka, Planowanie i Ustawienia zostają w dwóch liniach (wariant „jedna linia” odrzucony) — bez zmian w modułach.
-- 2026-11-26 — „Modele i oszczędzanie limitu”: `wykonawca` i `reviewer` na Sonnecie, koordynator na Opusie, moduły trudne z wykonawcą na Opusie.
+- 2026-11-26 — „Modele i oszczędzanie limitu”: `wykonawca` i `reviewer` na Sonnecie, ówczesny koordynator na Opusie, moduły trudne z wykonawcą na Opusie. Rola koordynatora zniesiona 2026-12-08 (wpis niżej).
 - 2026-12-08 — scalanie PR agentów kodujących przechodzi na Managera Projektu (`AGENTS.md`). Skład agentów: `docs/AGENCI.md`. Auto-merge zostaje przy workflow „Linear → plan”.
 - 2026-12-08 — obieg agentów: recenzent czyta diff gałęzi i jest na Opusie; pętla recenzji to dwie rundy plus trzecia na Opusie; `/paczka` domyślnie 3 moduły i najwyżej 5 PR; wpis modułu tylko w `docs/status/KRA-<nr>.md`.
+- 2026-12-08 — właściciel znosi osobne role koordynatora i specjalisty ds. automatyzacji. Raport stanu, migracja i uruchomienie audytu są procedurami Managera Projektu (`docs/procedury/`). Audyt wykonuje świeży wykonawca, bez kontekstu Managera.
