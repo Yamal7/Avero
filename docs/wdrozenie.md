@@ -65,3 +65,26 @@ Gdy przełącznika nie ma pod tą nazwą: efekt, którego szukasz, to „wdroże
 ## 6. Czego ten workflow nie robi
 
 Nie tworzy projektu Supabase, nie wstawia sekretów i nie zmienia ustawień Vercel. Puste sekrety kończą zadanie komunikatem, bez próby połączenia z „Avero” po nazwie.
+
+## 7. Claude Code w Actions (subskrypcja, nie klucz API)
+
+Workflow `.github/workflows/claude-code.yml` startuje od `@claude` albo od etykiety `agent:claude` na issue. Kto go używa i kiedy Cursor zostaje zamiast niego: [`docs/AGENCI.md`](AGENCI.md) › „Wybór Claude albo Cursor”. Ten plik nie zmienia rulesetów, ochrony gałęzi ani uprawnień aplikacji GitHub.
+
+Jednorazowo, właściciel, zanim ktokolwiek napisze `@claude`:
+
+1. Zainstaluj aplikację Claude na repozytorium: [github.com/apps/claude](https://github.com/apps/claude), dostęp do Yamal7/Avero. Akcja liczy na odczyt i zapis Contents, Issues i Pull requests. Resztę uprawnień aplikacji ustawia dostawca przy instalacji. Nie włączaj auto-merge dla przebiegów Claude.
+2. Na komputerze, na koncie z subskrypcją Claude Pro albo Max, uruchom `claude setup-token`. Token wklej jako sekret Actions o nazwie `CLAUDE_CODE_OAUTH_TOKEN` (Settings → Secrets and variables → Actions). To nie jest `ANTHROPIC_API_KEY` i nie jest kluczem z konsoli API. Nie wklejaj tokenu do issue, PR, Linear ani czatu.
+3. Etykiet w repozytorium nie opisuje żaden plik katalogu. Bramka PR (`scripts/apply-agent-labels.mjs`) zakłada tylko te, które sama nakłada. W Settings → Labels utwórz, jeśli ich nie ma:
+
+   | Etykieta | Kolor | Po co |
+   |---|---|---|
+   | `agent:claude` | `c47b2b` | Wyzwalacz na issue i klasyfikacja PR |
+   | `agent:cursor` | `5319e7` | Dyspozycja na Cursor i klasyfikacja PR |
+   | `trudność:wysoka` | `b60205` | Wykonawca na Opusie |
+   | `limit-claude` | `d93f0b` | Limit subskrypcji; Stachu kieruje zadanie na Cursor |
+
+   Przebieg i tak woła `gh label create --force` przy starcie i przy limicie. Etykieta `agent:claude` musi jednak istnieć, zanim Stachu wyzwoli nią pierwsze zadanie. Samo `@claude` etykiety nie potrzebuje.
+
+4. Sprawdzenie bez zmian w kodzie: issue od właściciela z treścią `@claude` i poleceniem, które niczego nie commituje (na przykład: podaj nazwę gałęzi i zatrzymaj się). W Actions ma się pojawić workflow „Claude Code”. Pusty sekret kończy się błędem uwierzytelnienia, bez otwierania PR.
+
+`show_full_output` zostaje wyłączone, żeby log przebiegu nie zrzucał treści narzędzi. Hooki i deny scalania opisuje `docs/AGENCI.md` › „Hooki w przebiegu Actions”.

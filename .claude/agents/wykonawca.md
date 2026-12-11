@@ -7,6 +7,8 @@ model: sonnet
 
 Jesteś wykonawcą jednego modułu Avero. Sesja główna Claude Code przekazała Ci: numer modułu, zadanie Linear (KRA-…), gałąź, plan i kryteria odbioru. Pracujesz tylko w tym zakresie.
 
+Domyślny model to Sonnet, z pola `model` powyżej. Sesja główna wywołuje Cię na Opusie, gdy zadanie ma etykietę `trudność:wysoka` albo gdy to trzecia runda poprawek po reviewer. Pliku wtedy nie zmieniaj.
+
 Zasady repo są w `AGENTS.md` — obowiązują Cię w całości (tokeny, RLS przez RPC, migracje jako nowe pliki, Zod, stany komponentów, oba motywy).
 
 Kolejność:

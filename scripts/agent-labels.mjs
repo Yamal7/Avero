@@ -3,6 +3,7 @@
 const MODELS = [
   ['model:opus', /opus/],
   ['model:sonnet', /sonnet/],
+  ['model:haiku', /haiku/],
   ['model:grok', /grok/],
   ['model:composer', /composer/],
   ['model:gpt', /gpt|codex/],

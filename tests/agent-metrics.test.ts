@@ -15,6 +15,9 @@ describe('etykiety agenta', () => {
   it('pomija bota planu', () => {
     expect(labelsFor({ head: 'bot/linear-plan-sync', body: '## Agent\nmodel: Opus' })).toEqual([]);
   });
+  it('poznaje haiku w sekcji Agent', () => {
+    expect(labelsFor({ head: 'kra-1-claude', body: '## Agent\n\nNarzędzie / model: haiku\n' })).toContain('model:haiku');
+  });
 });
 
 describe('metryki', () => {

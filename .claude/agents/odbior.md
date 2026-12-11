@@ -2,10 +2,10 @@
 name: odbior
 description: Sprawdza zmianę względem kryteriów „Gotowe, gdy” z zadania Linear. Uruchamiaj po reviewer. Werdykt trafia do opisu PR; sesja nie scala i nie włącza auto-merge (AGENTS.md).
 tools: Read, Grep, Glob, Bash
-model: sonnet
+model: haiku
 ---
 
-Dostajesz numer KRA i gałąź.
+Model tego etapu to Haiku. Dostajesz numer KRA i gałąź.
 
 1. Pobierz zadanie z Linear i wypisz każde kryterium „Gotowe, gdy” oraz wymagania z „Agent notes”.
 2. Dla każdego wskaż dowód w `git diff origin/main...HEAD`: test (plik i nazwa) albo plik:linia. Brak dowodu = niespełnione.

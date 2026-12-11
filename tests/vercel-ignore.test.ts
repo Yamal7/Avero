@@ -21,6 +21,7 @@ function repo() {
   git('init', '-q');
   git('config', 'user.email', 'test@example.invalid');
   git('config', 'user.name', 'test');
+  git('config', 'commit.gpgsign', 'false');
   writeFileSync(join(cwd, 'app.txt'), 'a\n');
   git('add', 'app.txt');
   git('commit', '-qm', 'init');

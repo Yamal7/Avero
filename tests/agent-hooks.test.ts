@@ -58,6 +58,7 @@ describe('ochrona plików', () => {
       rel: 'supabase/migrations/202612070001_x.sql', exists: true, onMain: false,
     }).block).toBe(false);
     expect(protectDecision({ rel: 'src/app/page.tsx' }).block).toBe(false);
+    expect(protectDecision({ rel: '.cursor/agents/reviewer.md' }).block).toBe(false);
   });
   it('czyta ścieżkę Write i odmawia, gdy jej nie ma', () => {
     expect(filePathFromInput({ tool_name: 'Write', tool_input: { path: 'docs/design/a.md' } })).toBe('docs/design/a.md');

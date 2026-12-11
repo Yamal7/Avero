@@ -85,4 +85,4 @@ Jeden plik na zadanie: `docs/status/KRA-<nr>.md` (co zrobiono, odstępstwa od ma
 
 ## Modele
 
-Wykonawca: Sonnet. Recenzent: Opus (zawsze — inny model niż wykonawca). Moduł trudny (RLS, F-gaz, architektura): wykonawca na Opusie. Trzecia runda poprawek po recenzji też na Opusie. Szczegóły: `docs/PLAN.md` › „Modele” i „Pętla recenzji” oraz `CLAUDE.md`.
+Odbior: Haiku. Wykonawca: Sonnet, a przy etykiecie `trudność:wysoka` Opus (sesja główna nadpisuje model przy wywołaniu). Recenzent: Opus, także gdy wykonawca jest na Opusie. Trzecia runda poprawek po recenzji też na Opusie. Wybór Claude albo Cursor: `docs/AGENCI.md`. Szczegóły: `docs/PLAN.md` › „Modele” i „Pętla recenzji” oraz `CLAUDE.md`.
