@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { labelsFromEvent, wykonawcaModel, wykonawcaModelFromEvent } from '../scripts/claude-dispatch.mjs';
 import { isSubscriptionLimit } from '../scripts/claude-limit.mjs';
@@ -38,6 +39,24 @@ describe('limit subskrypcji', () => {
     ])).toBe(true);
     expect(isSubscriptionLimit([])).toBe(false);
     expect(isSubscriptionLimit(null)).toBe(false);
+  });
+});
+
+function frontmatter(text: string) {
+  return text.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';
+}
+
+describe('recenzent Cursora', () => {
+  it('przypina grok-4.7 i nie rozjeżdża się z instrukcją Claude', () => {
+    const claude = readFileSync('.claude/agents/reviewer.md', 'utf8');
+    const cursor = readFileSync('.cursor/agents/reviewer.md', 'utf8');
+    const claudeMeta = frontmatter(claude);
+    const cursorMeta = frontmatter(cursor);
+    expect(claudeMeta).toMatch(/^model: opus$/m);
+    expect(cursorMeta).toMatch(/^model: grok-4\.7$/m);
+    expect(cursorMeta.match(/^description: (.*)$/m)?.[1]).toBe(claudeMeta.match(/^description: (.*)$/m)?.[1]);
+    expect(cursor).toContain('.claude/agents/reviewer.md');
+    expect(cursor).not.toContain('pnpm verify:fast');
   });
 });
 

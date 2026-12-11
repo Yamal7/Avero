@@ -128,18 +128,22 @@ Sesja bez etykiety, która w zakresie widzi migrację RLS, F-gaz albo architektu
 
 Sprawdzone 2026-12-08. Subagenty: [cursor.com/docs/subagents](https://cursor.com/docs/subagents). Pula i ceny: [cursor.com/docs/models](https://cursor.com/docs/models).
 
-Cursor czyta subagenty projektu także z `.claude/agents/` (zgodność z Claude Code). Przy tej samej nazwie wygrywa `.cursor/agents/`. W tym repozytorium katalogu `.cursor/agents/` nie ma, więc definicje ról są w plikach Claude. Ta sama strona przypisuje Cloud Agents wprost do `.cursor/agents/` i pisze, że hostowany Cloud Agent nie czyta subagentów z katalogu domowego. `.claude/agents/` jest w tabeli jako zgodność dla bieżącego projektu. Zdania „Cloud Agents pomijają `.claude/agents/`” tam nie ma.
+Cursor czyta subagenty projektu także z `.claude/agents/` (zgodność z Claude Code). Przy tej samej nazwie wygrywa `.cursor/agents/`. Ta sama strona przypisuje Cloud Agents wprost do `.cursor/agents/` i pisze, że hostowany Cloud Agent nie czyta subagentów z katalogu domowego. `.claude/agents/` jest w tabeli jako zgodność dla bieżącego projektu. Zdania „Cloud Agents pomijają `.claude/agents/`” tam nie ma.
 
-Pole `model` w tej dokumentacji to `inherit` albo identyfikator modelu Cursora. Przykład identyfikatora ze strony subagentów: `composer-2.5`. Aliasów Claude Code `haiku`, `sonnet` i `opus` ta strona nie wymienia. Release notes IDE (3.28) i Cloud Agents (tydzień z 19.10.2026) mówią, że przy modelu zablokowanym, niedostępnym albo wymagającym Max Mode subagent schodzi na model rodzica, a rodzic dostaje informację, który model ruszył.
+Pole `model` w tej dokumentacji to `inherit` albo identyfikator modelu Cursora. Przykład ze strony subagentów: `composer-2.5`. Aliasów Claude Code `haiku`, `sonnet` i `opus` ta strona nie wymienia. Strona modelu [Grok 4.7](https://cursor.com/docs/models/grok-4-7) (odczyt 2026-12-11) podaje w polu „Model ID” wartość `grok-4.7`. To jest przypięcie w `.cursor/agents/reviewer.md`, bez wariantu Fast.
 
-Dlatego aliasy w `.claude/agents` zostają umową Claude Code i ten PR ich nie zmienia. Każde zadanie z etykietą `agent:cursor`, także pilna poprawka, UI i zapas po limicie, bierze model wliczony w pulę, nie model Claude. W Cursorze subagent dziedziczy model rodzica. Stachu wybiera rodzica przy starcie (w chmurze model agenta, w IDE selektor):
+Aliasy w `.claude/agents` zostają umową Claude Code i ten plik ich nie zmienia: recenzent Claude Code jest na `opus`. Każde zadanie z etykietą `agent:cursor`, także pilna poprawka, UI i zapas po limicie, bierze model wliczony w pulę, nie model Claude. Wykonawca i odbior nie mają własnego pliku w `.cursor/agents/`, więc dziedziczą model rodzica. Stachu wybiera rodzica przy starcie (w chmurze model agenta, w IDE selektor). Recenzent jest zawsze Grok 4.7, także gdy rodzic jest na Composerze:
 
-| Zadanie w Cursorze | Model rodzica |
-|---|---|
-| Proste, w tym sam odbiór | Composer 2.5 |
-| Zwykłe, twarde (`trudność:wysoka`) i recenzja | Grok 4.7 |
+| Zadanie w Cursorze | Rodzic: wykonawca i odbior | Recenzent |
+|---|---|---|
+| Proste | Composer 2.5 | Grok 4.7, `.cursor/agents/reviewer.md` |
+| Zwykłe i twarde (`trudność:wysoka`) | Grok 4.7 | Grok 4.7, ten sam plik |
 
-W jednym przebiegu wszystkie etapy dziedziczą tego jednego rodzica. Rozdział „odbiór na Composerze, recenzja na Groku” w tym samym przebiegu wymaga osobnego pliku subagenta. Da się to zrobić bez ruszania aliasów Claude: plik o tej samej nazwie w `.cursor/agents/` wygrywa w Cursorze, a Claude Code dalej czyta `.claude/agents/`. W takim pliku `model` jest identyfikatorem Cursora (`composer-2.5` jest przykładem z dokumentacji). Cennik podaje nazwę „Grok 4.7”, nie osobny identyfikator do frontmatter. Tego katalogu ten PR nie dodaje.
+Instrukcja recenzji zostaje w `.claude/agents/reviewer.md`. Plik Cursora każe ją przeczytać i nie kopiuje listy punktów. Test w `tests/claude-dispatch.test.ts` pilnuje, że opis obu plików jest ten sam, alias Claude to `opus`, a pin Cursora to `grok-4.7`.
+
+Release notes IDE (3.28) i Cloud Agents (tydzień z 19.10.2026) mówią, że przy modelu zablokowanym, niedostępnym albo wymagającym Max Mode subagent schodzi na model rodzica, a rodzic dostaje informację, który model ruszył. Sesja wpisuje to w opis PR. Przegląd, który został tylko na Composerze, nie wystarcza: tytuł `[do akceptacji]`, odbior nie wystawia `AUTO_MERGE_OK`.
+
+`scripts/protect-policy.mjs`, `.github/CODEOWNERS` i lint nie mają osobnej reguły dla `.cursor/agents/`. Plik recenzenta wolno edytować i nie czeka na właściciela z powodu CODEOWNERS. Katalog `.cursor/` i tak pomija wdrożenie Vercel (`scripts/vercel-ignore.sh`).
 
 Modeli Claude (Haiku, Sonnet, Opus i pozostałe z cennika stron trzecich) w Cursorze nie wybieramy. Idą z ceny API, z kredytu przedpłaconego, nie z puli wliczonej. Wyjątek wymaga zgody właściciela. Praca na Opusie zostaje w GitHub Actions, na subskrypcji Claude.
 
