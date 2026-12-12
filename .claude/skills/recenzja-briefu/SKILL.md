@@ -20,6 +20,7 @@ Tylko brief (oraz adapter projektu, jeśli istnieje). Nie czytasz czatu, z któr
 5. **Szanuj `[Świadoma decyzja]`.** Zgłaszaj tam tylko ryzyko blokujące.
 6. **Bez ocen ogólnych i bez komplementów.** Nie pisz, że brief jest dobry lub zły.
 7. **Mniej, ale ważniejsze.** Maksymalnie 10 uwag, od najważniejszej. Gdy punkt jest w porządku, pomiń go.
+8. **Każde pytanie do decyzji ma propozycję odpowiedzi.** Przy każdym pytaniu w sekcji „Pytania do decyzji użytkownika” podaj jedną konkretną rekomendowaną odpowiedź i krótkie uzasadnienie, żeby użytkownik mógł ją po prostu potwierdzić („OK” / „potwierdzam”) albo wpisać własną.
 
 ## Co sprawdzasz
 
@@ -53,7 +54,9 @@ Tylko brief (oraz adapter projektu, jeśli istnieje). Nie czytasz czatu, z któr
 - Źródło: <link, jeśli sprawdzane>
 
 ## Pytania do decyzji użytkownika
-1. <pytanie z opcjami do wyboru>
+1. <pytanie>
+   - Propozycja: <rekomendowana odpowiedź/rozwiązanie> (dlaczego: <1 zdanie>)
+   - Inne opcje: <krótko, jeśli są sensowne alternatywy>
 ```
 
 Jeśli nie ma uwag blokujących ani istotnych, w sekcji „Pytania do decyzji użytkownika” wpisz dokładnie: `Brak uwag wymagających decyzji.`

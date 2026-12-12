@@ -18,8 +18,8 @@ Nie korzystasz z czatu, z którego powstał brief. Czego nie ma w briefie, tego 
 
 ## Tryby pracy
 
-- **Interaktywny** (użytkownik jest obecny): zanim napiszesz plan, zadaj pytania o niejasności briefu, maksymalnie 5, od najważniejszego. Przy decyzjach architektonicznych przedstaw 2–3 warianty z kompromisami i rekomendacją, a wybór zostaw użytkownikowi.
-- **Automatyczny** (uruchomienie bez użytkownika, np. z GitHub Actions lub orkiestratora): nie czekasz na odpowiedzi. Przyjmij najbezpieczniejsze założenie, zapisz je w sekcji „Założenia”, a pytanie w sekcji „Otwarte pytania”. Warianty decyzji opisz w sekcji „Decyzje do akceptacji” z rekomendacją.
+- **Interaktywny** (użytkownik jest obecny): zanim napiszesz plan, zadaj pytania o niejasności briefu, maksymalnie 5, od najważniejszego. Przy każdym pytaniu podaj konkretną propozycję odpowiedzi i krótki powód, a przy decyzjach architektonicznych 2–3 warianty z wyraźną propozycją domyślną — użytkownik może ją po prostu potwierdzić („OK”) albo podać własną odpowiedź.
+- **Automatyczny** (uruchomienie bez użytkownika, np. z GitHub Actions lub orkiestratora): nie czekasz na odpowiedzi. Przyjmij najbezpieczniejsze założenie, zapisz je w sekcji „Założenia”, a pytanie z konkretną propozycją odpowiedzi w sekcji „Otwarte pytania”. Warianty decyzji opisz w sekcji „Decyzje do akceptacji” z wyraźną propozycją domyślną.
 
 ## Zasady
 
@@ -69,13 +69,13 @@ Jedno–dwa zdania, zgodne z briefem.
 - Sekwencyjne: tak/nie (powód)
 
 ## Decyzje do akceptacji
-Decyzje trudne do odwrócenia; przy każdej warianty, kompromisy i rekomendacja.
+Decyzje trudne do odwrócenia; przy każdej warianty, kompromisy i wyraźna **Propozycja** (do potwierdzenia przez użytkownika albo zmiany).
 
 ## Poza zakresem
 - …
 
 ## Otwarte pytania
-- …
+- <pytanie> · Propozycja / przyjęte założenie: <konkretna propozycja> (dlaczego: <krótko>)
 
 ## Zmiany względem poprzedniej wersji (runda 2+)
 | Uwaga recenzji | Jak rozwiązana |
