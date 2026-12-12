@@ -5,7 +5,7 @@ Język interfejsu, commitów i PR: **polski**.
 
 Skład (imiona, role, platformy) i procedura „Zmiana składu agentów”: [`docs/AGENCI.md`](docs/AGENCI.md). Ten plik zmienia się rzadziej: obieg, bramki i reguły kodu. Przy rozbieżności składu obowiązuje `docs/AGENCI.md`. Przy rozbieżności reguł pracy obowiązuje ten plik.
 
-Procedury operacyjne: [`docs/procedury/raport-stanu.md`](docs/procedury/raport-stanu.md), [`docs/procedury/migracja.md`](docs/procedury/migracja.md), [`docs/procedury/audyt-przeplywu.md`](docs/procedury/audyt-przeplywu.md). Skill Grok Bota tylko do nich odsyła. Przy rozbieżności skilla z plikiem procedury obowiązuje plik.
+Procedury operacyjne: [`docs/procedury/raport-stanu.md`](docs/procedury/raport-stanu.md), [`docs/procedury/migracja.md`](docs/procedury/migracja.md), [`docs/procedury/audyt-przeplywu.md`](docs/procedury/audyt-przeplywu.md). Skill Grok Bota tylko do nich odsyła. Przy rozbieżności skilla z plikiem procedury obowiązuje plik. Parametry, które rdzeń workflow czyta z projektu (właściciel, prefiksy gałęzi, limity, tabela rola × trudność → model), są w [`docs/adapter-rdzenia.json`](docs/adapter-rdzenia.json).
 
 Źródła prawdy, w tej kolejności: zadanie **Linear** (zespół Kranz_, numer KRA) → `docs/PLAN.md` (tabela generowana, nie edytuj jej ręcznie) → `docs/design/*` (tylko odczyt). Decyzje z `docs/design/DECISIONS.md` wygrywają z domysłami.
 
