@@ -21,6 +21,8 @@ Brief to destylat rozmowy, a nie plan. Jest jedynym wsadem dla recenzji briefu i
 
 ## Szablon
 
+Wszystkie 9 nagłówków poniżej są obowiązkowe dla kontroli formalnej procesu planowania (E1). Jeśli jakaś sekcja naprawdę nie dotyczyła rozmowy, zostaw nagłówek i wpisz „brak”.
+
 ```markdown
 # Brief: <nazwa>
 
@@ -61,7 +63,7 @@ Sprawdzalne: po czym poznamy, że cel jest osiągnięty.
 
 1. Przejrzyj całą rozmowę, także jej początek. Wypisz decyzje, ograniczenia i odrzucone opcje.
 2. Sprawdź, czy któraś wcześniejsza decyzja nie została później zmieniona. Obowiązuje ostatnia wersja.
-3. Wypełnij szablon. Pomiń sekcję tylko wtedy, gdy rozmowa naprawdę jej nie dotyczyła, i napisz „brak”.
+3. Wypełnij wszystkie 9 sekcji szablonu (w pustych wpisz „brak”).
 4. Pokaż brief użytkownikowi i poproś o poprawki lub potwierdzenie. Wskaż wprost punkty `[Propozycja AI]`, bo to je najłatwiej przeoczyć.
 5. Po potwierdzeniu zapisz brief tam, gdzie wskazuje adapter projektu: dokument lub zadanie w Linear z etykietą `brief` albo plik `docs/plany/brief-<nazwa>.md` w repozytorium. Gdy nie masz dostępu do miejsca docelowego, podaj gotowy blok markdown do wklejenia.
 6. Napisz jednym zdaniem, co uruchomi się dalej: recenzja briefu, potem planowanie.
