@@ -1,0 +1,85 @@
+{
+  "wersja_rdzenia": "0.1.0",
+  "uwagi": [
+    "Do uzupełnienia: wlasciciel.linear_id i zespol_linear.id (identyfikatorów Linear nie ma w repozytorium, nie zgadujemy).",
+    "Do uzupełnienia po T10: wykonawca_fallback.*.model (model Claude dostępny w Cursorze).",
+    "pula_cursora: Grok 4.6 i Grok 4.5 wchodzą do puli (docs/AGENCI.md), ale ich identyfikatorów nie ma w repozytorium; dopisać po T10."
+  ],
+  "wlasciciel": { "imie": "Pascal", "github": "Yamal7", "linear_id": null },
+  "zespol_linear": { "klucz": "KRA", "id": null },
+  "katalog_planow": "docs/plany/",
+  "galaz_planowania_prefiks": "plan/",
+  "galaz_zadania_prefiks": "kra-",
+  "katalog_skilli": ".claude/skills/",
+  "katalog_etapow": "rdzen/etapy/",
+  "plik_promptu_wykonawcy": "docs/prompt-wykonawcy.md",
+  "menedzer_pakietow": "pnpm",
+  "polecenia_weryfikacji": {
+    "instalacja": "pnpm install --frozen-lockfile",
+    "szybka": "pnpm verify:fast",
+    "pelna": "pnpm verify"
+  },
+  "limit_rund_planu": 3,
+  "limit_czasu_etapu_minuty": 30,
+  "limit_czasu_recenzji_minuty": 60,
+  "etykieta_sciezki_prefiks": "sciezka:",
+  "limit_rownoleglych_zadan": 2,
+  "trudnosc_domyslna": "srednia",
+  "pula_cursora": ["grok-4.7", "composer-2.5"],
+  "zakazane_w_rdzeniu": ["Avero", "HVACR", "KRA-", "Kranz", "Stachu", "Ziutek", "Pascal", "Yamal7"],
+  "skille_fazy_czatu": ["przygotuj-brief"],
+  "role_modele": {
+    "planista": {
+      "niska": { "narzedzie": "claude-code", "tryb": "wykonanie", "model": "sonnet", "rodzina": "claude" },
+      "srednia": { "narzedzie": "claude-code", "tryb": "wykonanie", "model": "opus", "rodzina": "claude" },
+      "wysoka": { "narzedzie": "claude-code", "tryb": "wykonanie", "model": "opus", "rodzina": "claude" }
+    },
+    "wykonawca": {
+      "niska": { "narzedzie": "claude-code", "tryb": "wykonanie", "model": "sonnet", "rodzina": "claude" },
+      "srednia": { "narzedzie": "claude-code", "tryb": "wykonanie", "model": "sonnet", "rodzina": "claude" },
+      "wysoka": { "narzedzie": "claude-code", "tryb": "wykonanie", "model": "opus", "rodzina": "claude" }
+    },
+    "wykonawca_fallback": {
+      "niska": { "narzedzie": "cursor-cli", "tryb": "wykonanie", "model": null, "rodzina": "claude" },
+      "srednia": { "narzedzie": "cursor-cli", "tryb": "wykonanie", "model": null, "rodzina": "claude" },
+      "wysoka": "czeka"
+    },
+    "wykonawca_cursor": {
+      "niska": { "narzedzie": "cursor-cli", "tryb": "wykonanie", "model": "composer-2.5", "rodzina": "composer" },
+      "srednia": { "narzedzie": "cursor-cli", "tryb": "wykonanie", "model": "grok-4.7", "rodzina": "grok" },
+      "wysoka": { "narzedzie": "cursor-cli", "tryb": "wykonanie", "model": "grok-4.7", "rodzina": "grok" }
+    },
+    "recenzent_briefu": {
+      "niska": { "narzedzie": "cursor-cli", "tryb": "tylko-odczyt", "model": "grok-4.7", "rodzina": "grok" },
+      "srednia": { "narzedzie": "cursor-cli", "tryb": "tylko-odczyt", "model": "grok-4.7", "rodzina": "grok" },
+      "wysoka": { "narzedzie": "cursor-cli", "tryb": "tylko-odczyt", "model": "grok-4.7", "rodzina": "grok" }
+    },
+    "recenzent_planu": {
+      "niska": { "narzedzie": "cursor-cli", "tryb": "tylko-odczyt", "model": "grok-4.7", "rodzina": "grok" },
+      "srednia": { "narzedzie": "cursor-cli", "tryb": "tylko-odczyt", "model": "grok-4.7", "rodzina": "grok" },
+      "wysoka": { "narzedzie": "cursor-cli", "tryb": "tylko-odczyt", "model": "grok-4.7", "rodzina": "grok" }
+    },
+    "recenzent_kodu_ci": {
+      "claude": {
+        "niska": { "narzedzie": "cursor-cli", "tryb": "tylko-odczyt", "model": "composer-2.5", "rodzina": "composer" },
+        "srednia": { "narzedzie": "cursor-cli", "tryb": "tylko-odczyt", "model": "grok-4.7", "rodzina": "grok" },
+        "wysoka": { "narzedzie": "cursor-cli", "tryb": "tylko-odczyt", "model": "grok-4.7", "rodzina": "grok" }
+      },
+      "grok": {
+        "niska": { "narzedzie": "cursor-cli", "tryb": "tylko-odczyt", "model": "composer-2.5", "rodzina": "composer" },
+        "srednia": { "narzedzie": "cursor-cli", "tryb": "tylko-odczyt", "model": "composer-2.5", "rodzina": "composer" },
+        "wysoka": { "narzedzie": "claude-code", "tryb": "tylko-odczyt", "model": "opus", "rodzina": "claude" }
+      },
+      "composer": {
+        "niska": { "narzedzie": "cursor-cli", "tryb": "tylko-odczyt", "model": "grok-4.7", "rodzina": "grok" },
+        "srednia": { "narzedzie": "cursor-cli", "tryb": "tylko-odczyt", "model": "grok-4.7", "rodzina": "grok" },
+        "wysoka": { "narzedzie": "claude-code", "tryb": "tylko-odczyt", "model": "opus", "rodzina": "claude" }
+      }
+    },
+    "recenzent_sesji_cursor": {
+      "niska": { "narzedzie": "cursor-cli", "tryb": "tylko-odczyt", "model": "grok-4.7", "rodzina": "grok" },
+      "srednia": { "narzedzie": "cursor-cli", "tryb": "tylko-odczyt", "model": "grok-4.7", "rodzina": "grok" },
+      "wysoka": { "narzedzie": "cursor-cli", "tryb": "tylko-odczyt", "model": "grok-4.7", "rodzina": "grok" }
+    }
+  }
+}

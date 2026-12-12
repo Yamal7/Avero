@@ -18,7 +18,7 @@ Plik należy do rdzenia workflow. Nie zawiera nic projektowego: wszystko, co zal
 
 ## 2. Konfiguracja projektu (z adaptera)
 
-Orkiestrator odczytuje z adaptera projektu (`AGENTS.md` lub osobny plik konfiguracji):
+Orkiestrator odczytuje z adaptera projektu (plik [`docs/adapter-rdzenia.json`](../adapter-rdzenia.json); `docs/adapter-rdzenia.json` zawiera też parametry spoza tabeli, np. `role_modele`):
 
 | Parametr | Przykład | Opis |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ Orkiestrator odczytuje z adaptera projektu (`AGENTS.md` lub osobny plik konfigur
 | `katalog_skilli` | `.claude/skills/` | Skąd role biorą skille |
 | `katalog_etapow` | `rdzen/etapy/` | Pula etapów, z których planista buduje ścieżki |
 | `limit_rund_planu` | 3 | Maks. liczba rund recenzji planu |
-| `limit_czasu_etapu` | 30 min | Maks. czas jednej roli |
+| `limit_czasu_etapu_minuty` | 30 | Maks. czas jednej roli |
 | `etykieta_sciezki_prefiks` | `sciezka:` | Prefiks etykiet ścieżek w zadaniach |
 
 Brak parametru: użyj przykładu z tabeli i zaznacz to w pierwszym komentarzu.
