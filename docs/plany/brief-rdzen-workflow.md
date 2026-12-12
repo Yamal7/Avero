@@ -2,7 +2,7 @@
 
 Data: 2026-12-12 · Projekt: nowy (pilot: Avero, repo `Yamal7/avero`) · Typ: projekt
 Zadanie Linear: `KRA-78` · Plik w repo: `docs/plany/brief-rdzen-workflow.md`
-Wersja: 2 (E4 – dopisane decyzje po recenzji briefu, 2026-12-12). Przy sprzeczności między punktami poniżej a sekcją „Decyzje po recenzji briefu (E3)” obowiązuje sekcja E3.
+Wersja: 3 (E4 – decyzje po recenzji briefu, 2026-12-12; aneks z decyzji właściciela po E6, 2026-12-12). Przy sprzeczności między punktami poniżej a sekcją „Decyzje po recenzji briefu (E3)” obowiązuje sekcja E3 wraz z aneksem.
 
 ## Cel
 
@@ -38,7 +38,7 @@ Pascal, solo inżynier. Pomysły przychodzą spontanicznie w czacie, także poza
 * [Ustalone] Bezpieczniki egzekwuje kod (CI, skrypt), a nie model. Logika workflow leży w plikach rdzenia, a nie w konfiguracji bota. **[Doprecyzowane w E3, pkt 2]:** od F1 w kodzie działają licznik rund, sprawdzanie autora bramy i jedna etykieta stanu (grupa w Linear).
 * [Ustalone] Stan procesu w etykietach Linear. Bramy przechodzi tylko właściciel. **[Doprecyzowane w E3, pkt 3]:** orkiestrator dostaje osobną tożsamość w Linear (aplikacja OAuth z `actor=app`); w GitHub `CODEOWNERS` i ochrona `main`.
 * [Ustalone] Wspólne instrukcje w `AGENTS.md`, a `CLAUDE.md` je importuje. Krytyczne bezpieczniki w CI, żeby Cursor i Claude Code podlegały tym samym kontrolom.
-* [Ustalone] Recenzenci działają na innym modelu niż autorzy: najpierw recenzja planu, potem recenzja kodu w CI. Planista i wykonawca zostają na Claude. **[Doprecyzowane w E3, pkt 6]:** recenzja briefu i planu przez Grok Bota, recenzja kodu w CI przez Cursor CLI w `--mode=ask` z modelem spoza rodziny Claude; mapowanie „rola → model” w adapterze sprawdzane przez skrypt.
+* [Ustalone] Recenzenci działają na innym modelu niż autorzy: najpierw recenzja planu, potem recenzja kodu w CI. Planista i wykonawca zostają na Claude. **[Doprecyzowane w E3, pkt 6]:** recenzja briefu i planu przez Grok Bota, recenzja kodu w CI przez Cursor CLI w `--mode=ask` z modelem spoza rodziny Claude; mapowanie „rola → model” w adapterze sprawdzane przez skrypt. **[Aneks z 2026-12-12 po E6, zastępuje „recenzja briefu i planu przez Grok Bota”]:** Grok Bot pozostaje wyłącznie orkiestratorem (czat, wyzwalanie, raportowanie), a recenzje briefu (E2) i planu (E6) wykonuje sesja agenta w GitHub Actions — Cursor CLI w trybie tylko do odczytu (`--mode=ask`) na modelu spoza rodziny Claude, albo Claude Code (tylko do odczytu), gdy autor był z innej rodziny; model dobierany do trudności zadania (`niska` / `średnia` / `wysoka`) według mapowania „rola × trudność” w adapterze.
 * [Ustalone] Recenzent designu jako czwarta rola w pętli kodującej dla zadań z UI, oparty na zrzutach z podglądu PR. **[Zmienione w E3, pkt 8]:** w F0/F1 tylko deterministyczne zrzuty Playwrightem z podglądu PR; model-recenzent designu dopiero po pilotażu.
 * [Ustalone] Maksymalnie 2–3 zadania równolegle, bo wąskim gardłem jest przegląd Pascala.
 * [Ustalone] Obecny przepływ realizacji (Grok Bot → Claude Code lub Cursor → raport → scalenie) zostanie spisany jako `docs/procedury/proces-realizacji.md`, uruchamiany etykietą `zadania-utworzone`, zanim zostanie zmieniony.
@@ -103,7 +103,8 @@ Właściciel ustawił etykietę `brief-zatwierdzony`. Uwaga do zasady 5 procedur
 5. **Fallback na Cursora.** Pytanie: jak ma działać fallback na Cursora?
    - Decyzja: Cursor CLI jako drugi job w tym samym workflow GitHub Actions, z modelem Claude (`--model`), tym samym promptem, krokami PR i kontrolami CI; zadania `trudność:wysoka` czekają w kolejce na limit Claude Code. (dlaczego: jedna droga wykonania daje porównywalne metryki i nie łamie zasady „wykonawca na Claude”)
 6. **Modele recenzentów.** Pytanie: jakie modele dostają role recenzentów?
-   - Decyzja: Recenzja briefu i planu przez Grok Bota, recenzja kodu w CI przez Cursor CLI w `--mode=ask` z modelem spoza rodziny Claude; mapowanie „rola → model” w adapterze sprawdzane przez skrypt. (dlaczego: obecny adapter ma Opusa po obu stronach przy zadaniach trudnych)
+   - Decyzja (potwierdzona propozycja): Recenzja briefu i planu przez Grok Bota, recenzja kodu w CI przez Cursor CLI w `--mode=ask` z modelem spoza rodziny Claude; mapowanie „rola → model” w adapterze sprawdzane przez skrypt. (dlaczego: obecny adapter ma Opusa po obu stronach przy zadaniach trudnych)
+   - **Aneks z 2026-12-12 (po E6, decyzja właściciela po 3. rundzie recenzji planu):** część „przez Grok Bota” zastąpiona. Właściciel: „grok bot pozostanie tylko orkiestratorem a zadania będzie zlecał do claude lub cursora z recenzjami włącznie, oczywiście wybierając najlepszy do tego model w miarę trudności zadania”. Obowiązuje: Grok Bot nie recenzuje; recenzje briefu (E2), planu (E6) i kodu w CI wykonują sesje agentów w GitHub Actions (Cursor CLI `--mode=ask` na modelu spoza rodziny Claude albo Claude Code tylko do odczytu, gdy autor był z innej rodziny), a mapowanie „rola × trudność → narzędzie i model” w adapterze sprawdza skrypt. Reszta punktu 6 bez zmian.
 7. **Progi kryteriów sukcesu.** Pytanie: jakie progi przyjmujemy w kryteriach sukcesu?
    - Decyzja: pilot dochodzi do `zadania-utworzone` bez `plan-eskalacja`; ≥ 70% z pierwszych 10 PR scalonych bez commitów i żądań zmian od Pascala; czas Pascala na funkcję mierzony z raportów orkiestratora (próg po F0); drugi projekt wskazany z nazwy przed F2. (dlaczego: obecne kryteria są albo zawsze spełnione, albo nierozstrzygalne)
    - Zastępuje to sekcję „Kryteria sukcesu” powyżej. Kryteria „rdzeń działa w drugim projekcie po zmianie wyłącznie adaptera” i „zadania Cursora przechodzą te same kontrole CI co zadania Claude Code” pozostają w mocy (E3 ich nie zmieniało); kryterium „maksymalnie 3 rundy” zastępuje „bez `plan-eskalacja`”.
@@ -121,8 +122,17 @@ Właściciel ustawił etykietę `brief-zatwierdzony`. Uwaga do zasady 5 procedur
 | „Bezpieczniki egzekwuje kod” vs model jako orkiestrator | Bezpieczniki w kodzie od F1, role uruchamia GitHub Actions (E3.2) |
 | Bramy „tylko właściciel” przy wspólnym koncie Linear | Aplikacja OAuth `actor=app`, `CODEOWNERS`, ochrona `main` (E3.3) |
 | Cursor „bezpośrednio” poza Actions | Drugi job w tym samym workflow, model Claude, te same kontrole (E3.5) |
-| Recenzent na tym samym modelu co autor | Grok Bot dla briefu/planu, model spoza Claude w CI (E3.6) |
+| Recenzent na tym samym modelu co autor | Recenzent z innej rodziny niż autor w Actions: Cursor CLI `--mode=ask` (model spoza Claude) dla briefu, planu i kodu; Grok Bot tylko orkiestrator (E3.6 z aneksem z 2026-12-12) |
 | Kryteria sukcesu bez progów | Progi z E3.7 |
 | Czwarta rola (recenzent designu) od startu | Zrzuty Playwright w F0/F1, model dopiero po pilotażu (E3.8) |
 | „Synchronizacja po każdej zmianie” z claude.ai bez API | Tylko skille fazy czatu, ZIP przy tagu, `syncClaudeAiSkills: false` (E3.9) |
 | Dwanaście etykiet stanu bez egzekwowania „dokładnie jednej” | Jedna etykieta stanu jako grupa w Linear (E3.2) |
+
+### Aneks z 2026-12-12 (po E6): Grok Bot wyłącznie orkiestratorem
+
+Decyzja właściciela po 3. rundzie recenzji planu (dosłownie): „plan jest dobry z drobną uwagą, myśle że lepiej bedzie jeśli grok bot pozostanie tylko orkiestratorem a zadania będzie zlecał do claude lub cursora z recenzjami włącznie, oczywiście wybierając najlepszy do tego model w miarę trudności zadania tak jak ustaliliśmy”.
+
+- Zmienia punkt 6 (E3.6) oraz wzmianki o recenzjach Grok Bota w tabeli rozbieżności: Grok Bot pozostaje interfejsem czatu i raportów oraz orkiestratorem (komenda z czatu, wyzwalanie i przekazywanie zadań, raport do właściciela); nie jest recenzentem.
+- Recenzje briefu (E2) i planu (E6) wykonuje sesja agenta w GitHub Actions (`planowanie.yml`): Cursor CLI w trybie tylko do odczytu (`--mode=ask`) na modelu spoza rodziny Claude, albo Claude Code (tylko do odczytu), jeśli autor był z innej rodziny. Recenzja kodu w CI — jak w E3.6.
+- Model dobierany do trudności zadania (`niska` / `średnia` / `wysoka`) według mapowania „rola × trudność → narzędzie i model” w adapterze (`role_modele`), sprawdzanego skryptem; planista i wykonawca zostają na Claude Code (fallback: Cursor CLI z modelem Claude).
+- Reszta decyzji E3 bez zmian.
