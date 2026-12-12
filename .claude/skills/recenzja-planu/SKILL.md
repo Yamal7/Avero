@@ -65,7 +65,7 @@ Punkty oznaczone ★ są obowiązkowe dla warunku końca.
 
 - **GOTOWY DO AKCEPTACJI:** zero uwag blokujących i wszystkie punkty ★ spełnione.
 - **DO POPRAWY:** są uwagi blokujące, to runda 1 lub 2, bez oscylacji i bez braku postępu.
-- **ESKALACJA:** po rundzie 3 nadal są uwagi blokujące, wykryto oscylację (autor i recenzent zmieniają to samo tam i z powrotem) albo brak postępu (ta sama uwaga blokująca pozostaje nierozwiązana przez 2 kolejne rundy). Wypisz sporne punkty z obiema stronami do decyzji użytkownika.
+- **ESKALACJA:** po rundzie 3 nadal są uwagi blokujące, wykryto oscylację (autor i recenzent zmieniają to samo tam i z powrotem) albo brak postępu (ta sama uwaga blokująca pozostaje nierozwiązana przez 2 kolejne rundy). Wypisz sporne punkty z obiema stronami oraz konkretną propozycją rozstrzygnięcia (i krótkim powodem), żeby użytkownik mógł ją potwierdzić albo wpisać własną.
 
 ## Format wyniku
 
@@ -91,4 +91,8 @@ Status: <GOTOWY DO AKCEPTACJI | DO POPRAWY | ESKALACJA>
 - Czego oczekuje się od poprawki: …
 
 ## Sporne punkty (tylko przy ESKALACJI)
+1. <punkt>
+   - Planista: <stanowisko>
+   - Recenzent: <stanowisko>
+   - Propozycja rozstrzygnięcia: <rekomendacja> (dlaczego: <1 zdanie>)
 ```
