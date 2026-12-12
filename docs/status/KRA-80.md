@@ -3,7 +3,7 @@
 ## Zrobione
 
 - `.claude/settings.json`: dodany klucz `"syncClaudeAiSkills": false` (po `$schema`, przed `permissions`). Listy allow/ask/deny i hooki bez zmian.
-- `tests/claude-settings.test.ts`: sprawdza klucz oraz że allow, ask, deny i hooki (PreToolUse/PostToolUse/Stop) są takie jak dotąd.
+- `tests/claude-settings.test.ts`: sprawdza tylko obecność klucza w pliku (nie jego działanie) oraz że allow, ask, deny i hooki (PreToolUse/PostToolUse/Stop) są takie jak dotąd.
 
 ## Odstępstwo / pytanie do właściciela
 
