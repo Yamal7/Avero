@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -33,11 +33,15 @@ describe('neutralność rdzenia', () => {
   it('rdzen/ nie zawiera słów projektowych', () => {
     expect(naruszenia(join(root, 'rdzen'))).toEqual([]);
   });
-  it('wykrywa słowo z listy (przypadek negatywny, bez rozróżniania wielkości liter)', () => {
+  it.each(zakazane)('wykrywa słowo „%s” (przypadek negatywny, bez rozróżniania wielkości liter)', (slowo) => {
     const dir = mkdtempSync(join(tmpdir(), 'rdzen-'));
-    mkdirSync(join(dir, 'etapy'));
-    writeFileSync(join(dir, 'etapy/x.md'), `tekst o ${zakazane[0]!.toUpperCase()}\n`);
-    expect(naruszenia(dir)).toHaveLength(1);
+    try {
+      mkdirSync(join(dir, 'etapy'));
+      writeFileSync(join(dir, 'etapy/x.md'), `tekst o ${slowo.toUpperCase()}\n`);
+      expect(naruszenia(dir)).toHaveLength(1);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 
@@ -70,8 +74,10 @@ describe('rdzen/etapy/katalog.md', () => {
       'wykonawca:orkiestrator',
     ]);
   });
-  it('ma słownik trudności z trzema wartościami', () => {
-    expect(tekst).toContain('`- Trudność: <niska | średnia | wysoka>`');
+  it('ma słownik trudności z dokładnie trzema wartościami', () => {
+    const m = /`- Trudność: <([^>]+)>`/.exec(tekst);
+    expect(m).not.toBeNull();
+    expect(m![1]!.split('|').map((v) => v.trim())).toEqual(['niska', 'średnia', 'wysoka']);
   });
   it('zawiera regułę ścieżek i regułę D13', () => {
     expect(tekst).toContain('Reguła ścieżek');
