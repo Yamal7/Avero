@@ -2,7 +2,19 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const czytaj = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
-const adapter = JSON.parse(czytaj('docs/adapter-rdzenia.json')) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Komorka = { narzedzie: string; tryb: string; model: string | null; rodzina: string };
+type Rola = Record<string, Komorka | 'czeka'>;
+type Adapter = {
+  wlasciciel: { imie: string; github: string };
+  zespol_linear: { klucz: string };
+  role_modele: Record<string, Rola> & { recenzent_kodu_ci: Record<string, Rola> };
+  zakazane_w_rdzeniu: string[];
+  polecenia_weryfikacji: Record<string, string>;
+  pula_cursora: string[];
+  skille_fazy_czatu: string[];
+  [k: string]: unknown;
+};
+const adapter = JSON.parse(czytaj('docs/adapter-rdzenia.json')) as Adapter;
 const POZIOMY = ['niska', 'srednia', 'wysoka'];
 
 describe('adapter rdzenia', () => {
@@ -10,7 +22,7 @@ describe('adapter rdzenia', () => {
     for (const k of [
       'wlasciciel', 'zespol_linear', 'katalog_planow', 'galaz_planowania_prefiks', 'galaz_zadania_prefiks',
       'katalog_skilli', 'katalog_etapow', 'plik_promptu_wykonawcy', 'menedzer_pakietow', 'polecenia_weryfikacji',
-      'limit_rund_planu', 'limit_czasu_etapu_minuty', 'limit_czasu_recenzji_minuty', 'etykieta_sciezki_prefiks',
+      'limit_rund_planu', 'limit_czasu_etapu', 'limit_czasu_recenzji', 'etykieta_sciezki_prefiks',
       'limit_rownoleglych_zadan', 'role_modele', 'trudnosc_domyslna', 'pula_cursora', 'zakazane_w_rdzeniu',
       'skille_fazy_czatu', 'wersja_rdzenia',
     ]) {
@@ -21,7 +33,7 @@ describe('adapter rdzenia', () => {
     expect(adapter.galaz_zadania_prefiks).toBe('kra-');
     expect(adapter.menedzer_pakietow).toBe('pnpm');
     expect(adapter.trudnosc_domyslna).toBe('srednia');
-    expect(adapter.limit_czasu_recenzji_minuty).toBeGreaterThan(0);
+    expect(adapter.limit_czasu_recenzji).toBeGreaterThan(0);
     expect(adapter.skille_fazy_czatu).toContain('przygotuj-brief');
   });
 
@@ -34,7 +46,26 @@ describe('adapter rdzenia', () => {
       expect(Object.keys(role.recenzent_kodu_ci[rodzina]).sort(), rodzina).toEqual([...POZIOMY].sort());
     }
     expect(role.wykonawca_fallback.wysoka).toBe('czeka');
-    expect(role.wykonawca.wysoka.model).toBe('opus');
+    expect((role.wykonawca.wysoka as Komorka).model).toBe('opus');
+  });
+
+  it('komórki role_modele mają narzedzie, tryb, model, rodzina', () => {
+    const sprawdz = (nazwa: string, k: Komorka | 'czeka') => {
+      if (k === 'czeka') return;
+      expect(['claude-code', 'cursor-cli'], nazwa).toContain(k.narzedzie);
+      expect(['wykonanie', 'tylko-odczyt'], nazwa).toContain(k.tryb);
+      expect(k.rodzina, nazwa).toBeTruthy();
+      if (nazwa.startsWith('wykonawca_fallback')) expect(k.model === null || typeof k.model === 'string', nazwa).toBe(true);
+      else expect(typeof k.model, nazwa).toBe('string');
+    };
+    for (const [r, def] of Object.entries(adapter.role_modele)) {
+      if (r === 'recenzent_kodu_ci') {
+        for (const [rod, m] of Object.entries(def as Record<string, Rola>))
+          for (const [p, k] of Object.entries(m)) sprawdz(`${r}.${rod}.${p}`, k);
+      } else {
+        for (const [p, k] of Object.entries(def as Rola)) sprawdz(`${r}.${p}`, k);
+      }
+    }
   });
 
   it('zakazane_w_rdzeniu ma co najmniej 8 słów', () => {

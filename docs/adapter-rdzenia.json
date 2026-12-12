@@ -1,6 +1,7 @@
 {
   "wersja_rdzenia": "0.1.0",
   "uwagi": [
+    "Jednostka limit_czasu_etapu i limit_czasu_recenzji: minuty. Klucz uwagi jest spoza specyfikacji; narzędzia go ignorują.",
     "Do uzupełnienia: wlasciciel.linear_id i zespol_linear.id (identyfikatorów Linear nie ma w repozytorium, nie zgadujemy).",
     "Do uzupełnienia po T10: wykonawca_fallback.*.model (model Claude dostępny w Cursorze).",
     "pula_cursora: Grok 4.6 i Grok 4.5 wchodzą do puli (docs/AGENCI.md), ale ich identyfikatorów nie ma w repozytorium; dopisać po T10."
@@ -20,8 +21,8 @@
     "pelna": "pnpm verify"
   },
   "limit_rund_planu": 3,
-  "limit_czasu_etapu_minuty": 30,
-  "limit_czasu_recenzji_minuty": 60,
+  "limit_czasu_etapu": 30,
+  "limit_czasu_recenzji": 60,
   "etykieta_sciezki_prefiks": "sciezka:",
   "limit_rownoleglych_zadan": 2,
   "trudnosc_domyslna": "srednia",

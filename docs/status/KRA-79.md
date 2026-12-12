@@ -7,4 +7,6 @@ Braki do uzupełnienia (pole `uwagi` w JSON, wartości `null`):
 - `wykonawca_fallback.*.model` — model Claude w Cursorze wyznacza T10.
 - `pula_cursora` ma tylko `grok-4.7` i `composer-2.5`; identyfikatory Grok 4.6 / 4.5 nie występują w repozytorium.
 
-Odstępstwo: limity czasu mają jednostkę w nazwie klucza (`limit_czasu_etapu_minuty`, `limit_czasu_recenzji_minuty`); w §2 procedury poprawiono nazwę klucza odpowiednio.
+Klucz `uwagi` jest spoza specyfikacji; narzędzia (T13/T17) mają go ignorować. Jednostka limitów czasu (minuty) jest w `uwagi` i w kolumnie „Przykład” §2.
+
+Niespełniony element: `wlasciciel.linear_id` i `zespol_linear.id` = `null` — do uzupełnienia.
