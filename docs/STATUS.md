@@ -27,6 +27,7 @@ Stos: Next.js 15 (App Router), React 19, TypeScript, Supabase (Postgres z RLS, d
 - [KRA-74 Granty anon](status/KRA-74.md)
 - [KRA-76 Granty authenticated](status/KRA-76.md)
 - [KRA-77 Domyślne uprawnienia](status/KRA-77.md)
+- [KRA-81 Szkielet rdzenia, katalog etapów (M1 T2)](status/KRA-81.md)
 - [Odstępstwa od makiet](status/odstepstwa.md)
 - [Pytania do projektu](status/pytania.md)
 
