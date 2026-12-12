@@ -13,6 +13,7 @@ if git diff --quiet HEAD^ HEAD -- . \
   ':(exclude).github' \
   ':(exclude).cursor' \
   ':(exclude).claude' \
+  ':(exclude)rdzen' \
   ':(exclude)AGENTS.md' \
   ':(exclude)CLAUDE.md' \
   ':(exclude)README.md'
