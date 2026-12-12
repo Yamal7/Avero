@@ -300,3 +300,134 @@ Oscylacja: nie wykryto (żadna uwaga zamknięta w rundzie 1 nie wróciła). Brak
 
 ### Sporne punkty (tylko przy ESKALACJI)
 Nie dotyczy (status DO POPRAWY, runda 2/3).
+
+---
+
+# Runda 3
+
+## Recenzja planu: Rdzeń workflow AI (pętle wielokrotnego użytku) – runda 3
+
+Runda 3 (ostatnia runda pętli przed eskalacją) · Plan: `plan-rdzen-workflow.md` (wersja 3, 2026-12-12, T1–T39) · Brief: `brief-rdzen-workflow.md` (wersja 2, z decyzjami E3) · Poprzednia runda: `recenzja-planu-r2.md` (5 blokujących: 24–28, 1 istotna: pozostałość uwagi 4) · Kontekst repo: `repo-kontekst.md` + zrzut `repo-main/` (`Yamal7/Avero`, `main`)
+
+Status: ESKALACJA
+
+Uwagi rundy 3: 3 blokujące (29, 30, 31 – wszystkie nowe, wprowadzone zmianami v3), 0 istotnych, 0 drobnych. Zgodnie z zasadą rund 2+ nowe uwagi zgłaszane są tylko jako blokujące. Uwagi 24–28 i pozostałość uwagi 4 są zamknięte. Status ESKALACJA wynika z warunku końca: po rundzie 3 zostają uwagi blokujące. Oscylacji nie wykryto. Brak postępu też nie zachodzi.
+
+Sprawdzenie mechaniczne (skrypty `sprawdz-cykle.js` i `sprawdz-plan-v3.js` na planie v3):
+- 39 zadań, numeracja ciągła, brak cykli i brak odwołań do nieistniejących zadań;
+- pole „Wykonawca” zgodne ze słownikiem w 39/39 zadaniach;
+- wszystkie etapy ścieżek pochodzą z katalogu, a każda ścieżka z PR kończy się `odbior → przeglad-wlasciciela`;
+- w sekcji „Katalog etapów” nie ma słów „Pascal”, „Avero” ani „KRA-”;
+- pole „Etap 2 (D13)” ma 17 zadań: T6, T12, T19–T26, T28–T31, T36, T37, T39. Ta lista zgadza się z listą w D13.
+
+Sprawdzenie źródeł zewnętrznych:
+- `anthropics/claude-code-action` w wersji przypiętej w `claude-code.yml` (`d305b0f…`, v1.0.296) ma wejścia `allowed_bots` i `restrict_untrusted_prs`.
+- Komunikaty w `src/github/validation/actor.ts` są zgodne z komunikatami cytowanymi w T29 („Workflow initiated by non-human actor: … Add bot to allowed_bots list …” oraz „Actor … is in allowed_bots list, skipping human actor check”).
+- `docs/security.md` akcji potwierdza uwagę o pomocniku poświadczeń git przy ustawionym `allowed_bots`. Potwierdza też, że boty liczą się jako autorzy bez prawa zapisu w regule `restrict_untrusted_prs`.
+- Dokumentacja Linear (GitHub › Magic words) wymienia `part of` wśród słów, które nie zamykają zadania.
+
+### Checklista
+| Punkt | Wynik | Uwaga |
+| --- | --- | --- |
+| A1 ★ | spełniony (TAK) | Tabela „Pokrycie briefu i decyzji E3” jest zgodna z treścią zadań. Kryterium „drugi projekt po zmianie wyłącznie adaptera” pokrywają T1, T12 (D14), T13, T35, T38 i T39. Kryterium „te same kontrole CI dla Cursora” pokrywają T11, T12, T26 i T29. Wyzwalanie `agent:claude` od aplikacji jest w T29 (`allowed_bots`). |
+| A2 ★ | spełniony (TAK) | T1–T39 mieszczą się w zakresie briefu i decyzji E3. „Poza zakresem” wyłącza funkcje pilotów, model-recenzenta designu i zmiany `linear-plan-sync`. |
+| A3 ★ | spełniony (TAK) | W planie nie ma symlinków ani submodułów, oceny liczbowej, `.cursor/rules/`, recenzenta z prawem edycji (D10-C odrzucone) ani nowych stałych agentów. Dystrybucja idzie przez Copier zamiast własnej synchronizacji. |
+| A4 ★ | spełniony (TAK) | E3.1–E3.9 mają pokrycie. Pytania W5 i W6 z rundy 2 przeniesiono do D13 i D14 z wariantami i propozycjami. |
+| B1 ★ | niespełniony (NIE) | 29 – kryterium T12 jest wewnętrznie sprzeczne (neutralność plików z manifestu wobec kopii z podstawionym kluczem zespołu), a kontrola „Rdzeń” byłaby czerwona na każdym PR. 30 – przebieg kontrolny z etapu 2 T29 jest nieosiągalny przy warunku `if` joba zapisanym w tym samym zadaniu. |
+| B2 | spełniony (TAK) | Każde zadanie z PR to jeden PR (z poprawkami etapu 2 w tym samym zadaniu). T12 jest największym zadaniem planu, ale ma jeden spójny zakres: przeniesienie i neutralizację plików rdzenia. |
+| B3 ★ | spełniony (TAK) | Wszystkie ścieżki używają etapów z katalogu. Każda ścieżka z PR agenta kończy się `odbior → przeglad-wlasciciela`. T28 (UI) ma `recenzja-designu` przed `odbior`. |
+| B4 ★ | niespełniony (NIE) | 31 – kryterium T28 wymaga kontroli „Rdzeń” (T13), a T28 zależy wyłącznie od T11. Cykli brak. |
+| B5 | spełniony (TAK) | Sekwencyjność jest oznaczona dla adaptera, `AGENTS.md`, procedur, `planowanie.yml` (T19–T24), `claude-code.yml` (T12, T26, T29) i `docs/AGENCI.md` (T26, T27). |
+| C1 ★ | spełniony (TAK) | Najbardziej ryzykowne założenie (odróżnienie `actor=app` od właściciela) weryfikują T5 i T6 w F0. Wynik trafia do punktu (e) bramy T9, a wynik negatywny oznacza brak startu F1. |
+| C2 | spełniony (TAK) | Pre-mortem ma 5 przyczyn porażki i każda ma odpowiedź w zadaniach. Tabela ryzyk ma nowe wiersze dla uwag 24–27. |
+| C3 | spełniony (TAK) | D1–D14 mają warianty i propozycje. Nowe narzędzie `actionlint` jest częścią D13 do akceptacji. |
+| D1 | spełniony (TAK) | M1 daje na `main` adapter, katalog etapów z regułą D13, `proces-realizacji.md` i prototyp autora bramy. M2 daje przejście pilota F0. |
+| D2 | spełniony (TAK) | Testy są w kryteriach zadań kodowych (etap 1). Przebieg na żywo (etap 2) jest częścią tego samego zadania, a nie osobnym etapem na końcu. |
+| D3 ★ | spełniony (TAK) | Nowe narzędzia są nazwane w założeniu 6: Cursor CLI, Copier, `actions/create-github-app-token` i `actionlint` (D13). Wejścia `allowed_bots` i `restrict_untrusted_prs` istnieją w przypiętej wersji akcji. Sekrety i zmienne zakładają T5, T11 i T38. |
+
+Wynik: 13 × TAK, 2 × NIE (B1 ★, B4 ★).
+
+### Uwagi z poprzedniej rundy (runda 2+)
+Statusy: ZAMKNIĘTA = Rozwiązana, CZĘŚCIOWO = Częściowo, OTWARTA = Nierozwiązana.
+
+| Nr | Status | Komentarz |
+| --- | --- | --- |
+| 24 (B) Wymagana kontrola „Rdzeń” z filtrem ścieżek | ZAMKNIĘTA | T13: `rdzen.yml` działa na każdym `pull_request` do `main`, bez `paths` i `paths-ignore` i bez `if` na jobie. Kontrole potrzebują tylko Node 22. Test na treści pliku pilnuje braku `paths`. Przebieg na PR zmieniającym wyłącznie `docs/PLAN.md` jest w kryterium. T15 wymaga dowodu na PR `bot/linear-plan-sync` (auto-merge bez obejścia administratora) i na PR zmieniającym tylko `src/`. T14 i D9 odsyłają do T13. Nowy problem z treścią tej kontroli opisuje uwaga 29. |
+| 25 (B) `claude-code-action` odrzuca `labeled` od aplikacji | ZAMKNIĘTA | Rozwiązanie w T29: (1) warunek `if` przyjmuje login aplikacji; (2) `allowed_bots: ${{ vars.ORKIESTRATOR_APP_LOGIN }}` z jawnym loginem, nigdy `*`; (3) zasada „brak `git push`/`fetch` po akcji”, zgodna z `docs/security.md` akcji, a istniejący `git fetch origin main` jest przed akcją; (4) `claude-limit-signal.mjs` rozpoznaje `blad=autoryzacja-aktora` z `limit=false`, a test jednostkowy używa komunikatu akcji. Etap 2 wymaga przejścia kroku akcji i PR z zielonymi kontrolami. Obsługa `restrict_untrusted_prs` dla issue z autorem-botem jest opisana. Według `docs/security.md` boty liczą się jako autorzy bez prawa zapisu, więc blokada poleceń wystąpi na pewno, a nie tylko „jeśli log pokaże”. T29 przewiduje na nią reakcję. Nowy problem z przebiegiem kontrolnym opisuje uwaga 30. |
+| 26 (B) Kryteria „na żywo” przed scaleniem | ZAMKNIĘTA | Reguła D13 jest w katalogu etapów (T2) i w `proces-realizacji.md` (T3). Etap 1 to testy, `actionlint`, przełącznik `RDZEN_*` wyłączony domyślnie i `Part of` zamiast `Closes` (obsługa w `pr-body-check.mjs` od T6). Etap 2 to przebieg z `main` i link w komentarzu zadania. Pole „Etap 2 (D13)” mają T6, T12, T19–T26, T28–T31, T36, T37 i T39. T24 mapuje je na `etap-2-main`, a T29 przekazuje regułę do treści issue. T13 i T27 słusznie nie podlegają D13, bo `pull_request` uruchamia nowy plik z gałęzi PR. Zastrzeżenie niezweryfikowane (bez wpływu na status): dokumentacja Linear mówi, że gałąź z identyfikatorem zadania (np. `kra-34-…`) automatycznie linkuje PR. Dokumentacja nie określa, czy niezamykające `Part of` w opisie wyłącza wtedy zmianę statusu przy scaleniu (do odłączenia służy `skip`/`ignore <ID>`). Warto to potwierdzić na PR T6 w etapie 2. |
+| 27 (B) Rdzeń niesamowystarczalny i nieneutralny | ZAMKNIĘTA | (1) T12 przenosi `claude-labels`, `claude-dispatch`, `claude-limit`, `claude-limit-signal`, `agent-labels`, `apply-agent-labels` i `pr-body-check` do `rdzen/skrypty/`, razem z subagentami i szablonem PR. Powstaje manifest ośmiu workflowów i `sprawdz-odwolania.mjs`. T35 sprawdza `copier copy` w pustym repozytorium bez trybu pomijania, a T39 sprawdza odwołania w drugim projekcie. (2) T1 dodaje klucze `galaz_zadania_prefiks`, `plik_promptu_wykonawcy`, `menedzer_pakietow` i `polecenia_weryfikacji`. T12 wprowadza krok „Parametry z adaptera” w `claude-code.yml`, a T26 nie wpisuje już `kra-` na sztywno. (3) Katalog etapów nie zawiera słów z listy zakazanych (potwierdzone skryptem), a T2 wymaga neutralności `katalog.md` testem. Skutek uboczny sposobu podstawiania w kopiach opisuje uwaga 29. |
+| 28 (B) Kryterium T21 zależne od T25 | ZAMKNIĘTA | Kryterium T21 sprawdza tylko kontrakt workflowu: marker, ręczne `raport-recenzji` z syntetycznym raportem, zapis przez aplikację, odrzucenie złego wejścia i limit czasu. Rutyna Grok Bota i test end-to-end są tylko w T25, które zależy od T20–T23. T26 sam nakłada `agent:cursor` wejściem `etykieta_testowa`, bez czekania na T29. Ponowny przegląd kryteriów pod kątem wyników zadań późniejszych pominął T28 – uwaga 31. |
+| 4 (I) pozostałość: pole „Wykonawca” | ZAMKNIĘTA | Słownik wykonawców w katalogu etapów (T2) ma cztery etykiety, format z `· wspólnie z:` i mapowanie „główna → jedna etykieta, współwykonawcy → linia w opisie”. T24 waliduje pole ściśle według słownika czytanego z `rdzen/etapy/katalog.md` i ma osobne przypadki testowe dla imienia, braku prefiksu, dopisku w nawiasie, dwóch etykiet głównych, braku pola i nieznanego etapu (błąd i zero utworzonych zadań). Skrypt potwierdza zgodność wszystkich 39 zadań. |
+
+Oscylacja: nie wykryto. Żadna uwaga zamknięta w rundach 1–2 nie wróciła, a planista nie cofnął zmian żądanych przez recenzenta. Brak postępu: nie. Wszystkie uwagi blokujące z rundy 2 są zamknięte, a uwagi 29–31 są nowe.
+
+### Nowe uwagi
+
+#### 29. Kontrola neutralności obejmuje kopie z podstawionym kluczem zespołu, więc „Rdzeń” jest czerwony na każdym PR – Blokująca
+- Punkt checklisty: B1 ★ (kryterium T12 wewnętrznie sprzeczne). Plan prowadzi też do złego produktu: po T15 wymagana kontrola „Rdzeń” blokuje scalanie wszystkich PR, czyli ten sam skutek co w uwadze 24.
+- Miejsce w planie: T12 (c) („źródła neutralne z miejscami podstawienia … `{{ zespol_klucz }}`”), T12 (e) („`rdzen/manifest.json` — lista plików rdzenia poza `rdzen/` (…; kopie z `rozloz.mjs`) i mapa podstawień”), opis T12 („`tests/rdzen-neutralnosc.test.ts` obejmuje teraz także istniejące pliki z manifestu”), kryterium T12 („podstawienie z manifestu daje w kopii `.github/pull_request_template.md` wartość `zespol_linear.klucz` z adaptera” oraz „`tests/rdzen-neutralnosc.test.ts` przechodzi na `rdzen/` i na plikach z manifestu”), T13 (`sprawdz-neutralnosc.mjs` „dla `rdzen/` i plików z manifestu”, test „porażka … w pliku z manifestu”), T1 (`zakazane_w_rdzeniu` zawiera „KRA-”), T35 (1) (manifest obejmuje „subagenci, szablon PR”), T36.
+- Problem: szablon PR w repo (`.github/pull_request_template.md`) zaczyna się od `Closes KRA-`. Subagenci odwołują się do `KRA-<nr>`: `.claude/agents/wykonawca.md` w liniach 3, 8, 19 i 21, `reviewer.md` w linii 28, `odbior.md` w linii 8. Po neutralizacji z T12 źródła mają `{{ zespol_klucz }}-…`, a `rozloz.mjs` podstawia w kopiach wartość z adaptera Avero, więc kopie znów zawierają „KRA-”. Te kopie należą do manifestu, a test neutralności (T12) i `sprawdz-neutralnosc.mjs` (T13) sprawdzają pliki z manifestu bez rozróżniania wielkości liter. W efekcie:
+  1. T12 nie da się zamknąć, bo dwa punkty jego kryterium wykluczają się nawzajem.
+  2. Jeśli wykonawca zrobi to dosłownie, „Rdzeń” jest czerwony w Avero na każdym PR. Po T15, gdzie „Rdzeń” jest kontrolą wymaganą, nie da się scalić żadnego PR (w tym PR pilota i `bot/linear-plan-sync`).
+  3. Ten sam stan wraca po T36, gdy pliki pochodzą z Copiera z odpowiedziami Avero.
+
+  Kryterium T35 (2) omija problem tylko dlatego, że używa adaptera przykładowego.
+- Czego oczekuje się od poprawki: kontrola neutralności sprawdza źródła w `rdzen/` i pliki kopiowane dosłownie (workflowy z manifestu). Kopii z podstawieniami (`.github/pull_request_template.md`, `.claude/agents/*.md` i każdego pliku z wpisem w mapie podstawień) nie sprawdza, bo ich zgodność ze źródłem pilnuje `rozloz.mjs --check` (do T36) i `copier update --pretend` (od T36). Kryteria T12 i T13 dostają przypadek testowy: kopia z „KRA-” pochodzącym z podstawienia nie powoduje porażki, a to samo słowo wpisane w źródło w `rdzen/` powoduje porażkę.
+
+#### 30. Przebieg kontrolny „z pustym `allowed_bots`” w etapie 2 T29 jest nieosiągalny – Blokująca
+- Punkt checklisty: B1 ★ (kryterium nieosiągalne, więc zadania nie da się zamknąć według reguły D13).
+- Miejsce w planie: T29, zmiany w `claude-code.yml` (1) i (2) („warunek `if` przyjmuje `issues.labeled` z `agent:claude` także od `vars.ORKIESTRATOR_APP_LOGIN`”; „`allowed_bots: ${{ vars.ORKIESTRATOR_APP_LOGIN }}`”; „krok przed akcją kończy job błędem, gdy zmienna jest pusta albo zawiera `*` lub przecinek”) oraz etap 2 kryterium („jednorazowy przebieg kontrolny z pustym `allowed_bots` (zmienna testowa ustawiona przez właściciela tylko na czas testu, potem przywrócona) kończy się na kroku walidacji albo błędem aktora i ustawia `blad=autoryzacja-aktora`”), pole „Etap 2 (D13)” T29 („przebieg kontrolny bez `allowed_bots`”).
+- Problem: `allowed_bots` i warunek joba czytają tę samą zmienną `ORKIESTRATOR_APP_LOGIN`. Opróżnienie jej (albo dowolna inna zmiana, np. `*`) sprawia, że porównanie `github.event.sender.login == vars.ORKIESTRATOR_APP_LOGIN` daje fałsz. Job `claude` jest wtedy pominięty (`skipped`) i nie dochodzi ani do kroku walidacji, ani do akcji. Nie powstaje błąd aktora, `blad=autoryzacja-aktora` nie zostaje ustawione, a kryterium etapu 2 nie może być spełnione. Krok walidacji przy tym projekcie zadziała tylko w przebiegach od użytkownika (`@claude`, etykieta od człowieka), a nie w ścieżce aplikacji, którą miał sprawdzać. Sama właściwość bezpieczeństwa („błąd aktora ≠ limit”) jest już sprawdzona deterministycznie w etapie 1 testem `claude-limit-signal` z dokładnym komunikatem akcji.
+- Czego oczekuje się od poprawki: usunąć z etapu 2 T29 przebieg kontrolny z pustym `allowed_bots`, albo zastąpić go wykonalnym. Dowodem rozróżnienia zostaje test jednostkowy z etapu 1 i test na treści workflowu: `limit` pochodzi wyłącznie z `claude-limit-signal.mjs`, a krok walidacji odrzuca pustą wartość i `*`. Do kryterium etapu 2 dopisać jedno zdanie: przy pustej lub błędnej zmiennej job `claude` dla etykiety od aplikacji jest pomijany, więc fallback z T26 nie startuje, bo `needs.claude.outputs.limit` jest puste.
+
+#### 31. T28 wymaga kontroli „Rdzeń”, ale nie zależy od T13 – Blokująca
+- Punkt checklisty: B4 ★ („Zależności są zapisane”).
+- Miejsce w planie: T28 – kryterium etapu 1 („walidacja `actionlint` i „Rdzeń” zielone”), „Zależy od: T11”. Historia zmian rundy 2 → v3, uwaga 28 („ponowny przegląd kryteriów pod kątem wyników zadań późniejszych”).
+- Problem: kontrolę „Rdzeń” (`rdzen.yml`) tworzy T13. T28 zależy tylko od T11 (T11 → T10 → T9), więc w kolejności z planu może wystartować równolegle z T12 i T13 albo przed nimi. Wtedy na PR T28 nie ma kontroli „Rdzeń”, a kryterium etapu 1 jest niespełnione do czasu scalenia T13. Takiej zależności nie wykryje ani skrypt cykli, ani parser E8 (T24), bo nie jest zapisana, a `realizacja.yml` (T29) uzna zadanie za gotowe zbyt wcześnie. W v2 kryterium T28 nie wymagało „Rdzeń”, więc lukę wprowadziła wersja 3. Pozostałe zadania z „Rdzeń” w kryterium (T17–T27, T29–T31, T36) zależą od T13 bezpośrednio albo przez T17 lub T18.
+- Czego oczekuje się od poprawki: w T28 zmienić „Zależy od” na „T11, T13”, albo usunąć „Rdzeń” z kryterium etapu 1 T28 i zostawić samo `actionlint` uruchomione lokalnie, jak w T6.
+
+### Sporne punkty (tylko przy ESKALACJI)
+
+Wszystkie trzy punkty to nowe uwagi z rundy 3, a nie spór, który powtarza się między rundami. Każda poprawka zmienia jedno lub dwa zdania planu. Proponowany tryb: Pascal przy akceptacji planu (E7) potwierdza trzy poprawki jako erratę do v3. Planista nanosi je bez kolejnej pętli recenzji, a orkiestrator sprawdza naniesienie skryptem i `diff`.
+
+1. Uwaga 29 – neutralność kopii z podstawieniami (T12, T13)
+   - Planista (treść v3): `tests/rdzen-neutralnosc.test.ts` i `sprawdz-neutralnosc.mjs` obejmują `rdzen/` i „istniejące pliki z manifestu”, a manifest obejmuje kopie z `rozloz.mjs` z podstawionym `zespol_linear.klucz`.
+   - Recenzent: kopie z podstawieniem zawierają „KRA-” z listy zakazanych, więc kryterium T12 jest sprzeczne, a wymagana kontrola „Rdzeń” po T15 zablokuje każdy PR.
+   - Propozycja rozstrzygnięcia: neutralność sprawdzana na źródłach w `rdzen/` i na workflowach kopiowanych dosłownie. Kopie z podstawieniami są wyłączone z tej kontroli i pilnowane przez `rozloz.mjs --check` (a od T36 przez `copier update --pretend`). Do T12 i T13 dochodzi przypadek testowy „KRA- z podstawienia w kopii → zgoda; KRA- w źródle → porażka”. (dlaczego: źródło jest jedynym miejscem, gdzie może przeciec treść projektowa, a wartości z adaptera w kopiach są zamierzone)
+
+2. Uwaga 30 – przebieg kontrolny bez `allowed_bots` (T29)
+   - Planista (treść v3): etap 2 obejmuje przebieg z pustym `allowed_bots`, który ma się zakończyć na kroku walidacji albo błędem aktora z `blad=autoryzacja-aktora`.
+   - Recenzent: ta sama zmienna steruje warunkiem `if` joba, więc przy pustej wartości job `claude` jest pomijany i kryterium jest nieosiągalne.
+   - Propozycja rozstrzygnięcia: usunąć przebieg kontrolny z etapu 2. Dowodem zostaje test jednostkowy `claude-limit-signal` z komunikatem akcji i test na treści `claude-code.yml` z etapu 1. Do kryterium dopisać, że przy pustej lub błędnej zmiennej job `claude` dla etykiety od aplikacji jest pomijany i fallback nie startuje. (dlaczego: właściwość „błąd aktora ≠ limit” jest już sprawdzona deterministycznie, a przebiegu na żywo nie da się wywołać bez osobnej, sztucznej zmiennej w produkcyjnym workflowie)
+
+3. Uwaga 31 – brakująca zależność T28 → T13
+   - Planista (treść v3): T28 „Zależy od: T11”, a kryterium etapu 1 wymaga zielonej kontroli „Rdzeń”.
+   - Recenzent: „Rdzeń” powstaje w T13, więc zależność musi być zapisana, inaczej harmonogram (i `realizacja.yml`) uzna T28 za gotowe przed T13.
+   - Propozycja rozstrzygnięcia: T28 „Zależy od: T11, T13”. (dlaczego: zachowuje jednolite kryterium „Rdzeń zielone” we wszystkich zadaniach F1 i nie wydłuża ścieżki krytycznej, bo T13 kończy się przed T26–T29)
+
+### Decyzje do akceptacji przez Pascala (kontrola Reguły 9)
+
+Wszystkie decyzje D1–D14 i pytania P1–P4 w planie v3 mają warianty albo przyjęte założenie, konkretną propozycję i uzasadnienie (sekcje „Decyzje do akceptacji” i „Otwarte pytania”). Lista jest kompletna. Pytania W5 i W6 z rundy 2 stały się D13 i D14.
+
+| Nr | Propozycja z planu |
+| --- | --- |
+| D1 | A – źródła w `rdzen/`, kopie przez `rozloz.mjs --check` |
+| D2 | A – `docs/adapter-rdzenia.json` |
+| D3 | A – `schedule` + `workflow_dispatch` (częstotliwość z P4) |
+| D4 | A – recenzja CI informacyjna w F1 |
+| D5 | tak – `Yamal7/rdzen-workflow`, prywatne, dostęp przez aplikację „orkiestrator” |
+| D6 | według T10: limit wydatków → `CURSOR_FALLBACK=on`, bez limitu → `off` |
+| D7 | Grok Bot od F1 nie zmienia etykiet stanu ani K1–K3 |
+| D8 | A – recenzent CI z puli Cursora według rodziny autora |
+| D9 | A – wąski zakres `CODEOWNERS`, „Rdzeń” jako wymagana kontrola |
+| D10 | A – sygnał z markerem, raport przez `workflow_dispatch`, zapis przez workflow |
+| D11 | A – aplikacja GitHub „orkiestrator”, `allowed_bots` z jawnym loginem |
+| D12 | A – job Cursor CLI dla `agent:cursor` |
+| D13 | A – dwuetapowe kryterium (etap 1 przed scaleniem, etap 2 z `main`) |
+| D14 | A – zależne pliki w rdzeniu od F1, parametry projektu w adapterze |
+| P1 | najmniejsza funkcja web z UI, bez migracji RLS, dwóch kandydatów od orkiestratora |
+| P2 | sesje ze zdarzeń właściciela (≤ 15 min, +5 min), „obsługa pilota” osobno |
+| P3 | następna funkcja web według kryteriów P1, wskazana na bramie T9 |
+| P4 | co 15 min w godz. 6–22, poza nimi co godzinę |
+
+Do tej listy dochodzą trzy punkty sporne powyżej (uwagi 29–31), każdy z propozycją rozstrzygnięcia.
