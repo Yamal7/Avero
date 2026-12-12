@@ -2,12 +2,11 @@
   "wersja_rdzenia": "0.1.0",
   "uwagi": [
     "Jednostka limit_czasu_etapu i limit_czasu_recenzji: minuty. Klucz uwagi jest spoza specyfikacji; narzędzia go ignorują.",
-    "Do uzupełnienia: wlasciciel.linear_id i zespol_linear.id (identyfikatorów Linear nie ma w repozytorium, nie zgadujemy).",
     "Do uzupełnienia po T10: wykonawca_fallback.*.model (model Claude dostępny w Cursorze).",
     "pula_cursora: Grok 4.6 i Grok 4.5 wchodzą do puli (docs/AGENCI.md), ale ich identyfikatorów nie ma w repozytorium; dopisać po T10."
   ],
-  "wlasciciel": { "imie": "Pascal", "github": "Yamal7", "linear_id": null },
-  "zespol_linear": { "klucz": "KRA", "id": null },
+  "wlasciciel": { "imie": "Pascal", "github": "Yamal7", "linear_id": "35213661-abc6-44d1-a585-cfbc3f8b97e2" },
+  "zespol_linear": { "klucz": "KRA", "id": "f0faa3b6-4f2a-4d20-b15b-402fa16ba612" },
   "katalog_planow": "docs/plany/",
   "galaz_planowania_prefiks": "plan/",
   "galaz_zadania_prefiks": "kra-",

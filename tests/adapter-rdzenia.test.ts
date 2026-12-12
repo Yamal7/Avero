@@ -5,8 +5,8 @@ const czytaj = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 
 type Komorka = { narzedzie: string; tryb: string; model: string | null; rodzina: string };
 type Rola = Record<string, Komorka | 'czeka'>;
 type Adapter = {
-  wlasciciel: { imie: string; github: string };
-  zespol_linear: { klucz: string };
+  wlasciciel: { imie: string; github: string; linear_id: string };
+  zespol_linear: { klucz: string; id: string };
   role_modele: Record<string, Rola> & { recenzent_kodu_ci: Record<string, Rola> };
   zakazane_w_rdzeniu: string[];
   polecenia_weryfikacji: Record<string, string>;
@@ -35,6 +35,12 @@ describe('adapter rdzenia', () => {
     expect(adapter.trudnosc_domyslna).toBe('srednia');
     expect(adapter.limit_czasu_recenzji).toBeGreaterThan(0);
     expect(adapter.skille_fazy_czatu).toContain('przygotuj-brief');
+  });
+
+  it('identyfikatory Linear właściciela i zespołu to niepuste UUID', () => {
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    expect(adapter.wlasciciel.linear_id).toMatch(uuid);
+    expect(adapter.zespol_linear.id).toMatch(uuid);
   });
 
   it('role_modele: każda rola ma trzy poziomy trudności', () => {
