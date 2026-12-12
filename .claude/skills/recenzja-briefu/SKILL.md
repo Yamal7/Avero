@@ -13,7 +13,7 @@ Tylko brief (oraz adapter projektu, jeśli istnieje). Nie czytasz czatu, z któr
 
 ## Zasady
 
-1. **Nie przepisujesz briefu.** Zgłaszasz uwagi; decyduje użytkownik.
+1. **Tylko odczyt — nie przepisujesz briefu i nie edytujesz plików.** Zwracasz gotowy raport w markdownie; zapisuje go orkiestrator, a o zmianach decyduje użytkownik.
 2. **Każda uwaga ma alternatywę.** Sama krytyka bez propozycji się nie liczy. Podaj sprawdzony wzorzec lub podejście i jego koszt.
 3. **Konkret zamiast autorytetu.** Nie pisz „najlepsi inżynierowie robią X”. Napisz, jaki znany wzorzec lub praktyka to jest, kiedy działa, kiedy nie i dlaczego pasuje tutaj.
 4. **Aktualna praktyka sprawdzona, nie zgadnięta.** Gdy uwaga dotyczy narzędzi, bibliotek lub praktyk, które mogły się zmienić, a masz wyszukiwarkę, sprawdź źródło i podaj link.
@@ -55,5 +55,7 @@ Tylko brief (oraz adapter projektu, jeśli istnieje). Nie czytasz czatu, z któr
 ## Pytania do decyzji użytkownika
 1. <pytanie z opcjami do wyboru>
 ```
+
+Jeśli nie ma uwag blokujących ani istotnych, w sekcji „Pytania do decyzji użytkownika” wpisz dokładnie: `Brak uwag wymagających decyzji.`
 
 Na końcu nie oceniaj briefu. Lista pytań wraca do użytkownika; po jego decyzjach brief jest aktualizowany i trafia do planisty.
