@@ -1,0 +1,30 @@
+# Kontrola rdzenia na każdym pull requeście do main (typy domyślne) i przy ręcznym uruchomieniu.
+# Bez filtra ścieżek i bez warunku na jobie: status jest zawsze, także gdy PR nie rusza rdzenia.
+# Gałęzie cursor/** są tu, żeby PR dowodowy oparty o gałąź zadania też dostał ten status,
+# zanim plik jest na main.
+name: Rdzeń
+
+on:
+  pull_request:
+    branches: [main, 'cursor/**']
+  workflow_dispatch:
+
+concurrency:
+  group: rdzen-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  rdzen:
+    name: Rdzeń
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Kontrole rdzenia
+        run: node rdzen/skrypty/sprawdz.mjs

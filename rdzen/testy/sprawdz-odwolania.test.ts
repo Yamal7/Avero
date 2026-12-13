@@ -9,7 +9,7 @@ describe('odwołania workflowów', () => {
     const wynik = sprawdz(root);
     expect(wynik.kod).toBe(0);
     expect(wynik.braki).toEqual([]);
-    expect(wynik.ostrzezenia.join('\n')).toMatch(/rdzen\.yml/);
+    expect(wynik.ostrzezenia.join('\n')).not.toMatch(/rdzen\.yml/);
     expect(wynik.ostrzezenia.join('\n')).toMatch(/planowanie\.yml/);
   });
 
