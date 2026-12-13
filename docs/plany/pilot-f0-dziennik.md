@@ -5,7 +5,7 @@ Brief funkcji: [KRA-119](https://linear.app/kranz/issue/KRA-119/brief-kolumna-za
 Funkcja źródłowa: [KRA-75](https://linear.app/kranz/issue/KRA-75/listy-m04-kolumna-zaznaczania-grupowanie-po-kategorii-warstwy-na).
 Gałąź planowania: `plan/kolumna-zaznaczania-na-listach`.
 
-Dziennik prowadzi orkiestrator według T7. Każdy etap E1–E8 dostaje wpis: znacznik czasu, rola, model, liczba rund, odstępstwa od procedury oraz zdarzenia Pascala w kategorii „decyzja/brama” albo „obsługa pilota”. Wpisy E6–E8 powstaną przy wykonaniu tych etapów.
+Dziennik prowadzi orkiestrator według T7. Każdy etap E1–E8 dostaje wpis: znacznik czasu, rola, model, liczba rund, odstępstwa od procedury oraz zdarzenia Pascala w kategorii „decyzja/brama” albo „obsługa pilota”. Wpisy E7–E8 powstaną przy wykonaniu tych etapów. E5 i E6 dostaną kolejne wpisy przy rundzie poprawek.
 
 ## E1 — Sprawdzenie briefu
 
@@ -72,7 +72,17 @@ Pascal uruchomił planistę lokalnie. Planista wykrył na lokalnej maszynie niez
 
 ## E6 — Pętla recenzji planu
 
-brak wpisu — etap niewykonany.
+### Runda 1/3
+
+- Czas: 2026-12-13 14:21 CET
+- Rola: recenzent planu, sesja Cursor tylko do odczytu
+- Model: niepodany w zapisie wyniku
+- Rundy: 1/3
+- Zdarzenia Pascala: brak. Rozmowa o limicie puli jest we wnioskach pod T9, nie w tej rundzie.
+
+Status: `DO POPRAWY` (2 blokujące, 2 istotne, 2 drobne). Recenzent w Cursorze skompilował `tailwindcss@4.3.5` na `src/app/tailwind.css` i złapał m.in. `@media (width < 761px)` zamiast `max-width`, brak powiązania decyzji (a)/(b) z kryterium T1, współdzielenie `checkBox(on)` przez `toolbar.tsx` i `person-categories.tsx` oraz fakt, że szkic z `table.tsx` i `docs/status/KRA-75.md` był tylko lokalny na maszynie Pascala (nie ma go na gałęzi planowania). Raport: `docs/plany/recenzja-planu-kolumna-zaznaczania-na-listach-r1.md`.
+
+Etykieta stanu zostaje `plan-w-toku`. Przejście do E5 (runda poprawek, wersja 2).
 
 ## E7 — Raport do akceptacji
 
@@ -81,3 +91,7 @@ brak wpisu — etap niewykonany.
 ## E8 — Tworzenie zadań
 
 brak wpisu — etap niewykonany.
+
+## Wnioski pod retrospektywę T9
+
+- **Limit puli Grok/Cursor vs Claude** (z rozmowy z właścicielem): w docelowej automatyzacji F1/F2 pętlę orkiestracji (zapisy plików, licznik rund, wywołania) powinien prowadzić skrypt w GitHub Actions (0 tokenów z puli Grok/Cursor), a przy błędzie limitu/quota `cursor-cli` skrypt workflow powinien mieć automatyczny fallback recenzenta na świeżą sesję `claude-code` (`tylko-odczyt`) z adnotacją w raporcie, żeby wyczerpanie jednej puli nie zatrzymywało projektu.
