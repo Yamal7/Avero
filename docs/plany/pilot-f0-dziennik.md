@@ -136,6 +136,24 @@ Na [KRA-119](https://linear.app/kranz/issue/KRA-119/brief-kolumna-zaznaczania-na
 1. **Decyzja/brama:** E0 — wybór Kandydata A; E3 — zatwierdzenie 3 propozycji recenzji briefu oraz dopisania `pnpm verify:fast` / `pnpm verify`; E7 — zatwierdzenie planu v2 i wariantu (a) (`group-has-focus-visible/head:opacity-100`).
 2. **Obsługa pilota** (kroki fizycznie ręczne w F0): lokalne uruchomienie planisty Claude (`claude -p --permission-mode plan`) w E5, runda 1 i runda 2; zdjęcie statusu szkicu na PR #99.
 
+## Realizacja (T8 — KRA-86)
+
+Zadanie: [KRA-86](https://linear.app/kranz/issue/KRA-86/t8-pilot-f0-realizacja-zadan-pilota-wedlug-proces-realizacjimd). Zadania z T7 idą procesem realizacji bez zmian w automatyzacji. Każdy PR pilota ma wiersz: wykonawca, model, rundy recenzji, próby CI, commity Pascala, recenzje Pascala z żądaniem zmian oraz zdarzenia Pascala w kategoriach „decyzja/brama” i „obsługa pilota”.
+
+### PR #102 — [KRA-121](https://linear.app/kranz/issue/KRA-121/t1-widocznosc-pola-zaznaczania-we-wspolnej-tabeli-list)
+
+- PR: [#102](https://github.com/Yamal7/Avero/pull/102) (otwarty 2026-12-13 15:03 CET, scalony 2026-12-13 18:25 CET przez `Yamal7`)
+- Zadanie: [KRA-121](https://linear.app/kranz/issue/KRA-121/t1-widocznosc-pola-zaznaczania-we-wspolnej-tabeli-list) — „T1 – Widoczność pola zaznaczania we wspólnej tabeli list”, wariant (a)
+- Commit scalenia: `e18bc54b46f97eb4bdd6bb4c05c0ef01940af0b2`
+- Wykonawca: `agent:claude` (GitHub Actions `claude-code.yml`, Issue `#101`, przebieg `49118071515`)
+- Model: `sonnet`
+- Rundy recenzji: 1 (wewnętrzna recenzja w sesji Claude bez uwag krytycznych; werdykt `odbior`: `DO_AKCEPTACJI`; brak niezależnej recenzji Cursor)
+- Próby CI: 1 (7/7 checków zielone za pierwszym razem: Aplikacja, Baza danych, Jasny i ciemny, Opis PR, Etykiety, Gitleaks, Vercel Preview Comments; `pnpm verify:fast` 977/977 testów; pełne `pnpm verify` nie uruchamiane lokalnie z powodu braku lokalnego Supabase)
+- Commity Pascala: 0
+- Recenzje Pascala z żądaniem zmian: 0
+- Zdarzenia Pascala — decyzja/brama: odbiór na ekranie (tytuł `[do akceptacji]`) i scalenie PR #102 przez `Yamal7` o 18:25 CET (oraz zamknięcie [KRA-121](https://linear.app/kranz/issue/KRA-121/t1-widocznosc-pola-zaznaczania-we-wspolnej-tabeli-list) i [KRA-119](https://linear.app/kranz/issue/KRA-119/brief-kolumna-zaznaczania-na-listach-jak-w-linear); [KRA-75](https://linear.app/kranz/issue/KRA-75/listy-m04-kolumna-zaznaczania-grupowanie-po-kategorii-warstwy-na) pozostało otwarte)
+- Zdarzenia Pascala — obsługa pilota: 0 (brak interwencji technicznych)
+
 ## Wnioski pod retrospektywę T9
 
 - **Limit puli Grok/Cursor vs Claude** (z rozmowy z właścicielem): w docelowej automatyzacji F1/F2 pętlę orkiestracji (zapisy plików, licznik rund, wywołania) powinien prowadzić skrypt w GitHub Actions (0 tokenów z puli Grok/Cursor), a przy błędzie limitu/quota `cursor-cli` skrypt workflow powinien mieć automatyczny fallback recenzenta na świeżą sesję `claude-code` (`tylko-odczyt`) z adnotacją w raporcie, żeby wyczerpanie jednej puli nie zatrzymywało projektu.
