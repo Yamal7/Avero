@@ -44,9 +44,8 @@ describe('adapter rdzenia', () => {
     expect(adapter.zespol_linear.id).toMatch(uuid);
   });
 
-  it('aktor aplikacji jest pusty do potwierdzenia w etapie 2', () => {
-    // Po etapie 2 wstaw tu UUID z viewer.id i zaktualizuj asercję. Do tego czasu null → nierozstrzygalny.
-    expect(adapter.aktor_aplikacji).toEqual({ linear_id: null });
+  it('aktor aplikacji ma identyfikator potwierdzony przez viewer.id', () => {
+    expect(adapter.aktor_aplikacji).toEqual({ linear_id: 'b9fcb85f-3168-410a-997a-55b689f3f95d' });
   });
 
   it('role_modele: każda rola ma trzy poziomy trudności', () => {

@@ -4,10 +4,10 @@
     "Jednostka limit_czasu_etapu i limit_czasu_recenzji: minuty. Klucz uwagi jest spoza specyfikacji; narzędzia go ignorują.",
     "Do uzupełnienia po T10: wykonawca_fallback.*.model (model Claude dostępny w Cursorze).",
     "pula_cursora: Grok 4.6 i Grok 4.5 wchodzą do puli (docs/AGENCI.md), ale ich identyfikatorów nie ma w repozytorium; dopisać po T10.",
-    "aktor_aplikacji.linear_id zostaje null do potwierdzenia w etapie 2 T6. Wartość to identyfikator z viewer.id tokenem aplikacji (actor=app), nie identyfikator aplikacji OAuth."
+    "aktor_aplikacji.linear_id to viewer.id tokenu aplikacji (actor=app) z przebiegu odczytu na KRA-118, nie identyfikator aplikacji OAuth."
   ],
   "wlasciciel": { "imie": "Pascal", "github": "Yamal7", "linear_id": "35213661-abc6-44d1-a585-cfbc3f8b97e2" },
-  "aktor_aplikacji": { "linear_id": null },
+  "aktor_aplikacji": { "linear_id": "b9fcb85f-3168-410a-997a-55b689f3f95d" },
   "zespol_linear": { "klucz": "KRA", "id": "f0faa3b6-4f2a-4d20-b15b-402fa16ba612" },
   "katalog_planow": "docs/plany/",
   "galaz_planowania_prefiks": "plan/",
