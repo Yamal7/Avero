@@ -1,3 +1,4 @@
+<!-- plik generowany z `rdzen/procedury/proces-realizacji.md`, nie edytuj -->
 # Proces: realizacja (od zadań do scalonego PR)
 
 Instrukcja dla orkiestratora (agent zarządzający kolejką, GitHub Actions lub główna sesja agenta kodującego). Opisuje, jak zadania utworzone przez [proces planowania](proces-planowania.md) zamienić w scalone PR. Kroki poniżej opisują obieg i nie zmieniają plików workflow. Zasada działania orkiestratora jest źródłem prawdy dla jego autonomii i scalania; nie zastępuje jej pamięć pojedynczego agenta.
@@ -75,7 +76,7 @@ Wybór zadań gotowych i ich uruchomienie orkiestrator wykonuje sam, według sek
 
 Wybór narzędzia opisuje [`docs/AGENCI.md`](../AGENCI.md) (sekcja o kolejce i slocie subskrypcji). W skrócie:
 
-- **Claude Code w Actions** (domyślnie): zadanie dostaje etykietę `agent:claude`, przebieg startuje z [`claude-code.yml`](../../.github/workflows/claude-code.yml). Etykieta `trudność:wysoka` daje model opus, bez niej sonnet (`scripts/claude-dispatch.mjs`); wartości odpowiadają `role_modele.wykonawca` w adapterze.
+- **Claude Code w Actions** (domyślnie): zadanie dostaje etykietę `agent:claude`, przebieg startuje z [`claude-code.yml`](../../.github/workflows/claude-code.yml). Etykieta `trudność:wysoka` daje model opus, bez niej sonnet (`rdzen/skrypty/claude-dispatch.mjs`); wartości odpowiadają `role_modele.wykonawca` w adapterze.
 - **Cursor**: zadanie dostaje etykietę `agent:cursor` i idzie do wykonawcy Cursor (`role_modele.wykonawca_cursor`). Dotyczy zadań pilnych przy zajętym slocie albo wyczerpanym limicie Claude (sekcja „Limit subskrypcji”) oraz tych, które plan wprost oznaczył tą etykietą.
 - Zadania `wykonawca:wlasciciel` i `wykonawca:orkiestrator` nie idą do agenta kodującego.
 
@@ -99,8 +100,8 @@ Tryby sesji (`/kontrola`, `/plany`, `/paczka`) różnią się wyłącznie tym, g
 Po otwarciu PR (i po każdym pushu) działają trzy automatyczne bramki:
 
 1. **CI** ([`ci.yml`](../../.github/workflows/ci.yml)): kontrole „Aplikacja” i „Baza danych”. Czerwone CI wykonawca poprawia na tej samej gałęzi, w limicie z sekcji „Bezpieczniki”.
-2. **Opis PR** ([`pr-body.yml`](../../.github/workflows/pr-body.yml), skrypt `scripts/pr-body-check.mjs`): wymaga `Closes <klucz>-<nr>`, sekcji „Kryteria odbioru” i pola „Zatwierdził”. Niespełnione kryterium wymaga tytułu `[do akceptacji]`.
-3. **Etykiety agenta** ([`agent-labels.yml`](../../.github/workflows/agent-labels.yml), skrypt `scripts/apply-agent-labels.mjs`): nadaje etykiety narzędzia i trudności z sekcji „## Agent” i prefiksu gałęzi.
+2. **Opis PR** ([`pr-body.yml`](../../.github/workflows/pr-body.yml), skrypt `rdzen/skrypty/pr-body-check.mjs`): wymaga `Closes <klucz>-<nr>`, sekcji „Kryteria odbioru” i pola „Zatwierdził”. Niespełnione kryterium wymaga tytułu `[do akceptacji]`.
+3. **Etykiety agenta** ([`agent-labels.yml`](../../.github/workflows/agent-labels.yml), skrypt `rdzen/skrypty/apply-agent-labels.mjs`): nadaje etykiety narzędzia i trudności z sekcji „## Agent” i prefiksu gałęzi.
 
 Bramka opisu obsługuje też wariant `Part of` z sekcji „Zadania z etapem 2 (D13)” (dodane w T6). Nie omijaj jej sekcją dla zmian spoza produktu.
 
@@ -137,7 +138,7 @@ Przebieg Claude Code w Actions korzysta z subskrypcji właściciela (limit okna 
 
 Przypadek `limit-claude`:
 
-1. Gdy wynik wykonania wskazuje na limit użycia, krok „Limit subskrypcji” w [`claude-code.yml`](../../.github/workflows/claude-code.yml) (skrypt `scripts/claude-limit-signal.mjs`) komentuje zdarzenie i dodaje etykietę `limit-claude`. Inna porażka zostaje czerwonym przebiegiem, bez tej etykiety i bez przekładania zadania.
+1. Gdy wynik wykonania wskazuje na limit użycia, krok „Limit subskrypcji” w [`claude-code.yml`](../../.github/workflows/claude-code.yml) (skrypt `rdzen/skrypty/claude-limit-signal.mjs`) komentuje zdarzenie i dodaje etykietę `limit-claude`. Inna porażka zostaje czerwonym przebiegiem, bez tej etykiety i bez przekładania zadania.
 2. **Zadanie niepilne:** zostaje przy `agent:claude`. Poczekaj na reset okna i dokończ je na subskrypcji.
 3. **Zadanie pilne:** zdejmij `agent:claude`, nadaj `agent:cursor`, dopisz powód w komentarzu, zostaw `limit-claude`, jeśli przebieg ją dodał. 
 4. Slot zajęty (jeden przebieg już trwa) to ten sam przypadek: kolejne zadanie pilne idzie od razu na Cursor, niepilne czeka w kolejce.

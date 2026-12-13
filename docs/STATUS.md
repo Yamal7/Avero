@@ -29,6 +29,7 @@ Stos: Next.js 15 (App Router), React 19, TypeScript, Supabase (Postgres z RLS, d
 - [KRA-77 Domyślne uprawnienia](status/KRA-77.md)
 - [KRA-81 Szkielet rdzenia, katalog etapów (M1 T2)](status/KRA-81.md)
 - [KRA-84 Prototyp: autor bramy z historii Linear (M1 T6)](status/KRA-84.md)
+- [KRA-89 Źródła rdzenia w rdzen/ (M3 T12)](status/KRA-89.md)
 - [Odstępstwa od makiet](status/odstepstwa.md)
 - [Pytania do projektu](status/pytania.md)
 

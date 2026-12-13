@@ -2,6 +2,7 @@
 name: "recenzja-briefu"
 description: "Adwokat diabła dla briefu przed planowaniem: kwestionuje pomysły autora i proponuje sprawdzone alternatywy. Używaj na świeżym briefie, w nowej sesji, przed planowaniem."
 ---
+<!-- plik generowany z `rdzen/skille/recenzja-briefu/SKILL.md`, nie edytuj -->
 
 # Recenzja briefu
 

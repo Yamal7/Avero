@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { labelsFromEvent, wykonawcaModel, wykonawcaModelFromEvent } from '../scripts/claude-dispatch.mjs';
-import { isSubscriptionLimit } from '../scripts/claude-limit.mjs';
-import { DISPATCH_LABELS } from '../scripts/claude-labels.mjs';
+import { labelsFromEvent, wykonawcaModel, wykonawcaModelFromEvent } from '../skrypty/claude-dispatch.mjs';
+import { isSubscriptionLimit } from '../skrypty/claude-limit.mjs';
+import { DISPATCH_LABELS } from '../skrypty/claude-labels.mjs';
 
 describe('model wykonawcy z etykiety', () => {
   it('zostawia sonnet bez trudność:wysoka', () => {

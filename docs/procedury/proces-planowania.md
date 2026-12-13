@@ -1,3 +1,4 @@
+<!-- plik generowany z `rdzen/procedury/proces-planowania.md`, nie edytuj -->
 # Proces: planowanie (od briefu do zadań)
 
 Instrukcja dla orkiestratora (Grok Bot, GitHub Actions lub główna sesja Claude Code). Opisuje, jak zamienić brief z Linear w zaakceptowany plan i zadania gotowe do realizacji.
@@ -23,8 +24,8 @@ Orkiestrator odczytuje z adaptera projektu (plik [`docs/adapter-rdzenia.json`](.
 
 | Parametr | Przykład | Opis |
 | --- | --- | --- |
-| `wlasciciel` | Pascal | Jedyna osoba uprawniona do bram |
-| `zespol_linear` | AVR | Zespół Linear, w którym powstają zadania |
+| `wlasciciel` | Właściciel | Jedyna osoba uprawniona do bram |
+| `zespol_linear` | ZESP | Zespół Linear, w którym powstają zadania |
 | `katalog_planow` | `docs/plany/` | Gdzie zapisywać brief, recenzje i plan |
 | `galaz_planowania_prefiks` | `plan/` | Prefiks gałęzi roboczej dla artefaktów planowania (`plan/<nazwa>`) |
 | `katalog_skilli` | `.claude/skills/` | Skąd role biorą skille |

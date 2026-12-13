@@ -74,7 +74,7 @@ Jednorazowo, właściciel, zanim ktokolwiek napisze `@claude`:
 
 1. Zainstaluj aplikację Claude na repozytorium: [github.com/apps/claude](https://github.com/apps/claude), dostęp do Yamal7/Avero. Akcja liczy na odczyt i zapis Contents, Issues i Pull requests. Resztę uprawnień aplikacji ustawia dostawca przy instalacji. Nie włączaj auto-merge dla przebiegów Claude.
 2. Na komputerze, na koncie z subskrypcją Claude Pro albo Max, uruchom `claude setup-token`. Token wklej jako sekret Actions o nazwie `CLAUDE_CODE_OAUTH_TOKEN` (Settings → Secrets and variables → Actions). To nie jest `ANTHROPIC_API_KEY` i nie jest kluczem z konsoli API. Nie wklejaj tokenu do issue, PR, Linear ani czatu.
-3. Etykiet w repozytorium nie opisuje żaden plik katalogu. Bramka PR (`scripts/apply-agent-labels.mjs`) zakłada tylko te, które sama nakłada. W Settings → Labels utwórz, jeśli ich nie ma:
+3. Etykiet w repozytorium nie opisuje żaden plik katalogu. Bramka PR (`rdzen/skrypty/apply-agent-labels.mjs`) zakłada tylko te, które sama nakłada. W Settings → Labels utwórz, jeśli ich nie ma:
 
    | Etykieta | Kolor | Po co |
    |---|---|---|

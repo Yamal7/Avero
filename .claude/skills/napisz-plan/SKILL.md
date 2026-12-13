@@ -2,6 +2,7 @@
 name: "napisz-plan"
 description: "Planista workflow AI: pisze plan z briefu według szablonu rdzenia (zadania, ścieżki, zależności, ryzyka) i poprawia go po recenzji. Używaj w świeżej sesji, najlepiej w Plan Mode."
 ---
+<!-- plik generowany z `rdzen/skille/napisz-plan/SKILL.md`, nie edytuj -->
 
 # Napisz plan
 

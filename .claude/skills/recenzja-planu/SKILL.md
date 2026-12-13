@@ -2,6 +2,7 @@
 name: "recenzja-planu"
 description: "Recenzja planu według stałej checklisty, z wagami uwag, sprawdzaniem poprzednich rund i warunkiem końca. Używaj w nowej sesji na planie i briefie, w każdej rundzie pętli planowania."
 ---
+<!-- plik generowany z `rdzen/skille/recenzja-planu/SKILL.md`, nie edytuj -->
 
 # Recenzja planu
 

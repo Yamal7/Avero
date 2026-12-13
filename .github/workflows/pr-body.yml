@@ -24,4 +24,4 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
           PR_HEAD: ${{ github.head_ref }}
           PR_ACTOR: ${{ github.actor }}
-        run: node scripts/pr-body-check.mjs
+        run: node rdzen/skrypty/pr-body-check.mjs

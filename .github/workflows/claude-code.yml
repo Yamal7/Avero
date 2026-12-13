@@ -2,9 +2,9 @@
 # Nie używa klucza API. Nie scala i nie włącza auto-merge.
 # Najwyżej jeden przebieg naraz: subskrypcja ma limit 5 h i limit tygodniowy.
 # Wyrażenia Actions nie mają reszty z dzielenia, więc jedna grupa jest twardym capem
-# (w zakresie „1–2”). Drugi przebieg czeka i też zużyje limit — Stachu kieruje go na Cursor.
+# (w zakresie „1–2”). Drugi przebieg czeka i też zużyje limit — orkiestrator kieruje go na Cursor.
 # Hooki z .claude/settings.json działają dla zaufanego autora. Job przed akcją
-# robi pnpm install (after-edit woła eslint) i git fetch origin main
+# instaluje zależności (after-edit woła eslint) i robi git fetch origin main
 # (protect-files sprawdza, czy migracja jest na main). Akcja pcha wrapperem
 # tylko na gałąź sesji, bez flag, więc nie pcha na main i nie robi force-push.
 name: Claude Code
@@ -19,7 +19,7 @@ on:
   issues:
     types: [opened, labeled]
 
-# Jeden slot. Kolejny przebieg czeka i też zużyje limit, więc Stachu bierze Cursor.
+# Jeden slot. Kolejny przebieg czeka i też zużyje limit, więc orkiestrator bierze Cursor.
 concurrency:
   group: claude-subskrypcja
   cancel-in-progress: false
@@ -40,7 +40,7 @@ jobs:
     # Użytkownik z prawem zapisu. Bot (także github-actions) nie startuje przebiegu,
     # więc bramka etykiet PR nie zapętla Claude. Forki odcina sama akcja.
     # Etykieta agent:claude startuje pracę na issue. Na PR ta sama etykieta jest
-    # tylko klasyfikacją (scripts/agent-labels.mjs) i tu nie jest wyzwalaczem.
+    # tylko klasyfikacją (rdzen/skrypty/agent-labels.mjs) i tu nie jest wyzwalaczem.
     if: |
       github.event.sender.type == 'User' && (
         (
@@ -81,31 +81,50 @@ jobs:
       - name: Origin main dla hooka migracji
         run: git fetch origin main
 
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Parametry z adaptera
+        id: adapter
+        run: node rdzen/skrypty/adapter.mjs
+
+      - name: pnpm
+        if: steps.adapter.outputs.menedzer_pakietow == 'pnpm'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 10
 
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - name: Cache menedżera pakietów
+        if: steps.adapter.outputs.menedzer_pakietow == 'pnpm'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: pnpm
 
       - name: Zależności hooków
-        run: pnpm install --frozen-lockfile
+        run: ${{ steps.adapter.outputs.instalacja }}
 
       - name: Etykiety dyspozycji
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-        run: node scripts/claude-labels.mjs
+        run: node rdzen/skrypty/claude-labels.mjs
 
       - name: Model wykonawcy
         id: dispatch
         env:
           GITHUB_EVENT_PATH: ${{ github.event_path }}
         run: |
-          model="$(node scripts/claude-dispatch.mjs)"
+          model="$(node rdzen/skrypty/claude-dispatch.mjs)"
           echo "wykonawca_model=${model}" >> "$GITHUB_OUTPUT"
+
+      - name: Prompt wykonawcy
+        id: prompt
+        env:
+          WYKONAWCA_MODEL: ${{ steps.dispatch.outputs.wykonawca_model }}
+        run: node rdzen/skrypty/adapter.mjs --prompt
 
       - name: Claude Code
         id: claude
@@ -117,16 +136,9 @@ jobs:
           track_progress: "true"
           allow_fork_prs: "false"
           show_full_output: "false"
-          branch_prefix: kra-
-          # Tytuł „34 karta urzadzenia” daje gałąź kra-34-karta-urzadzenia.
-          # Tytuł „KRA-34 …” daje kra-kra-34-…; i tak liczy się Closes KRA-34.
-          branch_name_template: kra-{{description}}
-          prompt: |
-            Obowiązuje CLAUDE.md, AGENTS.md i docs/AGENCI.md. Pipeline bez zmian: sesja główna, potem subagent wykonawca, potem reviewer, potem odbior. Sesja główna jest agentem kodującym i sama modułu nie pisze.
-            Model wykonawcy w tym przebiegu: ${{ steps.dispatch.outputs.wykonawca_model }}. Gdy to opus, wywołaj wykonawcę z parametrem model ustawionym na opus. To nadpisuje pole sonnet w .claude/agents/wykonawca.md. Odbior zostaje na haiku, reviewer na opus. Trzecia runda poprawek po reviewer też idzie na opus, nawet gdy na zdarzeniu nie było etykiety trudność:wysoka.
-            Otwórz pull request poleceniem gh pr create, do main, według .github/pull_request_template.md. Gdy zadanie jest w Linear, w opisie ma być Closes KRA-<nr>. W sekcji „## Agent” wpisz narzędzie Claude Code i model wykonawcy. Nie uruchamiaj gh pr merge, nie włączaj auto-merge i nie pushuj na main.
-            Gałąź tej sesji już jest. Zostaw ją. Nie zakładaj drugiej.
-            Gdy skończy się limit subskrypcji, przerwij i napisz w komentarzu wprost, że to limit użycia Claude.
+          branch_prefix: ${{ steps.adapter.outputs.branch_prefix }}
+          branch_name_template: ${{ steps.adapter.outputs.branch_name_template }}
+          prompt: ${{ steps.prompt.outputs.prompt }}
           claude_args: --disallowedTools "Bash(gh pr merge),Bash(gh pr merge *)"
           settings: |
             {
@@ -145,4 +157,4 @@ jobs:
           REPO: ${{ github.repository }}
           NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
           EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
-        run: node scripts/claude-limit-signal.mjs
+        run: node rdzen/skrypty/claude-limit-signal.mjs

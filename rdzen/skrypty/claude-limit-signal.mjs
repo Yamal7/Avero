@@ -9,7 +9,7 @@ import { isSubscriptionLimit } from './claude-limit.mjs';
 const COMMENT = [
   'Limit subskrypcji Claude. Przebieg Actions padł na limicie użycia.',
   'Zostawiam etykietę `limit-claude`.',
-  'Stachu przełącza to zadanie na Cursor: zdejmuje `agent:claude`, zakłada `agent:cursor` i dopisuje powód.',
+  'Orkiestrator przełącza to zadanie na Cursor: zdejmuje `agent:claude`, zakłada `agent:cursor` i dopisuje powód.',
   'To jedyny wyjątek od zasady, że zadanie zostaje przy swoim agencie do końca.',
 ].join(' ');
 
@@ -43,7 +43,7 @@ function main() {
     'label', 'create', 'limit-claude',
     '--repo', repo,
     '--color', 'd93f0b',
-    '--description', 'Etykieta pracy agentów Avero',
+    '--description', 'Etykieta pracy agentów',
     '--force',
   ]);
   gh(['issue', 'comment', number, '--repo', repo, '--body', COMMENT]);
