@@ -20,4 +20,6 @@ Rdzeń to część procesu pracy agentów, która nie zależy od projektu. Zasad
 
 `rdzen/skrypty/sprawdz-odwolania.mjs` sprawdza, że workflow z manifestu wskazuje istniejące pliki. Workflowu, którego jeszcze nie ma, nie traktuje jako błędu: wypisuje ostrzeżenie i idzie dalej.
 
+`rdzen/skrypty/sprawdz.mjs` uruchamia po kolei każdy `rdzen/skrypty/sprawdz-*.mjs`, a na końcu `rozloz.mjs --check`. Nowa kontrola to nowy plik `sprawdz-*.mjs`; workflow się od tego nie zmienia. Na start są: neutralność (`sprawdz-neutralnosc.mjs`, ta sama reguła co test poza tym katalogiem), nagłówki skilli (`sprawdz-skille.mjs`: pole `name` równe nazwie folderu), odwołania, zgodność kopii i `sprawdz-workflowy.mjs` (`actionlint` w przypiętej wersji, z kontrolą sumy SHA-256, na workflowach z manifestu). Workflow `.github/workflows/rdzen.yml` woła ten jeden skrypt.
+
 Parametry projektu (prefiks gałęzi, klucz zespołu, polecenia, plik promptu) czyta `rdzen/skrypty/adapter.mjs`. W tym katalogu ich nie zapisuj.
