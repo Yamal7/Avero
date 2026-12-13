@@ -84,6 +84,16 @@ Status: `DO POPRAWY` (2 blokujące, 2 istotne, 2 drobne). Recenzent w Cursorze s
 
 Etykieta stanu zostaje `plan-w-toku`. Przejście do E5 (runda poprawek, wersja 2).
 
+## E5 — Runda poprawek, wersja 2
+
+- Czas: 2026-12-13 14:32 CET
+- Rola: planista
+- Model: Claude (`claude -p --permission-mode plan`, skill `napisz-plan`)
+- Rundy: 2 (wersja planu: 2)
+- Zdarzenia Pascala: lokalne uruchomienie rundy poprawek — „obsługa pilota”.
+
+Planista Claude uwzględnił wszystkie 6 uwag z recenzji rundy 1 i podniósł wersję na 2. Zapis: `docs/plany/plan-kolumna-zaznaczania-na-listach.md`. Etykieta stanu zostaje `plan-w-toku`. Przejście do E6 (Runda 2/3).
+
 ## E7 — Raport do akceptacji
 
 brak wpisu — etap niewykonany.
