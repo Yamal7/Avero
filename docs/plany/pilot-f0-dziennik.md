@@ -19,7 +19,7 @@ Komplet 12/12 etykiet §3 zweryfikowany w Linear (zespół `Kranz_`): `brief`, `
 
 Brief [KRA-119](https://linear.app/kranz/issue/KRA-119/brief-kolumna-zaznaczania-na-listach-jak-w-linear) przeszedł kontrolę formalną 9/9 sekcji: Cel, Użytkownicy i kontekst użycia, Zakres, Decyzje, Ograniczenia, Kryteria sukcesu, Odrzucone opcje, Do zakwestionowania, Otwarte pytania. Zadanie ma etykietę stanu `brief` i jest powiązane `related` z [KRA-85](https://linear.app/kranz/issue/KRA-85/t7-pilot-f0-planowanie-funkcji-avero-recznie-e1-e8) i [KRA-75](https://linear.app/kranz/issue/KRA-75/listy-m04-kolumna-zaznaczania-grupowanie-po-kategorii-warstwy-na).
 
-Utworzono gałąź `plan/kolumna-zaznaczania-na-listach` z aktualnego `main`, zapisano `docs/plany/brief-kolumna-zaznaczania-na-listach.md` i otwarto roboczy PR.
+Utworzono gałąź `plan/kolumna-zaznaczania-na-listach` z aktualnego `main`, zapisano `docs/plany/brief-kolumna-zaznaczania-na-listach.md` i otwarto roboczy PR: https://github.com/Yamal7/Avero/pull/99.
 
 Odstępstwo / obserwacja procesowa: w [KRA-119](https://linear.app/kranz/issue/KRA-119/brief-kolumna-zaznaczania-na-listach-jak-w-linear) znalazła się sekcja „Agent notes” informująca o lokalnej pracy na gałęzi `kra-75-kolumna-zaznaczania` — do uwzględnienia w retro T9.
 
