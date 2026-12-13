@@ -1,0 +1,51 @@
+# Prototyp autora bramy. Tylko workflow_dispatch — GitHub uruchamia ten plik z gałęzi domyślnej (D13).
+name: Prototyp bramy
+
+on:
+  workflow_dispatch:
+    inputs:
+      zadanie:
+        description: Identyfikator zadania
+        required: true
+        default: KRA-118
+        type: string
+      etykieta:
+        description: Nazwa etykiety
+        required: true
+        default: test-brama
+        type: string
+      tryb:
+        description: odczyt wypisuje werdykt; ustaw-jako-aplikacja zdejmuje etykietę i nakłada ją tokenem aplikacji
+        required: true
+        default: odczyt
+        type: choice
+        options:
+          - odczyt
+          - ustaw-jako-aplikacja
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prototyp-bramy-${{ inputs.zadanie }}
+  cancel-in-progress: false
+
+jobs:
+  prototyp:
+    name: Prototyp
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Werdykt albo ustawienie etykiety
+        env:
+          LINEAR_APP_CLIENT_ID: ${{ secrets.LINEAR_APP_CLIENT_ID }}
+          LINEAR_APP_CLIENT_SECRET: ${{ secrets.LINEAR_APP_CLIENT_SECRET }}
+          LINEAR_ORKIESTRATOR_TOKEN: ${{ secrets.LINEAR_ORKIESTRATOR_TOKEN }}
+          ZADANIE: ${{ inputs.zadanie }}
+          ETYKIETA: ${{ inputs.etykieta }}
+          TRYB: ${{ inputs.tryb }}
+        run: node rdzen/skrypty/linear.mjs
