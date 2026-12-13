@@ -25,7 +25,7 @@ function main() {
   process.stdout.write(labels.join('\n') + (labels.length ? '\n' : ''));
   if (!process.env.GH_TOKEN || !process.env.PR_NUMBER || !process.env.REPO) return;
   for (const label of labels) {
-    gh(['label', 'create', label, '--repo', process.env.REPO, '--color', COLORS[label] || 'ededed', '--description', 'Etykieta pracy agentów Avero', '--force']);
+    gh(['label', 'create', label, '--repo', process.env.REPO, '--color', COLORS[label] || 'ededed', '--description', 'Etykieta pracy agentów', '--force']);
     gh(['pr', 'edit', process.env.PR_NUMBER, '--repo', process.env.REPO, '--add-label', label]);
   }
 }

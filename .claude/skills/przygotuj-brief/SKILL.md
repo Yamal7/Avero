@@ -2,6 +2,7 @@
 name: "przygotuj-brief"
 description: "Zamyka czat eksploracyjny i spisuje brief według szablonu workflow AI. Używaj, gdy użytkownik mówi „przygotuj brief”, „podsumuj do planu” albo kończy omawianie pomysłu."
 ---
+<!-- plik generowany z `rdzen/skille/przygotuj-brief/SKILL.md`, nie edytuj -->
 
 # Przygotuj brief
 

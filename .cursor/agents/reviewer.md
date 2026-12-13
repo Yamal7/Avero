@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Niezależny przegląd zmian w Avero po commitach wykonawcy, przed PR — bezpieczeństwo danych (RLS, RPC, portal klienta), reguły HVACR/F-gaz, Precision UI. Uruchamia sprawdzenia i wkleja ich wynik.
+description: Niezależny przegląd zmian po commitach wykonawcy, przed PR. Uruchamia sprawdzenia i wkleja ich wynik. Reguły projektu są w AGENTS.md i skillach projektu.
 model: grok-4.7
 ---
 

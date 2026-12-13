@@ -1,24 +1,30 @@
 // Bramka opisu PR: kryteria odbioru i zakaz cichego auto-merge przy luce.
 import { pathToFileURL } from 'node:url';
+import { loadAdapter } from './adapter.mjs';
 
 const FAIL_CELL = /\|\s*(❌|niespełnione|częściowo)\s*\|/i;
-const CLOSES = /Closes KRA-\d+/;
-const PART_OF = /Part of KRA-\d+/;
 const ETAP2 = /^## Etap 2 \(D13\)\s*$/m;
 
-export function checkPrBody({ title = '', body = '', head = '', actor = '' } = {}) {
+function escapeRe(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+export function checkPrBody({ title = '', body = '', head = '', actor = '', teamKey } = {}) {
   if (head.startsWith('bot/') || head.startsWith('dependabot/') || actor === 'dependabot[bot]') return [];
+  const key = teamKey ?? loadAdapter().zespol_linear.klucz;
+  const closesRe = new RegExp(`Closes ${escapeRe(key)}-\\d+`);
+  const partOfRe = new RegExp(`Part of ${escapeRe(key)}-\\d+`);
   const text = body || '';
   const errors = [];
   const outside = /^## Poza zadaniem Linear\s*$/m.test(text);
-  const closes = CLOSES.test(text);
-  const partOf = PART_OF.test(text);
+  const closes = closesRe.test(text);
+  const partOf = partOfRe.test(text);
   const etap2 = ETAP2.test(text);
   // „Part of” nie zamyka zadania i jest przyjęte tylko przy dwuetapowym kryterium D13.
   if (!outside && partOf && !closes && !etap2) {
-    errors.push('„Part of KRA-…” jest przyjęte tylko razem z sekcją „## Etap 2 (D13)”. Bez tej sekcji użyj „Closes KRA-…”.');
+    errors.push(`„Part of ${key}-…” jest przyjęte tylko razem z sekcją „## Etap 2 (D13)”. Bez tej sekcji użyj „Closes ${key}-…”.`);
   } else if (!outside && !closes && !(partOf && etap2)) {
-    errors.push('Brak „Closes KRA-…”. Sekcja „## Poza zadaniem Linear” jest tylko dla zmian spoza produktu.');
+    errors.push(`Brak „Closes ${key}-…”. Sekcja „## Poza zadaniem Linear” jest tylko dla zmian spoza produktu.`);
   }
   if (!/^## Kryteria odbioru/m.test(text)) errors.push('Brak sekcji „## Kryteria odbioru”.');
   if (!/^Zatwierdził\s*:/m.test(text)) {

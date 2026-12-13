@@ -3,4 +3,5 @@ export function checkPrBody(input?: {
   body?: string;
   head?: string;
   actor?: string;
+  teamKey?: string;
 }): string[];

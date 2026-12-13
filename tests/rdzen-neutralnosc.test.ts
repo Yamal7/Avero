@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -15,15 +15,30 @@ function pliki(dir: string): string[] {
   );
 }
 
+type WpisManifestu = { tryb?: string; cel?: string; zrodlo?: string; sciezka?: string };
+
+function manifest(): { pliki: WpisManifestu[] } {
+  return JSON.parse(readFileSync(join(root, 'rdzen/manifest.json'), 'utf8')) as { pliki: WpisManifestu[] };
+}
+
+function tekstMaSlowo(tekst: string, slowo: string) {
+  return tekst.toLowerCase().includes(slowo.toLowerCase());
+}
+
+function naruszeniaPliku(plik: string): string[] {
+  const tekst = readFileSync(plik, 'utf8');
+  return zakazane.filter((slowo) => tekstMaSlowo(tekst, slowo)).map((slowo) => `${plik}: ${slowo}`);
+}
+
 function naruszenia(dir: string): string[] {
-  const out: string[] = [];
-  for (const plik of pliki(dir)) {
-    const tekst = readFileSync(plik, 'utf8').toLowerCase();
-    for (const slowo of zakazane) {
-      if (tekst.includes(slowo.toLowerCase())) out.push(`${plik}: ${slowo}`);
-    }
-  }
-  return out;
+  return pliki(dir).flatMap((plik) => naruszeniaPliku(plik));
+}
+
+function plikiDoslowne(): string[] {
+  return manifest()
+    .pliki.filter((wpis) => wpis.tryb === 'dosłowna')
+    .map((wpis) => join(root, wpis.cel || wpis.sciezka || ''))
+    .filter((plik) => plik !== root && existsSync(plik));
 }
 
 describe('neutralność rdzenia', () => {
@@ -32,6 +47,34 @@ describe('neutralność rdzenia', () => {
   });
   it('rdzen/ nie zawiera słów projektowych', () => {
     expect(naruszenia(join(root, 'rdzen'))).toEqual([]);
+  });
+  it('pliki manifestu o trybie dosłowna nie zawierają słów projektowych', () => {
+    const trafienia = plikiDoslowne().flatMap((plik) => naruszeniaPliku(plik));
+    expect(trafienia).toEqual([]);
+  });
+  it('słowo z adaptera w kopii z podstawienia jest dozwolone, a w źródle w rdzen/ daje porażkę', () => {
+    const trafienia: { cel: string; zrodlo: string; slowo: string }[] = [];
+    for (const wpis of manifest().pliki) {
+      if (wpis.tryb !== 'podstawienie' || !wpis.cel || !wpis.zrodlo) continue;
+      const tekst = readFileSync(join(root, wpis.cel), 'utf8');
+      for (const slowo of zakazane) {
+        if (tekstMaSlowo(tekst, slowo)) trafienia.push({ cel: wpis.cel, zrodlo: wpis.zrodlo, slowo });
+      }
+    }
+    expect(trafienia.length).toBeGreaterThan(0);
+    const doslowne = new Set(plikiDoslowne());
+    for (const trafienie of trafienia) {
+      expect(doslowne.has(join(root, trafienie.cel))).toBe(false);
+      const zrodlo = readFileSync(join(root, trafienie.zrodlo), 'utf8');
+      expect(tekstMaSlowo(zrodlo, trafienie.slowo)).toBe(false);
+    }
+    const dir = mkdtempSync(join(tmpdir(), 'rdzen-kopia-'));
+    try {
+      writeFileSync(join(dir, 'zrodlo.md'), `w źródle ${trafienia[0]!.slowo}\n`);
+      expect(naruszenia(dir)).toHaveLength(1);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
   it.each(zakazane)('wykrywa słowo „%s” (przypadek negatywny, bez rozróżniania wielkości liter)', (slowo) => {
     const dir = mkdtempSync(join(tmpdir(), 'rdzen-'));

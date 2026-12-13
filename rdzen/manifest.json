@@ -1,0 +1,67 @@
+{
+  "podstawienia": {
+    "zespol_klucz": "zespol_linear.klucz",
+    "polecenie_szybkie": "polecenia_weryfikacji.szybka",
+    "polecenie_pelne": "polecenia_weryfikacji.pelna"
+  },
+  "pliki": [
+    {
+      "zrodlo": "rdzen/skille/napisz-plan/SKILL.md",
+      "cel": ".claude/skills/napisz-plan/SKILL.md",
+      "tryb": "dosłowna"
+    },
+    {
+      "zrodlo": "rdzen/skille/recenzja-planu/SKILL.md",
+      "cel": ".claude/skills/recenzja-planu/SKILL.md",
+      "tryb": "dosłowna"
+    },
+    {
+      "zrodlo": "rdzen/skille/przygotuj-brief/SKILL.md",
+      "cel": ".claude/skills/przygotuj-brief/SKILL.md",
+      "tryb": "dosłowna"
+    },
+    {
+      "zrodlo": "rdzen/skille/recenzja-briefu/SKILL.md",
+      "cel": ".claude/skills/recenzja-briefu/SKILL.md",
+      "tryb": "dosłowna"
+    },
+    {
+      "zrodlo": "rdzen/procedury/proces-planowania.md",
+      "cel": "docs/procedury/proces-planowania.md",
+      "tryb": "dosłowna"
+    },
+    {
+      "zrodlo": "rdzen/procedury/proces-realizacji.md",
+      "cel": "docs/procedury/proces-realizacji.md",
+      "tryb": "dosłowna"
+    },
+    {
+      "zrodlo": "rdzen/agenci/wykonawca.md",
+      "cel": ".claude/agents/wykonawca.md",
+      "tryb": "podstawienie"
+    },
+    {
+      "zrodlo": "rdzen/agenci/reviewer.md",
+      "cel": ".claude/agents/reviewer.md",
+      "tryb": "podstawienie"
+    },
+    {
+      "zrodlo": "rdzen/agenci/odbior.md",
+      "cel": ".claude/agents/odbior.md",
+      "tryb": "podstawienie"
+    },
+    {
+      "zrodlo": "rdzen/szablony/pull_request_template.md",
+      "cel": ".github/pull_request_template.md",
+      "tryb": "podstawienie"
+    },
+    { "sciezka": ".github/workflows/claude-code.yml", "tryb": "dosłowna" },
+    { "sciezka": ".github/workflows/pr-body.yml", "tryb": "dosłowna" },
+    { "sciezka": ".github/workflows/agent-labels.yml", "tryb": "dosłowna" },
+    { "sciezka": ".github/workflows/rdzen.yml", "tryb": "dosłowna" },
+    { "sciezka": ".github/workflows/planowanie.yml", "tryb": "dosłowna" },
+    { "sciezka": ".github/workflows/recenzja-kodu.yml", "tryb": "dosłowna" },
+    { "sciezka": ".github/workflows/realizacja.yml", "tryb": "dosłowna" },
+    { "sciezka": ".github/workflows/rdzen-aktualizacja.yml", "tryb": "dosłowna" }
+  ]
+}

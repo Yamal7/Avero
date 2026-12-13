@@ -11,3 +11,13 @@ Rdzeń to część procesu pracy agentów, która nie zależy od projektu. Zasad
 - `skrypty/` — skrypty pomocnicze.
 - `testy/` — testy rdzenia.
 - `szablony/` — szablony zadań i dokumentów.
+
+## Pliki poza tym katalogiem
+
+`rdzen/manifest.json` wymienia workflowy rdzenia i kopie, które narzędzia czytają poza `rdzen/`. Każdy wpis ma tryb `dosłowna` (workflow i kopia bez podstawień) albo `podstawienie` (wartości z adaptera wchodzą w treść kopii).
+
+`rdzen/skrypty/rozloz.mjs` kopiuje źródła w jedną stronę: skille, procedury, definicje ról i szablon pull requesta. Podstawia wartości według mapy w manifeście i dopisuje komentarz, że plik jest generowany. W kopii skilla i definicji roli komentarz stoi za nagłówkiem YAML, żeby pole `name` zostało na początku pliku. `rdzen/skrypty/rozloz.mjs --check` kończy się kodem 0, gdy kopie są zgodne ze źródłem, i kodem 1 przy różnicy.
+
+`rdzen/skrypty/sprawdz-odwolania.mjs` sprawdza, że workflow z manifestu wskazuje istniejące pliki. Workflowu, którego jeszcze nie ma, nie traktuje jako błędu: wypisuje ostrzeżenie i idzie dalej.
+
+Parametry projektu (prefiks gałęzi, klucz zespołu, polecenia, plik promptu) czyta `rdzen/skrypty/adapter.mjs`. W tym katalogu ich nie zapisuj.

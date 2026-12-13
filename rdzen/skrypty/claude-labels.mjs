@@ -26,7 +26,7 @@ function main() {
       'label', 'create', name,
       '--repo', repo,
       '--color', color,
-      '--description', 'Etykieta pracy agentów Avero',
+      '--description', 'Etykieta pracy agentów',
       '--force',
     ]);
   }

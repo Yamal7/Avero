@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { labelsFor } from '../scripts/agent-labels.mjs';
+import { labelsFor } from '../rdzen/skrypty/agent-labels.mjs';
 import { summarize } from '../scripts/agent-metrics.mjs';
 
 describe('etykiety agenta', () => {

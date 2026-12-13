@@ -1,20 +1,21 @@
+<!-- plik generowany z `rdzen/szablony/pull_request_template.md`, nie edytuj -->
 Closes KRA-
 
 Zatwierdził: …
 
-Przy tytule `[do akceptacji]` wpisz osobę, która zgadza się na scalenie. Gdy PR czeka na Managera Projektu, pole może zostać `…`.
+Przy tytule `[do akceptacji]` wpisz osobę, która zgadza się na scalenie. Gdy PR czeka na osobę scalającą według `AGENTS.md`, pole może zostać `…`.
 
-## Kryteria odbioru (z Linear „Gotowe, gdy”)
+## Kryteria odbioru (z zadania „Gotowe, gdy”)
 
 | Kryterium | Dowód (test / plik:linia / zrzut) | Stan |
 |---|---|---|
 |  |  | spełnione |
 
-W komórce Stan wpisz `spełnione`, `niespełnione` albo `częściowo`. Dwa ostatnie wymagają tytułu `[do akceptacji]`. Auto-merge włącza wyłącznie workflow „Linear → plan”; pozostałe PR scala Manager Projektu (`AGENTS.md`). Świadome odstępstwo nie zastępuje spełnionego kryterium.
+W komórce Stan wpisz `spełnione`, `niespełnione` albo `częściowo`. Dwa ostatnie wymagają tytułu `[do akceptacji]`. Auto-merge włącza wyłącznie workflow synchronizacji planu; pozostałe PR scala osoba wskazana w `AGENTS.md`. Świadome odstępstwo nie zastępuje spełnionego kryterium.
 
 ## Weryfikacja lokalna
 
-- [ ] `pnpm verify` przeszedł lokalnie (lint, typy, Vitest, db:reset, db:lint, db:test)
+- [ ] `pnpm verify` przeszło lokalnie
 - [ ] UI: zrzuty jasny, ciemny i telefon — albo nie dotyczy
 
 ## Migracje i uprawnienia
