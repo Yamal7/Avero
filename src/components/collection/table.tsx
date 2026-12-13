@@ -10,7 +10,7 @@ import { TableScroll } from '@/components/table/table-scroll';
 import { Button } from '@/components/ui/button';
 import type { TableLayout } from '@/lib/table/columns';
 import { cx } from '@/lib/cx';
-import { checkBox, plain } from './classes';
+import { checkBox, checkButton, selectVisibility } from './classes';
 import { useCollection } from './provider';
 import { visibleRowIds } from '@/lib/collection/selection';
 
@@ -51,9 +51,6 @@ type Props = {
   showEmptyGroups?: boolean;
 };
 
-/* Pole zaznaczenia: przycisk 16 px (cel kliknięcia) z kwadratem 14 px w środku (r6, ramka niesie znaczenie — pole wyboru). */
-const checkButton = cx(plain(), 'size-4 justify-center rounded-xs px-0');
-
 export function CollectionTable({ layout, label, rows, groups, header, lines = false, activeId = null, onActivate, message, actions, className, groupGap = false, showEmptyGroups = false }: Props) {
   const c = useCollection();
   const { selection, dispatch, collapsed, spec, registerRows } = c;
@@ -70,6 +67,8 @@ export function CollectionTable({ layout, label, rows, groups, header, lines = f
   const selected = selection.selected;
   const allOn = ids.length > 0 && ids.every(id => selected.includes(id));
   const someOn = !allOn && ids.some(id => selected.includes(id));
+  // Pola ukryte, dopóki nic nie jest zaznaczone (widoczność zależy tylko od liczby zaznaczonych).
+  const anySelected = selected.length > 0;
 
   function rowClick(e: MouseEvent<HTMLDivElement>, id: string) {
     const t = e.target as HTMLElement;
@@ -101,7 +100,7 @@ export function CollectionTable({ layout, label, rows, groups, header, lines = f
           <Cell layout={layout} col="select">
             <button type="button" role="checkbox" aria-checked={on} aria-label={`Zaznacz: ${r.label}`} title="Zaznacz  X" tabIndex={-1}
               onClick={e => { e.stopPropagation(); dispatch(e.shiftKey ? { type: 'range', ids, id: r.id } : { type: 'toggle', id: r.id }); }}
-              className={checkButton}><span aria-hidden="true" className={checkBox(on)}><Check size={10} weight="bold" className="shrink-0" /></span></button>
+              className={checkButton}><span aria-hidden="true" className={checkBox(on, selectVisibility(anySelected, 'row'))}><Check size={10} weight="bold" className="shrink-0" /></span></button>
           </Cell>
         )}
         {r.cells}
@@ -120,12 +119,12 @@ export function CollectionTable({ layout, label, rows, groups, header, lines = f
       )}
       <TableScroll layout={layout} label={label}>
         {header !== undefined && (
-          <HeaderRow layout={layout} line={lines}>
+          <HeaderRow layout={layout} line={lines} className={selectable ? 'group/head' : undefined}>
             {selectable && (
               <Cell layout={layout} col="select" header>
                 <button type="button" role="checkbox" aria-checked={allOn ? true : someOn ? 'mixed' : false} aria-label="Zaznacz wszystkie widoczne" title="Zaznacz wszystkie widoczne" disabled={!ids.length}
                   onClick={() => { if (allOn || someOn) dispatch({ type: 'clear' }); else ids.forEach(id => dispatch({ type: 'toggle', id })); }}
-                  className={checkButton}><span aria-hidden="true" className={checkBox(allOn || someOn)}>{someOn ? <Minus size={10} weight="bold" className="shrink-0" /> : <Check size={10} weight="bold" className="shrink-0" />}</span></button>
+                  className={checkButton}><span aria-hidden="true" className={checkBox(allOn || someOn, selectVisibility(anySelected, 'head'))}>{someOn ? <Minus size={10} weight="bold" className="shrink-0" /> : <Check size={10} weight="bold" className="shrink-0" />}</span></button>
               </Cell>
             )}
             {header}
