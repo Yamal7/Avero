@@ -5,7 +5,7 @@ Brief funkcji: [KRA-119](https://linear.app/kranz/issue/KRA-119/brief-kolumna-za
 Funkcja źródłowa: [KRA-75](https://linear.app/kranz/issue/KRA-75/listy-m04-kolumna-zaznaczania-grupowanie-po-kategorii-warstwy-na).
 Gałąź planowania: `plan/kolumna-zaznaczania-na-listach`.
 
-Dziennik prowadzi orkiestrator według T7. Każdy etap E1–E8 dostaje wpis: znacznik czasu, rola, model, liczba rund, odstępstwa od procedury oraz zdarzenia Pascala w kategorii „decyzja/brama” albo „obsługa pilota”. Wpis E8 powstanie przy wykonaniu tego etapu.
+Dziennik prowadzi orkiestrator według T7. Każdy etap E1–E8 dostaje wpis: znacznik czasu, rola, model, liczba rund, odstępstwa od procedury oraz zdarzenia Pascala w kategorii „decyzja/brama” albo „obsługa pilota”. Podział zdarzeń Pascala w całym T7 jest we wpisie E8.
 
 ## E1 — Sprawdzenie briefu
 
@@ -116,7 +116,25 @@ Komentarz K2 na [KRA-119](https://linear.app/kranz/issue/KRA-119/brief-kolumna-z
 
 ## E8 — Tworzenie zadań
 
-brak wpisu — etap niewykonany.
+- Czas: 2026-12-13 14:43 CET
+- Rola: orkiestrator
+- Model: Grok 4.7 (Cursor)
+- Rundy: 0
+- Zdarzenia Pascala: zatwierdzenie bramy E7 (`plan-zaakceptowany`) dla planu v2 i wariantu (a) — „decyzja/brama”.
+- Odstępstwo: brak. Bramę potwierdzono w czacie, zgodnie z ręcznym trybem F0.
+
+Właściciel (Pascal) zatwierdził bramę E7 (`plan-zaakceptowany`) dla planu v2 z rekomendowanym wariantem (a): pole „zaznacz wszystkie” jest widoczne także przy `:focus-visible` swojego przycisku (`group-has-focus-visible/head:opacity-100`).
+
+PR #99 (`plan/kolumna-zaznaczania-na-listach`, https://github.com/Yamal7/Avero/pull/99) scalony do `main` po zielonym CI (6/6 kontroli: Aplikacja, Baza danych, Etykiety, Gitleaks, Opis PR, Vercel Preview Comments). Commit scalenia: `226f57dc79c94f0dcf13a3b8db7da7900113d145`.
+
+Utworzono zadanie potomne [KRA-121](https://linear.app/kranz/issue/KRA-121/t1-widocznosc-pola-zaznaczania-we-wspolnej-tabeli-list) („T1 – Widoczność pola zaznaczania we wspólnej tabeli list”) w statusie `Todo`, pod [KRA-119](https://linear.app/kranz/issue/KRA-119/brief-kolumna-zaznaczania-na-listach-jak-w-linear). Etykiety: `agent:claude`, `sciezka:implementacja`. Powiązane z [KRA-75](https://linear.app/kranz/issue/KRA-75/listy-m04-kolumna-zaznaczania-grupowanie-po-kategorii-warstwy-na). Opis linkuje brief i plan v2 na `main`: `docs/plany/brief-kolumna-zaznaczania-na-listach.md`, `docs/plany/plan-kolumna-zaznaczania-na-listach.md`.
+
+Na [KRA-119](https://linear.app/kranz/issue/KRA-119/brief-kolumna-zaznaczania-na-listach-jak-w-linear) ustawiono etykietę `zadania-utworzone` i dodano komentarz E8. Proces planowania zakończony; dalej działa proces realizacji (T8).
+
+### Zdarzenia właściciela w T7 (pod T8 i T9)
+
+1. **Decyzja/brama:** E0 — wybór Kandydata A; E3 — zatwierdzenie 3 propozycji recenzji briefu oraz dopisania `pnpm verify:fast` / `pnpm verify`; E7 — zatwierdzenie planu v2 i wariantu (a) (`group-has-focus-visible/head:opacity-100`).
+2. **Obsługa pilota** (kroki fizycznie ręczne w F0): lokalne uruchomienie planisty Claude (`claude -p --permission-mode plan`) w E5, runda 1 i runda 2; zdjęcie statusu szkicu na PR #99.
 
 ## Wnioski pod retrospektywę T9
 
