@@ -21,6 +21,19 @@ Token Supabase zostaw w zmiennej środowiska konta, nie w repozytorium.
 
 ## Wymóg recenzji CODEOWNERS
 
-Plik `.github/CODEOWNERS` wskazuje `@Yamal7` przy `supabase/migrations/` i `supabase/tests/`. Sam plik nikogo nie blokuje.
+Decyzja właściciela z E3 (E3.3), potwierdzona przy akceptacji planu jako D9 wariant A, włącza wymóg recenzji Code Owners przed scaleniem na `main`.
 
-Żeby GitHub wymagał tej recenzji przed scaleniem: Settings → Branches → reguła `main` → włącz „Require a pull request before merging” oraz „Require review from Code Owners”. Nie włączaj tego, dopóki właściciel nie chce przeglądać każdego PR ze schematem — do tej pory plik tylko podpowiada recenzenta.
+Plik `.github/CODEOWNERS` wskazuje `@Yamal7` przy:
+
+- `supabase/migrations/`
+- `supabase/tests/`
+- `rdzen/`
+- `docs/adapter-rdzenia.json`
+- `.github/workflows/` — katalog obejmuje `rdzen.yml`, także zanim plik jest na `main`; ta sama ścieżka jest wpisana osobno
+- `.github/CODEOWNERS`
+
+Poza tym zakresem zostają `.claude/`, `docs/procedury/`, `AGENTS.md`, `CLAUDE.md` i `docs/PLAN.md`. PR workflowu „Linear → plan” zmienia tylko tabelę w `docs/PLAN.md`, więc nie czeka na recenzję Code Owners. Dowód, że auto-merge tego PR dalej działa, jest w zadaniu T15.
+
+Sam plik nikogo nie blokuje. GitHub wymaga recenzji dopiero po ustawieniu ochrony gałęzi: Settings → Branches → reguła `main` → „Require a pull request before merging” oraz „Require review from Code Owners”. To ustawienie włącza właściciel (T15).
+
+Wymagane kontrole statusu na regule `main`: „Aplikacja”, „Baza danych”, „Rdzeń”. „Rdzeń” raportuje status na każdym PR, bez filtra ścieżek (T13).

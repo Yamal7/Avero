@@ -1,5 +1,13 @@
-# Przegląd człowieka przy schemacie i testach izolacji.
+# Przegląd człowieka przy schemacie, testach izolacji i plikach z decyzji D9 (wariant A).
+# Wpisy: /rdzen/, /docs/adapter-rdzenia.json, /.github/workflows/, /.github/CODEOWNERS
+# oraz istniejące supabase/. Katalog /.github/workflows/ obejmuje rdzen.yml (T13),
+# także zanim ten plik jest na main. docs/PLAN.md pozostaje poza tą listą.
 # Sam plik nie włącza wymogu recenzji — to ustawienie ochrony gałęzi (krok ręczny w docs/agenci-mcp.md).
 
 /supabase/migrations/ @Yamal7
 /supabase/tests/ @Yamal7
+/rdzen/ @Yamal7
+/docs/adapter-rdzenia.json @Yamal7
+/.github/workflows/ @Yamal7
+/.github/workflows/rdzen.yml @Yamal7
+/.github/CODEOWNERS @Yamal7
