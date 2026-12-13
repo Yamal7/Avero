@@ -1,0 +1,66 @@
+# ZIP skilli fazy czatu. GitHub uruchamia ten plik przy pushu tagu rdzen-v*
+# (tag wskazuje commit, w którym ten plik już jest — po scaleniu na gałąź domyślną).
+# Zmiennej repozytorium brak: sam tag jest bramą.
+name: ZIP skilli fazy czatu
+
+on:
+  push:
+    tags:
+      - "rdzen-v*"
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: rdzen-skille-zip-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  pakuj:
+    name: Pakowanie
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Pakuj skille fazy czatu
+        run: node rdzen/skrypty/pakuj-skille.mjs --wyjscie wydanie/skille
+      - name: Sprawdź unzip -l i zgodność SKILL.md
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          zips=(wydanie/skille/*.zip)
+          if [ "${#zips[@]}" -eq 0 ]; then
+            echo "brak archiwów"
+            exit 1
+          fi
+          for zip in "${zips[@]}"; do
+            nazwa="$(basename "$zip" .zip)"
+            echo "== unzip -l ${nazwa}.zip =="
+            unzip -l "$zip"
+            wpisy="$(unzip -Z1 "$zip")"
+            printf '%s\n' "$wpisy" | grep -qx "${nazwa}/SKILL.md"
+            while IFS= read -r wpis; do
+              [ -z "$wpis" ] && continue
+              case "$wpis" in
+                "${nazwa}/"*) ;;
+                *)
+                  echo "wpis poza folderem skilla: $wpis"
+                  exit 1
+                  ;;
+              esac
+            done <<< "$wpisy"
+            tmp="$(mktemp)"
+            unzip -p "$zip" "${nazwa}/SKILL.md" > "$tmp"
+            cmp "$tmp" "rdzen/skille/${nazwa}/SKILL.md"
+            rm -f "$tmp"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: skille-fazy-czatu
+          path: wydanie/skille/*.zip
+          if-no-files-found: error
