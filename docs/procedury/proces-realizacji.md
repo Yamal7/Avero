@@ -65,8 +65,9 @@ Przed startem sprawdź aktualny stan. Jeśli zadanie z listy ma już otwarty PR 
 ### R1. Wybór zadań gotowych
 
 1. Z listy wejściowej wybierz zadania gotowe (zależności scalone), w kolejności z planu.
-2. Weź najwyżej `limit_rownoleglych_zadan` naraz i tylko takie, które nie mają wspólnych zależności ani wspólnych plików (zadania oznaczone „sekwencyjne” idą pojedynczo).
-3. Zadanie, którego zależność jest otwarta, zostaw. Gdy żadne nie jest wolne od blokad, zakończ z raportem (warunek zatrzymania B w [`docs/PLAN.md`](../PLAN.md)).
+2. Etykietę bramy przestawiaj raz i nie przypinaj jej przy tworzeniu zadania (zastrzeżenie z T6).
+3. Weź najwyżej `limit_rownoleglych_zadan` naraz i tylko takie, które nie mają wspólnych zależności ani wspólnych plików (zadania oznaczone „sekwencyjne” idą pojedynczo).
+4. Zadanie, którego zależność jest otwarta, zostaw. Gdy żadne nie jest wolne od blokad, zakończ z raportem (warunek zatrzymania B w [`docs/PLAN.md`](../PLAN.md)).
 
 Wybór zadań gotowych i ich uruchomienie orkiestrator wykonuje sam, według sekcji „Zasada działania orkiestratora”.
 
@@ -89,7 +90,7 @@ W jednej sesji agenta kodującego (zasady w [`docs/PLAN.md`](../PLAN.md), „Pę
 3. Weryfikacja: `polecenia_weryfikacji.szybka` w trakcie, `polecenia_weryfikacji.pelna` przed pushem.
 4. Uruchamia `reviewer` (tylko odczyt; rola i model w [`.claude/agents/reviewer.md`](../../.claude/agents/reviewer.md)) na `git diff origin/<gałąź domyślna>...HEAD`. Błędy wracają do wykonawcy: rundy 1 i 2 ten sam model, runda 3 na Opusie. Po trzeciej rundzie z błędami nie zaczynaj czwartej: PR dostaje tytuł `[do akceptacji]`, a w pliku statusu sekcję „Recenzja nierozstrzygnięta”.
 5. Uruchamia `odbior` ([`.claude/agents/odbior.md`](../../.claude/agents/odbior.md)): sprawdza kryteria ukończenia i wystawia werdykt do opisu PR.
-6. Otwiera PR do gałęzi domyślnej: tytuł `<klucz>-<nr> <skrót zadania>`, w opisie `Closes <klucz>-<nr>`, tabela kryteriów, ostatnie linie weryfikacji, narzędzie i model. Nie scala i nie włącza auto-merge.
+6. Otwiera PR do gałęzi domyślnej: tytuł `<klucz>-<nr> <skrót zadania>`, w opisie `Closes <klucz>-<nr>`, tabela kryteriów, ostatnie linie weryfikacji, narzędzie i model. Jeśli zadanie przyszło przez GitHub Issue, dodaj też `Closes #<nr_issue>`. Nie scala i nie włącza auto-merge.
 
 Tryby sesji (`/kontrola`, `/plany`, `/paczka`) różnią się wyłącznie tym, gdzie sesja czeka na właściciela; limit paczki to domyślnie 3 moduły, najwyżej 5 PR.
 
@@ -101,7 +102,7 @@ Po otwarciu PR (i po każdym pushu) działają trzy automatyczne bramki:
 2. **Opis PR** ([`pr-body.yml`](../../.github/workflows/pr-body.yml), skrypt `scripts/pr-body-check.mjs`): wymaga `Closes <klucz>-<nr>`, sekcji „Kryteria odbioru” i pola „Zatwierdził”. Niespełnione kryterium wymaga tytułu `[do akceptacji]`.
 3. **Etykiety agenta** ([`agent-labels.yml`](../../.github/workflows/agent-labels.yml), skrypt `scripts/apply-agent-labels.mjs`): nadaje etykiety narzędzia i trudności z sekcji „## Agent” i prefiksu gałęzi.
 
-Uwaga o stanie obecnym: bramka opisu wymaga dziś `Closes`. Wariant `Part of` z sekcji „Zadania z etapem 2 (D13)” jest przez nią nieobsłużony; dopóki bramka nie obsługuje `Part of` (rozszerza ją pierwsze zadanie D13 w [planie rdzenia](../plany/plan-rdzen-workflow.md)), czerwoną bramkę opisu zgłoś właścicielowi. Nie omijaj jej sekcją dla zmian spoza produktu.
+Bramka opisu obsługuje też wariant `Part of` z sekcji „Zadania z etapem 2 (D13)” (dodane w T6). Nie omijaj jej sekcją dla zmian spoza produktu.
 
 ### R5. Raport do właściciela
 
@@ -111,7 +112,7 @@ Po przejściu bramek dopisz w zadaniu komentarz: link do PR, wynik CI, werdykt `
 
 Scala wyłącznie ten, kto ma do tego prawo według [`AGENTS.md`](../../AGENTS.md) i sekcji „Zasada działania orkiestratora”: agent kodujący nie uruchamia `gh pr merge` i nie włącza auto-merge. PR ze zmianą w ścieżkach z `.github/CODEOWNERS` albo z tytułem `[do akceptacji]` czeka na `wlasciciel`. Po scaleniu:
 
-1. zamknij zadanie (stan „Done”) — z wyjątkiem zadań z etapem 2 (sekcja niżej);
+1. zamknij zadanie (stan „Done”) — z wyjątkiem zadań z etapem 2 (sekcja niżej); zamknij też GitHub Issue użyte do zlecenia pracy, jeśli PR nie miał `Closes #<nr_issue>`;
 2. jeśli PR zawierał migrację, uruchom [`migracja.md`](migracja.md);
 3. zdaj raport stanu według [`raport-stanu.md`](raport-stanu.md);
 4. wróć do R1: scalenie mogło odblokować kolejne zadania; uruchom je według sekcji „Zasada działania orkiestratora”.
@@ -164,8 +165,9 @@ Dotyczy zadań, których kryterium wymaga przebiegu uruchamianego przez GitHub w
 
 1. Każde zadanie z listy kończy w jednym ze stanów: scalone i zamknięte; scalone z otwartym etapem 2; PR `[do akceptacji]` czeka na `wlasciciel`; wstrzymane warunkiem zatrzymania (z komentarzem przyczyny); czeka na reset limitu (`limit-claude`).
 2. Po każdym scaleniu: raport stanu ([`raport-stanu.md`](raport-stanu.md)), w dni robocze także raport dzienny. Tylko odczyt.
-3. Raport końcowy kolejki (gdy lista jest wyczerpana albo wstrzymana) zawiera tylko fakty: lista zadań ze stanem, linki do PR, liczba rund recenzji i prób CI na zadanie, zadania z otwartym etapem 2, pytania do projektu i do właściciela (każde z propozycją odpowiedzi). Bez ocen jakości.
-4. Błąd projektu znaleziony w trakcie (sprzeczność w źródłach projektowych) zapisuje się w pliku statusu zadania i zgłasza jako osobne zadanie z etykietą „kod → projekt”; źródeł projektowych agent kodujący nie zmienia.
+3. Zdarzenia właściciela w dzienniku i metrykach dziel na „decyzja/brama” i „obsługa pilota” (osobno, wg [`retro-f0.md`](../plany/retro-f0.md)).
+4. Raport końcowy kolejki (gdy lista jest wyczerpana albo wstrzymana) zawiera tylko fakty: lista zadań ze stanem, linki do PR, liczba rund recenzji i prób CI na zadanie, zadania z otwartym etapem 2, pytania do projektu i do właściciela (każde z propozycją odpowiedzi). Bez ocen jakości.
+5. Błąd projektu znaleziony w trakcie (sprzeczność w źródłach projektowych) zapisuje się w pliku statusu zadania i zgłasza jako osobne zadanie z etykietą „kod → projekt”; źródeł projektowych agent kodujący nie zmienia.
 
 ## Poza zakresem tego procesu
 

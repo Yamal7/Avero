@@ -54,6 +54,8 @@ Brak parametru: użyj przykładu z tabeli i zaznacz to w pierwszym komentarzu.
 
 Przy zmianie stanu zawsze usuń poprzednią etykietę stanu.
 
+Etykietę bramy przestawiaj raz: nie cofaj jej i nie nakładaj tej samej ponownie od razu (Linear w `IssueHistory` scala lub kasuje takie zdjęcie i nałożenie). Nie przypinaj etykiety bramy już przy tworzeniu zadania — wpis dodania nie powstaje (wynik T6, [`retro-f0.md`](../plany/retro-f0.md)).
+
 > **Tryb ręczny (pilotaż):** przy pierwszym teście wykonywanym ręcznie możesz pominąć etykiety pośrednie (`brief-recenzja`, `plan-w-toku`) i pilnować wyłącznie bramek decyzji (`brief` → `brief-decyzje` → `brief-zatwierdzony` → `plan-do-akceptacji` → `plan-zaakceptowany`). Pełne 12 etykiet jest potrzebne dopiero przy automacie.
 
 ## 4. Etapy
@@ -61,7 +63,7 @@ Przy zmianie stanu zawsze usuń poprzednią etykietę stanu.
 ### E1. Sprawdzenie briefu
 
 - **Wyzwalacz:** dodano etykietę `brief`.
-- **Działanie:** sprawdź, czy opis zadania lub podpięty dokument zawiera wszystkie 9 sekcji szablonu `przygotuj-brief`: *Cel*, *Użytkownicy i kontekst użycia*, *Zakres*, *Decyzje*, *Ograniczenia*, *Kryteria sukcesu*, *Odrzucone opcje*, *Do zakwestionowania*, *Otwarte pytania*. Sekcja może zawierać słowo „brak”, jeśli naprawdę nie dotyczy tematu. To kontrola formalna, nie merytoryczna.
+- **Działanie:** sprawdź, czy opis zadania lub podpięty dokument zawiera wszystkie 9 sekcji szablonu `przygotuj-brief`: *Cel*, *Użytkownicy i kontekst użycia*, *Zakres*, *Decyzje*, *Ograniczenia*, *Kryteria sukcesu*, *Odrzucone opcje*, *Do zakwestionowania*, *Otwarte pytania*. Sekcja może zawierać słowo „brak”, jeśli naprawdę nie dotyczy tematu. To kontrola formalna, nie merytoryczna. Roboczą sekcję typu „Agent notes” (notatki o lokalnej pracy) usuń z zapisywanej kopii briefu albo przenieś do komentarza, żeby nie trafiła do recenzji; zgłoś ją w komentarzu.
 - **Wynik:**
   - brakuje sekcji → komentarz z listą braków, etykieta `brief-niekompletny`;
   - komplet → utwórz gałąź `<galaz_planowania_prefiks><nazwa>` (jeśli jeszcze nie istnieje) i roboczy PR (draft), zapisz brief jako `<katalog_planow>/brief-<nazwa>.md`, ustaw etykietę `brief-recenzja` i przejdź do E2.
@@ -88,6 +90,7 @@ Orkiestrator nic nie robi. Czeka, aż właściciel odpowie w komentarzach (może
 - **Rola:** planista, świeża sesja w trybie tylko do odczytu (`Plan Mode`, np. `claude -p --permission-mode plan`), skill `napisz-plan` w trybie automatycznym.
 - **Wejście:** brief z decyzjami, adapter, katalog etapów, repozytorium.
 - **Runda poprawek** (po E6 lub po `plan-poprawki`): dodatkowo poprzedni plan oraz ostatnia recenzja lub komentarz właściciela z uwagami.
+- **Szkice lokalne:** przed E5 sprawdź, czy na maszynie uruchamiającej planistę są niezatwierdzone szkice (`git status`). Nie są częścią wejścia: planista je wyklucza i zapisuje jako pytanie otwarte, a w F0 dziennik odnotowuje ich obecność.
 - **Zapis wyniku:** planista w `Plan Mode` nie zapisuje plików — zwraca kompletny markdown planu na wyjście. Orkiestrator zapisuje go na gałęzi planowania jako `<katalog_planow>/plan-<nazwa>.md` z podniesionym numerem wersji. Przejdź do E6.
 
 ### E6. Pętla recenzji planu
@@ -199,4 +202,5 @@ Potwierdź propozycje (np. „potwierdzam” albo „1 OK”) lub wpisz własne 
 
 - **Grok Bot:** wyzwalacz z Linear na zmianę etykiety stanu; w instrukcji bota odwołanie do tego pliku w repozytorium zamiast kopii jego treści.
 - **GitHub Actions:** webhook z Linear uruchamia workflow; workflow czyta etykietę, wybiera etap i uruchamia odpowiednią rolę jako sesję bezgłową Claude Code. Licznik rund, zapisy plików i bezpieczniki wykonuje skrypt workflow, nie model.
+- **Dziennik pilota (tryb ręczny):** zdarzenia właściciela dziel na „decyzja/brama” (liczą się do czasu funkcji) i „obsługa pilota” (osobno), wzór: [`pilot-f0-dziennik.md`](../plany/pilot-f0-dziennik.md).
 - **Ręcznie:** te same etapy wykonujesz sam, otwierając świeże sesje ze wskazanymi skillami (możesz uprościć etykiety do samych bramek decyzji). Zalecane przy pierwszym teście procesu.
