@@ -15,3 +15,7 @@ const reveal: Record<CheckVisibility, string> = {
   head: 'opacity-0 group-hover/head:opacity-100 group-has-focus-visible/head:opacity-100 max-desktop:opacity-100 pointer-coarse:opacity-100',
 };
 export const checkBox = (on: boolean, visibility?: CheckVisibility) => cx('inline-flex size-3.5 shrink-0 items-center justify-center rounded-xs border', on ? 'border-accent bg-accent text-on-accent' : 'border-border-strong bg-transparent text-transparent', visibility && reveal[visibility]);
+/** Czy ukrywać kwadrat: gdy cokolwiek zaznaczono, wszystkie pola zostają widoczne. */
+export const selectVisibility = (anySelected: boolean, kind: CheckVisibility): CheckVisibility | undefined => (anySelected ? undefined : kind);
+/* Pole zaznaczenia: przycisk 16 px (cel kliknięcia) z kwadratem 14 px w środku (r6, ramka niesie znaczenie — pole wyboru). */
+export const checkButton = cx(plain(), 'size-4 justify-center rounded-xs px-0');
