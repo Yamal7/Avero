@@ -420,3 +420,5 @@ Duży moduł — podziel na kroki z osobnymi commitami: pola własne → własne
 - 2026-12-08 — obieg agentów: recenzent czyta diff gałęzi i jest na Opusie; pętla recenzji to dwie rundy plus trzecia na Opusie; `/paczka` domyślnie 3 moduły i najwyżej 5 PR; wpis modułu tylko w `docs/status/KRA-<nr>.md`.
 - 2026-12-08 — właściciel znosi osobne role koordynatora i specjalisty ds. automatyzacji. Raport stanu, migracja i uruchomienie audytu są procedurami Managera Projektu (`docs/procedury/`). Audyt wykonuje świeży wykonawca, bez kontekstu Managera.
 - 2026-12-08 — Claude Code w GitHub Actions jest domyślnym wykonawcą kolejki (subskrypcja, nie klucz API). Odbior na Haiku, wykonawca na Opusie przy etykiecie `trudność:wysoka`. Wybór narzędzia: `docs/AGENCI.md`.
+
+<!-- Dowód KRA-92: ten PR zmienia wyłącznie ten plik, żeby kontrola „Rdzeń” zaraportowała status. Nie scalać. -->
