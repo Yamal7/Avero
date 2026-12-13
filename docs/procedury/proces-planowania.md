@@ -191,7 +191,7 @@ Potwierdź propozycje (np. „potwierdzam” albo „1 OK”) lub wpisz własne 
 ## 7. Poza zakresem tego procesu
 
 - Pisanie briefu: odbywa się w czacie ze skillem `przygotuj-brief`.
-- Realizacja zadań: osobny proces (`procesy/realizacja.md`).
+- Realizacja zadań: osobny proces ([`proces-realizacji.md`](proces-realizacji.md)).
 - Zmiana zaakceptowanego planu w trakcie realizacji: nowy brief zmiany z etykietą `brief`, odnoszący się do istniejącego planu.
 
 ## 8. Podłączenie
