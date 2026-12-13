@@ -5,7 +5,7 @@ Brief funkcji: [KRA-119](https://linear.app/kranz/issue/KRA-119/brief-kolumna-za
 Funkcja źródłowa: [KRA-75](https://linear.app/kranz/issue/KRA-75/listy-m04-kolumna-zaznaczania-grupowanie-po-kategorii-warstwy-na).
 Gałąź planowania: `plan/kolumna-zaznaczania-na-listach`.
 
-Dziennik prowadzi orkiestrator według T7. Każdy etap E1–E8 dostaje wpis: znacznik czasu, rola, model, liczba rund, odstępstwa od procedury oraz zdarzenia Pascala w kategorii „decyzja/brama” albo „obsługa pilota”. Wpisy E2–E8 powstaną przy wykonaniu tych etapów.
+Dziennik prowadzi orkiestrator według T7. Każdy etap E1–E8 dostaje wpis: znacznik czasu, rola, model, liczba rund, odstępstwa od procedury oraz zdarzenia Pascala w kategorii „decyzja/brama” albo „obsługa pilota”. Wpisy E3–E8 powstaną przy wykonaniu tych etapów.
 
 ## E1 — Sprawdzenie briefu
 
@@ -25,7 +25,16 @@ Odstępstwo / obserwacja procesowa: w [KRA-119](https://linear.app/kranz/issue/K
 
 ## E2 — Recenzja briefu
 
-brak wpisu — etap niewykonany.
+- Czas: 2026-12-13 13:56 CET
+- Rola: recenzent briefu, niezależna sesja Cursor tylko do odczytu (`bc-7967ee8c-6e75-56d1-a2c0-440d7e602059`)
+- Wejście: brief, `docs/adapter-rdzenia.json`, kod kolekcji, skill `recenzja-briefu`
+- Model: niepodany w zapisie wyniku tej sesji
+- Rundy: 1
+- Zdarzenia Pascala: brak. Dalej brama E3 („decyzja/brama”).
+
+Wynik: 4 uwagi (1 blokująca dot. `Closes KRA-75` vs zadanie potomne z E8, 2 istotne dot. `:focus-visible`/`selection.selected` i `pointer-coarse:`, 1 drobna dot. `pnpm verify:fast`/`pnpm verify`), 3 pytania do właściciela (K1), przejście do `brief-decyzje` / brama E3.
+
+Pełna recenzja: `docs/plany/recenzja-briefu-kolumna-zaznaczania-na-listach.md`.
 
 ## E3 — Decyzje człowieka
 
