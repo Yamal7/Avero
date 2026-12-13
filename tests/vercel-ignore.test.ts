@@ -46,6 +46,14 @@ describe('vercel ignoreCommand', () => {
     git('commit', '-qm', 'config');
     expect(run(cwd)).toBe(0);
   });
+  it('pomija wdrożenie, gdy commit zmienia tylko rdzen/', () => {
+    const { cwd, git } = repo();
+    mkdirSync(join(cwd, 'rdzen'));
+    writeFileSync(join(cwd, 'rdzen/README.md'), 'x\n');
+    git('add', 'rdzen/README.md');
+    git('commit', '-qm', 'rdzen');
+    expect(run(cwd)).toBe(0);
+  });
   it('buduje, gdy commit zmienia kod obok dokumentacji', () => {
     const { cwd, git } = repo();
     writeFileSync(join(cwd, 'AGENTS.md'), 'reguły\n');

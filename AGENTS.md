@@ -28,7 +28,7 @@ W poniedziałek około 9:00 czasu polskiego harmonogram Managera Projektu urucha
 
 Wyjątek auto-merge: workflow „Linear → plan” (`.github/workflows/linear-plan-sync.yml`, gałąź `bot/linear-plan-sync`) sam włącza auto-merge PR ograniczonego do tabeli w `docs/PLAN.md`. Dependabot otwiera PR zależności (bez wersji major) i ich nie scala.
 
-Commit, który zmienia tylko dokumentację albo konfigurację agentów, nie uruchamia wdrożenia Vercel. Ścieżki: `docs/`, `design/`, `output/`, `tmp/`, `.github/`, `.cursor/`, `.claude/`, `AGENTS.md`, `CLAUDE.md`, `README.md` (`scripts/vercel-ignore.sh`, kod wyjścia 0). Zmiana `src/`, `supabase/`, `vercel.json`, skryptów albo zależności wdrożenie uruchamia.
+Commit, który zmienia tylko dokumentację albo konfigurację agentów, nie uruchamia wdrożenia Vercel. Ścieżki: `docs/`, `design/`, `output/`, `tmp/`, `.github/`, `.cursor/`, `.claude/`, `rdzen/`, `AGENTS.md`, `CLAUDE.md`, `README.md` (`scripts/vercel-ignore.sh`, kod wyjścia 0). Zmiana `src/`, `supabase/`, `vercel.json`, skryptów albo zależności wdrożenie uruchamia.
 
 Nowy stały agent albo zmiana roli zaczyna pracę dopiero po scaleniu PR z `docs/AGENCI.md` z tego samego dnia.
 
