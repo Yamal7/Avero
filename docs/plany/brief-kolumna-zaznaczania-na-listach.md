@@ -19,17 +19,25 @@ Pracownicy biura firmy HVACR przeglądają listy: Firmy, Osoby, Magazyn, Obiekty
 
 ## Decyzje
 
-* [Ustalone] Pole jest widoczne po najechaniu na wiersz i zawsze, gdy coś jest zaznaczone. Źródło: decyzja właściciela z 2026-11-28 w [KRA-75](https://linear.app/kranz/issue/KRA-75/listy-m04-kolumna-zaznaczania-grupowanie-po-kategorii-warstwy-na).
+* [Ustalone] Pole jest widoczne po najechaniu na wiersz i zawsze, gdy coś jest zaznaczone. Źródło: decyzja właściciela z 2026-11-28 w [KRA-75](https://linear.app/kranz/issue/KRA-75/listy-m04-kolumna-zaznaczania-grupowanie-po-kategorii-warstwy-na). **[Doprecyzowane w E3, decyzja 2, 2026-12-13 14:00 CET]:** obowiązuje treść decyzji 2 poniżej.
 * [Ustalone] Na telefonie pole jest widoczne zawsze. Telefon nie ma najechania.
 * [Świadoma decyzja] Zmiana obejmuje wszystkie 6 list z `selectable: true`, a nie tylko 4 z [KRA-75](https://linear.app/kranz/issue/KRA-75/listy-m04-kolumna-zaznaczania-grupowanie-po-kategorii-warstwy-na). Odrzucona alternatywa: osobna flaga, żeby objąć tylko 4 listy. [KRA-75](https://linear.app/kranz/issue/KRA-75/listy-m04-kolumna-zaznaczania-grupowanie-po-kategorii-warstwy-na) wymienia 4, bo tylko te istniały 2026-11-28.
-* [Ustalone] Pole jest widoczne także przy kursorze J/K i przy fokusie klawiatury. Bez tego X zaznacza wiersz, którego pola nie widać.
-* [Ustalone] Na ekranach dotykowych pole jest widoczne zawsze, także na tablecie szerszym niż 761 px. Te ekrany też nie mają najechania.
-* [Ustalone] Pole „zaznacz wszystkie” pokazuje się po najechaniu na wiersz nagłówka. Nie jest widoczne stale, bo tak brzmi decyzja z [KRA-75](https://linear.app/kranz/issue/KRA-75/listy-m04-kolumna-zaznaczania-grupowanie-po-kategorii-warstwy-na), a odkrywalność ocenimy po wdrożeniu.
-* [Ustalone] Kolumna o szerokości 16 px zostaje w układzie, a samo pole jest tylko przezroczyste. Dzięki temu układ nie przeskakuje.
+* [Ustalone] Pole jest widoczne także przy kursorze J/K i przy fokusie klawiatury. Bez tego X zaznacza wiersz, którego pola nie widać. **[Doprecyzowane w E3, decyzja 2, 2026-12-13 14:00 CET]:** obowiązuje treść decyzji 2 poniżej.
+* [Ustalone] Na ekranach dotykowych pole jest widoczne zawsze, także na tablecie szerszym niż 761 px. Te ekrany też nie mają najechania. **[Doprecyzowane w E3, decyzja 3, 2026-12-13 14:00 CET]:** obowiązuje treść decyzji 3 poniżej.
+* [Ustalone] Pole „zaznacz wszystkie” pokazuje się po najechaniu na wiersz nagłówka. Nie jest widoczne stale, bo tak brzmi decyzja z [KRA-75](https://linear.app/kranz/issue/KRA-75/listy-m04-kolumna-zaznaczania-grupowanie-po-kategorii-warstwy-na), a odkrywalność ocenimy po wdrożeniu. **[Doprecyzowane w E3, decyzja 2, 2026-12-13 14:00 CET]:** obowiązuje treść decyzji 2 poniżej.
+* [Ustalone] Kolumna o szerokości 16 px zostaje w układzie, a samo pole jest tylko przezroczyste. Dzięki temu układ nie przeskakuje. **[Doprecyzowane w E3, decyzja 2, 2026-12-13 14:00 CET]:** przezroczystość na wewnętrznym kwadracie (`checkBox`), bez `transition-opacity`.
 * [Ustalone] Pole pojawia się bez animacji. Linear pokazuje je od razu, a animacja gryzie się z animacją kolorów przycisku.
-* [Ustalone] PR nie zamyka [KRA-75](https://linear.app/kranz/issue/KRA-75/listy-m04-kolumna-zaznaczania-grupowanie-po-kategorii-warstwy-na), tylko się do niego odwołuje. [KRA-75](https://linear.app/kranz/issue/KRA-75/listy-m04-kolumna-zaznaczania-grupowanie-po-kategorii-warstwy-na) dotyczy też makiet i 3 innych punktów.
-* [Ustalone] Sprawdzenie na ekranie: właściciel loguje się na lokalne konto w panelu przeglądarki, a agent sprawdza 6 list w obu motywach i na telefonie.
-* [Ustalone] Praca idzie na gałęzi `kra-75-kolumna-zaznaczania` z aktualnego `origin/main`, a opis zmiany w `docs/status/KRA-75.md`.
+* [Ustalone] PR nie zamyka [KRA-75](https://linear.app/kranz/issue/KRA-75/listy-m04-kolumna-zaznaczania-grupowanie-po-kategorii-warstwy-na), tylko się do niego odwołuje. [KRA-75](https://linear.app/kranz/issue/KRA-75/listy-m04-kolumna-zaznaczania-grupowanie-po-kategorii-warstwy-na) dotyczy też makiet i 3 innych punktów. **[Potwierdzone w E3, decyzja 1, 2026-12-13 14:00 CET]:** odwołanie do pkt 1 bez frazy `Closes KRA-75`.
+* [Ustalone] Sprawdzenie na ekranie: właściciel loguje się na lokalne konto w panelu przeglądarki, a agent sprawdza 6 list w obu motywach i na telefonie. **[Doprecyzowane w E3, decyzja 3, 2026-12-13 14:00 CET]:** obowiązuje odbiór z decyzji 3 poniżej.
+* [Zastąpione w E3] Praca idzie na gałęzi `kra-75-kolumna-zaznaczania` z aktualnego `origin/main`, a opis zmiany w `docs/status/KRA-75.md`. To brzmienie sprzed bramy E3. Obowiązuje decyzja 1 poniżej.
+
+### Rozstrzygnięcia E3 (2026-12-13 14:00 CET)
+
+Pascal zatwierdził w czacie wszystkie 3 propozycje z recenzji E2. Poniższe punkty zastępują albo doprecyzowują wcześniejsze zdania tej sekcji. Wcześniejsze zdania zostają jako historia.
+
+* [Ustalone] Decyzja 1 (z E3, zastępuje wcześniejszy punkt o `kra-75-kolumna-zaznaczania`): numer gałęzi, pliku stanu i `Closes` w PR implementacji pochodzi z zadania potomnego utworzonego w E8 z rodzica [KRA-119](https://linear.app/kranz/issue/KRA-119/brief-kolumna-zaznaczania-na-listach-jak-w-linear) (`Closes KRA-<nr potomka>`, gałąź `kra-<nr>-kolumna-zaznaczania`, stan w `docs/status/KRA-<nr>.md`). W opisie PR odwołanie do pkt 1 [KRA-75](https://linear.app/kranz/issue/KRA-75/listy-m04-kolumna-zaznaczania-grupowanie-po-kategorii-warstwy-na) bez frazy `Closes KRA-75`, dzięki czemu [KRA-75](https://linear.app/kranz/issue/KRA-75/listy-m04-kolumna-zaznaczania-grupowanie-po-kategorii-warstwy-na) pozostaje otwarte.
+* [Ustalone] Decyzja 2 (z E3, doprecyzowanie widoczności na desktopie): pole wiersza widać po najechaniu na ten wiersz (`group/row`), przy `:focus-visible` tego wiersza (J/K i fokus klawiatury) oraz we wszystkich wierszach i w nagłówku gdy `selection.selected.length > 0`; pole „zaznacz wszystkie” widać także po najechaniu na wiersz nagłówka; po kliknięciu myszą i zejściu wskaźnika pole znika; przezroczystość na wewnętrznym kwadracie (`checkBox`), bez `transition-opacity`.
+* [Ustalone] Decyzja 3 (z E3, doprecyzowanie ekranów dotykowych): pola zawsze widoczne przy `max-desktop:` (<761 px) oraz `pointer-coarse:` (główny wskaźnik dotykowy), bez `any-pointer-coarse:`. Odbiór: 6 list, motyw jasny i ciemny, szerokość <761 px i emulacja `pointer: coarse`, z logowaniem właściciela w panelu przeglądarki.
 
 ## Ograniczenia
 
@@ -40,12 +48,12 @@ Pracownicy biura firmy HVACR przeglądają listy: Firmy, Osoby, Magazyn, Obiekty
 
 ## Kryteria sukcesu
 
-* Na komputerze bez zaznaczenia pole jest niewidoczne. Pokazuje się po najechaniu, przy kursorze J/K i przy fokusie.
-* Gdy zaznaczony jest choćby jeden wiersz, pola widać we wszystkich wierszach i w nagłówku.
-* Poniżej 761 px i na ekranie dotykowym pola widać zawsze.
+* Na komputerze bez zaznaczenia pole jest niewidoczne. Pokazuje się po najechaniu, przy kursorze J/K i przy fokusie. **[Doprecyzowane w E3, decyzja 2]:** po najechaniu na ten wiersz (`group/row`) oraz przy `:focus-visible` tego wiersza; po kliknięciu myszą i zejściu wskaźnika pole znika.
+* Gdy zaznaczony jest choćby jeden wiersz, pola widać we wszystkich wierszach i w nagłówku. **[Doprecyzowane w E3, decyzja 2]:** warunek to `selection.selected.length > 0`. Pole „zaznacz wszystkie” widać także po najechaniu na wiersz nagłówka. Przezroczystość na wewnętrznym kwadracie (`checkBox`), bez `transition-opacity`.
+* Poniżej 761 px i na ekranie dotykowym pola widać zawsze. **[Doprecyzowane w E3, decyzja 3]:** `max-desktop:` (<761 px) oraz `pointer-coarse:`, bez `any-pointer-coarse:`.
 * Układ kolumn nie przeskakuje.
-* Działa w 6 listach, w motywie jasnym i ciemnym.
-* `pnpm lint`, `pnpm typecheck` i `pnpm test` przechodzą.
+* Działa w 6 listach, w motywie jasnym i ciemnym. **[Doprecyzowane w E3, decyzja 3]:** odbiór obejmuje też szerokość <761 px i emulację `pointer: coarse`, z logowaniem właściciela w panelu przeglądarki.
+* `pnpm lint`, `pnpm typecheck` i `pnpm test` przechodzą. **[Dopisane w E3, uwaga 4 z E2]:** w trakcie pracy `pnpm verify:fast`, przed pushem `pnpm verify` (`docs/adapter-rdzenia.json`).
 
 ## Odrzucone opcje
 

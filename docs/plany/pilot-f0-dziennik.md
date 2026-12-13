@@ -5,7 +5,7 @@ Brief funkcji: [KRA-119](https://linear.app/kranz/issue/KRA-119/brief-kolumna-za
 Funkcja źródłowa: [KRA-75](https://linear.app/kranz/issue/KRA-75/listy-m04-kolumna-zaznaczania-grupowanie-po-kategorii-warstwy-na).
 Gałąź planowania: `plan/kolumna-zaznaczania-na-listach`.
 
-Dziennik prowadzi orkiestrator według T7. Każdy etap E1–E8 dostaje wpis: znacznik czasu, rola, model, liczba rund, odstępstwa od procedury oraz zdarzenia Pascala w kategorii „decyzja/brama” albo „obsługa pilota”. Wpisy E3–E8 powstaną przy wykonaniu tych etapów.
+Dziennik prowadzi orkiestrator według T7. Każdy etap E1–E8 dostaje wpis: znacznik czasu, rola, model, liczba rund, odstępstwa od procedury oraz zdarzenia Pascala w kategorii „decyzja/brama” albo „obsługa pilota”. Wpisy E4–E8 powstaną przy wykonaniu tych etapów.
 
 ## E1 — Sprawdzenie briefu
 
@@ -38,7 +38,17 @@ Pełna recenzja: `docs/plany/recenzja-briefu-kolumna-zaznaczania-na-listach.md`.
 
 ## E3 — Decyzje człowieka
 
-brak wpisu — etap niewykonany.
+- Czas: 2026-12-13 14:00 CET
+- Rola: właściciel (brama)
+- Model: nie dotyczy
+- Rundy: 0
+- Zdarzenia Pascala: zatwierdzenie w czacie wszystkich 3 propozycji z recenzji E2 oraz dopisania `pnpm verify:fast` / `pnpm verify` — „decyzja/brama”. Brak zdarzeń „obsługa pilota”.
+
+Pascal zatwierdził w czacie wszystkie 3 propozycje z recenzji E2 oraz dopisanie `pnpm verify:fast` / `pnpm verify`.
+
+Brief zaktualizowany na gałęzi planowania (`docs/plany/brief-kolumna-zaznaczania-na-listach.md`, sekcje „Decyzje” i „Kryteria sukcesu”; wcześniejsze brzmienie zostaje jako historia). Etykieta w Linear zmieniona na `brief-zatwierdzony` (brama E3 potwierdzona w czacie zgodnie z trybem ręcznym F0).
+
+Gotowe do etapu E4 (planista Claude ze skillem `napisz-plan`).
 
 ## E4 — Aktualizacja briefu o decyzje
 
