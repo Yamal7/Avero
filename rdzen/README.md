@@ -23,3 +23,11 @@ Rdzeń to część procesu pracy agentów, która nie zależy od projektu. Zasad
 `rdzen/skrypty/sprawdz.mjs` uruchamia po kolei każdy `rdzen/skrypty/sprawdz-*.mjs`, a na końcu `rozloz.mjs --check`. Nowa kontrola to nowy plik `sprawdz-*.mjs`; workflow się od tego nie zmienia. Na start są: neutralność (`sprawdz-neutralnosc.mjs`, ta sama reguła co test poza tym katalogiem), nagłówki skilli (`sprawdz-skille.mjs`: pole `name` równe nazwie folderu), odwołania, zgodność kopii i `sprawdz-workflowy.mjs` (`actionlint` w przypiętej wersji, z kontrolą sumy SHA-256, na workflowach z manifestu). Workflow `.github/workflows/rdzen.yml` woła ten jeden skrypt.
 
 Parametry projektu (prefiks gałęzi, klucz zespołu, polecenia, plik promptu) czyta `rdzen/skrypty/adapter.mjs`. W tym katalogu ich nie zapisuj.
+
+## Skille fazy czatu
+
+Na koncie claude.ai są tylko skille fazy czatu. Lista nazw jest w adapterze, w polu `skille_fazy_czatu`. Źródła tych skilli leżą w `rdzen/skille/<nazwa>/`. Pozostałych skilli na konto nie wgrywa się.
+
+Przy tagu `rdzen-v*` workflow `.github/workflows/rdzen-skille-zip.yml` uruchamia `rdzen/skrypty/pakuj-skille.mjs`. Skrypt pakuje każdy katalog `rdzen/skille/<nazwa>/` do pliku `<nazwa>.zip`. W archiwum folder skilla jest w korzeniu, więc ścieżka pliku to `<nazwa>/SKILL.md`. Przebieg zostawia te pliki jako artefakt i sprawdza `unzip -l` oraz to, że `SKILL.md` z archiwum jest zgodny ze źródłem.
+
+Wgranie ręczne: pobierz artefakt z przebiegu tagu i wgraj każdy plik `<nazwa>.zip` na claude.ai w miejscu umiejętności. Zastąp poprzednią wersję tej samej nazwy. Nie rozpakowuj archiwum przed wgraniem — konto przyjmuje zip z folderem skilla w korzeniu.
