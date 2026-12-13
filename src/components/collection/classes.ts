@@ -8,5 +8,10 @@ export const plain = ({ bg = 'bg-transparent', weight = 'font-normal' }: { bg?: 
 /** Pozycja menu / listy opcji (32 px, na telefonie 44 px). */
 export const itemClasses = 'm-0 flex h-8 min-h-0 w-full items-center gap-2 rounded-md border-0 bg-transparent px-2 py-0 text-left font-sans text-body leading-5 text-primary transition-colors hover:bg-subtle focus-visible:bg-subtle focus-visible:outline-0 max-desktop:h-11';
 export const chipBase = 'inline-flex h-7 min-w-0 max-w-full items-center rounded-sm bg-subtle text-small leading-4 max-desktop:h-9';
-export const checkBox = (on: boolean) => cx('inline-flex size-3.5 shrink-0 items-center justify-center rounded-xs border', on ? 'border-accent bg-accent text-on-accent' : 'border-border-strong bg-transparent text-transparent');
-
+/** Widoczność kwadratu: bez argumentu bez zmian; 'row' / 'head' — ukryty, odsłaniany najechaniem, fokusem klawiatury, na telefonie i ekranie dotykowym. */
+export type CheckVisibility = 'row' | 'head';
+const reveal: Record<CheckVisibility, string> = {
+  row: 'opacity-0 group-hover/row:opacity-100 group-focus-visible/row:opacity-100 max-desktop:opacity-100 pointer-coarse:opacity-100',
+  head: 'opacity-0 group-hover/head:opacity-100 group-has-focus-visible/head:opacity-100 max-desktop:opacity-100 pointer-coarse:opacity-100',
+};
+export const checkBox = (on: boolean, visibility?: CheckVisibility) => cx('inline-flex size-3.5 shrink-0 items-center justify-center rounded-xs border', on ? 'border-accent bg-accent text-on-accent' : 'border-border-strong bg-transparent text-transparent', visibility && reveal[visibility]);
