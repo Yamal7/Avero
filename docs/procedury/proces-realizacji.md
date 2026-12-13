@@ -58,7 +58,7 @@ Przed startem sprawdź aktualny stan. Jeśli zadanie z listy ma już otwarty PR 
 
 Wybór narzędzia opisuje [`docs/AGENCI.md`](../AGENCI.md) (sekcja o kolejce i slocie subskrypcji). W skrócie:
 
-- **Claude Code w Actions** (domyślnie): zadanie dostaje etykietę `agent:claude`, przebieg startuje z [`claude-code.yml`](../../.github/workflows/claude-code.yml). Etykieta `trudność:wysoka` na zdarzeniu ustawia model wykonawcy z adaptera (`role_modele.wykonawca`, trudność `wysoka`); bez niej obowiązuje model dla `trudnosc_domyslna`.
+- **Claude Code w Actions** (domyślnie): zadanie dostaje etykietę `agent:claude`, przebieg startuje z [`claude-code.yml`](../../.github/workflows/claude-code.yml). Etykieta `trudność:wysoka` daje model opus, bez niej sonnet (`scripts/claude-dispatch.mjs`); wartości odpowiadają `role_modele.wykonawca` w adapterze.
 - **Cursor**: zadanie dostaje etykietę `agent:cursor` i idzie do wykonawcy Cursor (`role_modele.wykonawca_cursor`). Dotyczy zadań pilnych przy zajętym slocie albo wyczerpanym limicie Claude (sekcja „Limit subskrypcji”) oraz tych, które plan wprost oznaczył tą etykietą.
 - Zadania `wykonawca:wlasciciel` i `wykonawca:orkiestrator` nie idą do agenta kodującego.
 
@@ -71,8 +71,8 @@ W jednej sesji agenta kodującego (zasady w [`docs/PLAN.md`](../PLAN.md), „Pę
 1. Sesja główna zakłada gałąź zadania z aktualnej gałęzi domyślnej (`galaz_zadania_prefiks` + numer) i modułu sama nie pisze.
 2. Uruchamia subagenta `wykonawca` w świeżym kontekście: testy logiki, potem kod, małe commity z numerem zadania, aktualizacja pliku statusu.
 3. Weryfikacja: `polecenia_weryfikacji.szybka` w trakcie, `polecenia_weryfikacji.pelna` przed pushem.
-4. Uruchamia `reviewer` (tylko odczyt, model Opus) na `git diff origin/<gałąź domyślna>...HEAD`. Błędy wracają do wykonawcy: rundy 1 i 2 ten sam model, runda 3 na Opusie. Po trzeciej rundzie z błędami nie zaczynaj czwartej: PR dostaje tytuł `[do akceptacji]`, a w pliku statusu sekcję „Recenzja nierozstrzygnięta”.
-5. Uruchamia `odbior` (Haiku): sprawdza kryteria ukończenia i wystawia werdykt do opisu PR.
+4. Uruchamia `reviewer` (tylko odczyt; rola i model w [`.claude/agents/reviewer.md`](../../.claude/agents/reviewer.md)) na `git diff origin/<gałąź domyślna>...HEAD`. Błędy wracają do wykonawcy: rundy 1 i 2 ten sam model, runda 3 na Opusie. Po trzeciej rundzie z błędami nie zaczynaj czwartej: PR dostaje tytuł `[do akceptacji]`, a w pliku statusu sekcję „Recenzja nierozstrzygnięta”.
+5. Uruchamia `odbior` ([`.claude/agents/odbior.md`](../../.claude/agents/odbior.md)): sprawdza kryteria ukończenia i wystawia werdykt do opisu PR.
 6. Otwiera PR do gałęzi domyślnej: tytuł `<klucz>-<nr> <skrót zadania>`, w opisie `Closes <klucz>-<nr>`, tabela kryteriów, ostatnie linie weryfikacji, narzędzie i model. Nie scala i nie włącza auto-merge.
 
 Tryby sesji (`/kontrola`, `/plany`, `/paczka`) różnią się wyłącznie tym, gdzie sesja czeka na właściciela; limit paczki to domyślnie 3 moduły, najwyżej 5 PR.
@@ -82,10 +82,10 @@ Tryby sesji (`/kontrola`, `/plany`, `/paczka`) różnią się wyłącznie tym, g
 Po otwarciu PR (i po każdym pushu) działają trzy automatyczne bramki:
 
 1. **CI** ([`ci.yml`](../../.github/workflows/ci.yml)): kontrole „Aplikacja” i „Baza danych”. Czerwone CI wykonawca poprawia na tej samej gałęzi, w limicie z sekcji „Bezpieczniki”.
-2. **Opis PR** ([`pr-body.yml`](../../.github/workflows/pr-body.yml), skrypt `scripts/pr-body-check.mjs`): wymaga `Closes <klucz>-<nr>` (albo sekcji „Poza zadaniem”), sekcji „Kryteria odbioru” i pola „Zatwierdził”. Niespełnione kryterium wymaga tytułu `[do akceptacji]`.
+2. **Opis PR** ([`pr-body.yml`](../../.github/workflows/pr-body.yml), skrypt `scripts/pr-body-check.mjs`): wymaga `Closes <klucz>-<nr>`, sekcji „Kryteria odbioru” i pola „Zatwierdził”. Niespełnione kryterium wymaga tytułu `[do akceptacji]`.
 3. **Etykiety agenta** ([`agent-labels.yml`](../../.github/workflows/agent-labels.yml), skrypt `scripts/apply-agent-labels.mjs`): nadaje etykiety narzędzia i trudności z sekcji „## Agent” i prefiksu gałęzi.
 
-Uwaga o stanie obecnym: bramka opisu wymaga dziś `Closes`. Wariant `Part of` z sekcji „Zadania z etapem 2 (D13)” jest przez nią nieobsłużony; dopóki skrypt nie zostanie rozszerzony, taki PR trzeba opisać zgodnie z sekcją „Poza zadaniem” albo zgłosić właścicielowi jako lukę.
+Uwaga o stanie obecnym: bramka opisu wymaga dziś `Closes`. Wariant `Part of` z sekcji „Zadania z etapem 2 (D13)” jest przez nią nieobsłużony; dopóki bramka nie obsługuje `Part of` (rozszerza ją pierwsze zadanie D13 w [planie rdzenia](../plany/plan-rdzen-workflow.md)), czerwoną bramkę opisu zgłoś właścicielowi. Nie omijaj jej sekcją dla zmian spoza produktu.
 
 ### R5. Raport do właściciela
 
@@ -106,7 +106,7 @@ Scala wyłącznie ten, kto ma do tego prawo według [`AGENTS.md`](../../AGENTS.m
 | --- | --- | --- | --- |
 | Rundy recenzji kodu | 3 (dwie tym samym modelem, trzecia na Opusie) | Po trzeciej rundzie z błędami: tytuł `[do akceptacji]`, sekcja „Recenzja nierozstrzygnięta”, dalej następne zadanie niezależne | [`docs/PLAN.md`](../PLAN.md), „Pętla recenzji” |
 | Próby czerwonego CI | 3 na tej samej gałęzi (limit osobny od rund recenzji) | Po trzeciej próbie stop i raport do właściciela | [`docs/PLAN.md`](../PLAN.md), „Pętla modułu” krok 9 i „Warunki zatrzymania” B.1 |
-| Czas jednego przebiegu | 180 min | Przebieg przerywa się po limicie czasu zadania w workflow; zadanie zostaje otwarte z komentarzem | [`claude-code.yml`](../../.github/workflows/claude-code.yml) (`timeout-minutes`), [`docs/AGENCI.md`](../AGENCI.md) |
+| Czas jednego przebiegu | 180 min | Przebieg jest przerywany; orkiestrator dopisuje komentarz w zadaniu, zadanie zostaje otwarte | [`claude-code.yml`](../../.github/workflows/claude-code.yml) (`timeout-minutes`), [`docs/AGENCI.md`](../AGENCI.md) |
 | Sloty subskrypcji | 1 przebieg Claude naraz (`concurrency`, `cancel-in-progress: false`) | Drugi przebieg czeka w kolejce i też zużywa limit; kolejne zadanie pilne idzie na Cursor | [`claude-code.yml`](../../.github/workflows/claude-code.yml) (`concurrency`), [`docs/AGENCI.md`](../AGENCI.md) |
 | Zadania równolegle | `limit_rownoleglych_zadan` | Nie startuj więcej zadań naraz | [`docs/adapter-rdzenia.json`](../adapter-rdzenia.json), [`AGENTS.md`](../../AGENTS.md) |
 | Paczka modułów | domyślnie 3 moduły, najwyżej 5 PR | Raport i stop (to koniec paczki, nie awaria) | [`docs/PLAN.md`](../PLAN.md), „Tryby pracy” |
@@ -122,7 +122,7 @@ Przypadek `limit-claude`:
 
 1. Gdy wynik wykonania wskazuje na limit użycia, krok „Limit subskrypcji” w [`claude-code.yml`](../../.github/workflows/claude-code.yml) (skrypt `scripts/claude-limit-signal.mjs`) komentuje zdarzenie i dodaje etykietę `limit-claude`. Inna porażka zostaje czerwonym przebiegiem, bez tej etykiety i bez przekładania zadania.
 2. **Zadanie niepilne:** zostaje przy `agent:claude`. Poczekaj na reset okna i dokończ je na subskrypcji.
-3. **Zadanie pilne:** zdejmij `agent:claude`, nadaj `agent:cursor`, dopisz powód w komentarzu, zostaw `limit-claude`, jeśli przebieg ją dodał. Zadania z `trudność:wysoka` nie przechodzą na Cursor (w adapterze `wykonawca_fallback` dla trudności `wysoka` ma wartość `czeka`): czekają na reset limitu Claude.
+3. **Zadanie pilne:** zdejmij `agent:claude`, nadaj `agent:cursor`, dopisz powód w komentarzu, zostaw `limit-claude`, jeśli przebieg ją dodał. 
 4. Slot zajęty (jeden przebieg już trwa) to ten sam przypadek: kolejne zadanie pilne idzie od razu na Cursor, niepilne czeka w kolejce.
 
 ## Zadania z etapem 2 (D13)
