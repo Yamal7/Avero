@@ -6,6 +6,7 @@ type Komorka = { narzedzie: string; tryb: string; model: string | null; rodzina:
 type Rola = Record<string, Komorka | 'czeka'>;
 type Adapter = {
   wlasciciel: { imie: string; github: string; linear_id: string };
+  aktor_aplikacji: { linear_id: string | null };
   zespol_linear: { klucz: string; id: string };
   role_modele: Record<string, Rola> & { recenzent_kodu_ci: Record<string, Rola> };
   zakazane_w_rdzeniu: string[];
@@ -41,6 +42,11 @@ describe('adapter rdzenia', () => {
     const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     expect(adapter.wlasciciel.linear_id).toMatch(uuid);
     expect(adapter.zespol_linear.id).toMatch(uuid);
+  });
+
+  it('aktor aplikacji jest pusty do potwierdzenia w etapie 2', () => {
+    // Po etapie 2 wstaw tu UUID z viewer.id i zaktualizuj asercję. Do tego czasu null → nierozstrzygalny.
+    expect(adapter.aktor_aplikacji).toEqual({ linear_id: null });
   });
 
   it('role_modele: każda rola ma trzy poziomy trudności', () => {
