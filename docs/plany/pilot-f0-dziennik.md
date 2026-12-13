@@ -5,7 +5,7 @@ Brief funkcji: [KRA-119](https://linear.app/kranz/issue/KRA-119/brief-kolumna-za
 Funkcja źródłowa: [KRA-75](https://linear.app/kranz/issue/KRA-75/listy-m04-kolumna-zaznaczania-grupowanie-po-kategorii-warstwy-na).
 Gałąź planowania: `plan/kolumna-zaznaczania-na-listach`.
 
-Dziennik prowadzi orkiestrator według T7. Każdy etap E1–E8 dostaje wpis: znacznik czasu, rola, model, liczba rund, odstępstwa od procedury oraz zdarzenia Pascala w kategorii „decyzja/brama” albo „obsługa pilota”. Wpisy E7–E8 powstaną przy wykonaniu tych etapów. E5 i E6 dostaną kolejne wpisy przy rundzie poprawek.
+Dziennik prowadzi orkiestrator według T7. Każdy etap E1–E8 dostaje wpis: znacznik czasu, rola, model, liczba rund, odstępstwa od procedury oraz zdarzenia Pascala w kategorii „decyzja/brama” albo „obsługa pilota”. Wpis E8 powstanie przy wykonaniu tego etapu.
 
 ## E1 — Sprawdzenie briefu
 
@@ -94,9 +94,25 @@ Etykieta stanu zostaje `plan-w-toku`. Przejście do E5 (runda poprawek, wersja 2
 
 Planista Claude uwzględnił wszystkie 6 uwag z recenzji rundy 1 i podniósł wersję na 2. Zapis: `docs/plany/plan-kolumna-zaznaczania-na-listach.md`. Etykieta stanu zostaje `plan-w-toku`. Przejście do E6 (Runda 2/3).
 
+## E6 — Runda 2/3
+
+- Czas: 2026-12-13 14:38 CET
+- Rola: recenzent planu, niezależna sesja
+- Model: niepodany w zapisie wyniku
+- Rundy: 2/3
+- Zdarzenia Pascala: brak
+
+Status: `GOTOWY DO AKCEPTACJI`. Checklista 15/15 spełniona, 6/6 uwag z rundy 1 rozwiązanych, 0 nowych uwag. Raport: `docs/plany/recenzja-planu-kolumna-zaznaczania-na-listach-r2.md`. Przejście do E7.
+
 ## E7 — Raport do akceptacji
 
-brak wpisu — etap niewykonany.
+- Czas: 2026-12-13 14:38 CET
+- Rola: orkiestrator
+- Model: Grok 4.7 (Cursor)
+- Rundy: 2/3
+- Zdarzenia Pascala: brak. Brama `plan-zaakceptowany` czeka — „decyzja/brama”.
+
+Komentarz K2 na [KRA-119](https://linear.app/kranz/issue/KRA-119/brief-kolumna-zaznaczania-na-listach-jak-w-linear). Etykieta stanu: `plan-do-akceptacji` (zdjęte `plan-w-toku`). PR #99 jest gotowy do przeglądu i zostaje niescalony do bramy `plan-zaakceptowany` (scalenie w E8).
 
 ## E8 — Tworzenie zadań
 
