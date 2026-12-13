@@ -1,6 +1,6 @@
 # Proces: realizacja (od zadań do scalonego PR)
 
-Instrukcja dla orkiestratora (agent zarządzający kolejką, GitHub Actions lub główna sesja agenta kodującego). Opisuje, jak zadania utworzone przez [proces planowania](proces-planowania.md) zamienić w scalone PR. Spisuje stan obecny: nic w tym pliku nie zmienia działania workflowów.
+Instrukcja dla orkiestratora (agent zarządzający kolejką, GitHub Actions lub główna sesja agenta kodującego). Opisuje, jak zadania utworzone przez [proces planowania](proces-planowania.md) zamienić w scalone PR. Kroki poniżej opisują obieg i nie zmieniają plików workflow. Zasada działania orkiestratora jest źródłem prawdy dla jego autonomii i scalania; nie zastępuje jej pamięć pojedynczego agenta.
 
 Plik należy do rdzenia workflow. Role, nazwy i limity orkiestrator czyta z adaptera [`docs/adapter-rdzenia.json`](../adapter-rdzenia.json). Reguły projektu leżą w źródłach z sekcji „Źródła reguł”; przy rozbieżności obowiązuje źródło, nie ten plik.
 
@@ -32,6 +32,20 @@ Plik należy do rdzenia workflow. Role, nazwy i limity orkiestrator czyta z adap
 | `polecenia_weryfikacji` | `szybka` w trakcie pracy, `pelna` przed pushem |
 | `plik_promptu_wykonawcy` | Prompt wykonawcy dla przebiegów poza sesją główną |
 
+## Zasada działania orkiestratora
+
+W ramach zatwierdzonego planu w Linear orkiestrator działa autonomicznie. Sam uruchamia kolejne odblokowane zadania oraz rutynowe kroki techniczne: uruchamianie workflow, sprawdzanie CI, aktualizację statusów i komentarzy w Linear, otwieranie PR przez agentów kodujących. Nie pyta `wlasciciel` o zgodę przed każdym krokiem. Źródłem tej zasady jest repozytorium — ten plik oraz [`proces-planowania.md`](proces-planowania.md) (zasada 10) — a nie pamięć pojedynczego agenta.
+
+Orkiestrator przerywa `wlasciciel` wyłącznie w tych sytuacjach:
+
+1. Kroki fizycznie ręczne po stronie `wlasciciel`: konfiguracja sekretów albo OAuth, ręczne ustawienie etykiety testowej jako właściciel, decyzje na bramach procesu planowania.
+2. Blokady, błędy procesu albo decyzje produktowe i architektoniczne spoza zatwierdzonego planu.
+3. Wyjątki wymagające jawnego potwierdzenia: operacje na chmurowym Supabase, tworzenie stałych agentów, zmiany poza zakresem zatwierdzonego planu. Przebieg z [`migracja.md`](migracja.md) nie jest takim wyjątkiem: orkiestrator uruchamia tamten workflow według pliku, a produkcję zatwierdza `wlasciciel`.
+
+Lista jest zamknięta. Poza nią orkiestrator idzie dalej sam.
+
+Orkiestrator (Manager Projektu) może samodzielnie scalać PR, gdy wszystkie wymagane bramki CI są zielone i nie ma nierozwiązanych blokad, uwag krytycznych ani konfliktów. Nie obchodzi ochrony gałęzi. Agent kodujący nadal nie scala i nie włącza auto-merge. Tytuł `[do akceptacji]` oraz zmiana w ścieżkach z `.github/CODEOWNERS` czekają na `wlasciciel`, zgodnie z [`AGENTS.md`](../../AGENTS.md).
+
 ## Wyzwalacz
 
 Zdarzenie `zadania-utworzone`: ostatni krok procesu planowania (E8) zostawił na zadaniu z briefem etykietę stanu `zadania-utworzone` i komentarz z listą zadań. Od tego momentu proces realizacji prowadzi kolejkę, aż każde zadanie z listy będzie scalone albo wstrzymane warunkiem zatrzymania.
@@ -53,6 +67,8 @@ Przed startem sprawdź aktualny stan. Jeśli zadanie z listy ma już otwarty PR 
 1. Z listy wejściowej wybierz zadania gotowe (zależności scalone), w kolejności z planu.
 2. Weź najwyżej `limit_rownoleglych_zadan` naraz i tylko takie, które nie mają wspólnych zależności ani wspólnych plików (zadania oznaczone „sekwencyjne” idą pojedynczo).
 3. Zadanie, którego zależność jest otwarta, zostaw. Gdy żadne nie jest wolne od blokad, zakończ z raportem (warunek zatrzymania B w [`docs/PLAN.md`](../PLAN.md)).
+
+Wybór zadań gotowych i ich uruchomienie orkiestrator wykonuje sam, według sekcji „Zasada działania orkiestratora”.
 
 ### R2. Dyspozycja
 
@@ -89,16 +105,16 @@ Uwaga o stanie obecnym: bramka opisu wymaga dziś `Closes`. Wariant `Part of` z 
 
 ### R5. Raport do właściciela
 
-Po przejściu bramek dopisz w zadaniu komentarz: link do PR, wynik CI, werdykt `odbior`, liczba rund recenzji, użyte narzędzie i model, odstępstwa i pytania do projektu. Pytanie zawsze z propozycją odpowiedzi. PR z tytułem `[do akceptacji]` opisz tak, żeby decyzja właściciela była jedną odpowiedzią (kryteria, które nie przechodzą, i powód).
+Po przejściu bramek dopisz w zadaniu komentarz: link do PR, wynik CI, werdykt `odbior`, liczba rund recenzji, użyte narzędzie i model, odstępstwa i pytania do projektu. Pytanie zawsze z propozycją odpowiedzi. PR z tytułem `[do akceptacji]` opisz tak, żeby decyzja właściciela była jedną odpowiedzią (kryteria, które nie przechodzą, i powód). Raport nie wstrzymuje kolejnego kroku: orkiestrator przerywa `wlasciciel` tylko w sytuacjach z sekcji „Zasada działania orkiestratora”.
 
 ### R6. Scalenie
 
-Scala wyłącznie ten, kto ma do tego prawo według [`AGENTS.md`](../../AGENTS.md): agent kodujący nie uruchamia `gh pr merge` i nie włącza auto-merge. PR ze zmianą w ścieżkach z `.github/CODEOWNERS` albo z tytułem `[do akceptacji]` czeka na `wlasciciel`. Po scaleniu:
+Scala wyłącznie ten, kto ma do tego prawo według [`AGENTS.md`](../../AGENTS.md) i sekcji „Zasada działania orkiestratora”: agent kodujący nie uruchamia `gh pr merge` i nie włącza auto-merge. PR ze zmianą w ścieżkach z `.github/CODEOWNERS` albo z tytułem `[do akceptacji]` czeka na `wlasciciel`. Po scaleniu:
 
 1. zamknij zadanie (stan „Done”) — z wyjątkiem zadań z etapem 2 (sekcja niżej);
 2. jeśli PR zawierał migrację, uruchom [`migracja.md`](migracja.md);
 3. zdaj raport stanu według [`raport-stanu.md`](raport-stanu.md);
-4. wróć do R1: scalenie mogło odblokować kolejne zadania.
+4. wróć do R1: scalenie mogło odblokować kolejne zadania; uruchom je według sekcji „Zasada działania orkiestratora”.
 
 ## Bezpieczniki
 
