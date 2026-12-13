@@ -5,7 +5,7 @@ Brief funkcji: [KRA-119](https://linear.app/kranz/issue/KRA-119/brief-kolumna-za
 Funkcja źródłowa: [KRA-75](https://linear.app/kranz/issue/KRA-75/listy-m04-kolumna-zaznaczania-grupowanie-po-kategorii-warstwy-na).
 Gałąź planowania: `plan/kolumna-zaznaczania-na-listach`.
 
-Dziennik prowadzi orkiestrator według T7. Każdy etap E1–E8 dostaje wpis: znacznik czasu, rola, model, liczba rund, odstępstwa od procedury oraz zdarzenia Pascala w kategorii „decyzja/brama” albo „obsługa pilota”. Wpisy E4–E8 powstaną przy wykonaniu tych etapów.
+Dziennik prowadzi orkiestrator według T7. Każdy etap E1–E8 dostaje wpis: znacznik czasu, rola, model, liczba rund, odstępstwa od procedury oraz zdarzenia Pascala w kategorii „decyzja/brama” albo „obsługa pilota”. Wpisy E6–E8 powstaną przy wykonaniu tych etapów.
 
 ## E1 — Sprawdzenie briefu
 
@@ -52,11 +52,23 @@ Gotowe do etapu E4 (planista Claude ze skillem `napisz-plan`).
 
 ## E4 — Aktualizacja briefu o decyzje
 
-brak wpisu — etap niewykonany.
+- Czas: 2026-12-13 14:00 CET (zapis razem z bramą E3)
+- Rola: orkiestrator
+- Model: Grok 4.7 (Cursor)
+- Rundy: 0
+- Zdarzenia Pascala: brak nowych. Potwierdzenie trzech propozycji z E2 jest w wpisie E3 — „decyzja/brama”.
+
+Decyzje właściciela są w `docs/plany/brief-kolumna-zaznaczania-na-listach.md`, sekcja „Rozstrzygnięcia E3”, obok wcześniejszego brzmienia. Wynik E4 według procedury: etykieta `plan-w-toku`, przejście do E5.
 
 ## E5 — Planowanie
 
-brak wpisu — etap niewykonany.
+- Czas: 2026-12-13 14:11 CET
+- Rola: planista
+- Model: Claude (`claude -p --permission-mode plan`, skill `napisz-plan`)
+- Rundy: 1 (wersja planu: 1)
+- Zdarzenia Pascala: lokalne uruchomienie planisty — „obsługa pilota”. W F0 nie ma jeszcze workflow planisty w GitHub Actions.
+
+Pascal uruchomił planistę lokalnie. Planista wykrył na lokalnej maszynie niezatwierdzony szkic w `src/components/collection/table.tsx` i `docs/status/KRA-75.md`, słusznie wykluczył je z PR i zapisał jako pytanie otwarte. Plan: 1 zadanie (T1), 1 decyzja do akceptacji (fokus Tab na nagłówku), 2 otwarte pytania. Zapis: `docs/plany/plan-kolumna-zaznaczania-na-listach.md`. Etykieta stanu bez zmiany względem E4: `plan-w-toku`. Przejście do E6.
 
 ## E6 — Pętla recenzji planu
 
